@@ -29,7 +29,9 @@ func words(enumName, prefix string) string {
 	return strings.ToLower(camel.ReplaceAllString(strings.TrimPrefix(enumName, prefix), "$1 $2"))
 }
 
-func num(v float64) string { return strings.TrimSuffix(strings.TrimSuffix(fmt.Sprintf("%.2f", v), "0"), ".0") }
+func num(v float64) string {
+	return strings.TrimSuffix(strings.TrimSuffix(fmt.Sprintf("%.2f", v), "0"), ".0")
+}
 
 func signed(v float64) string {
 	if v < 0 {
