@@ -170,7 +170,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 			"WoWSims: 1000.5 DPS \u00b1 0.25, 1234 iterations", "version ms-test-2", "Preset: Test preset",
 			"Test Armor: 6 pieces", "5. Results shown [done]", "Take snapshot", "Reload UI", "Bank: not read yet"},
 		"upgrades": {"Showing 3 of 49", "best average percent first", "Test Blade", "+4.00%", "71", "Main hand", "Confirmed upgrade",
-			"no figure", "drop: Boss One, Alpha Halls", "Click an item", "Status sentence", "Computed 2026-12-28 10:59 UTC (1 hour ago)"},
+			"no figure", "Item alone", "Set cost", "Set bonus", "LOSES 6-piece", "+1.80%", "-0.80%", "Click an item", "Status sentence", "Computed 2026-12-28 10:59 UTC (1 hour ago)"},
 		"bis": {"Worn Helm", "Test Crown", "Personal BiS", "Keep what you wear", "Compared in Finger 2 only", "Nothing simulated for this slot",
 			"not a proven optimum", "WoWSims +6.75%", "MythicSim no figure", "Verbatim note about the best configuration.",
 			"Head: Worn Helm -> Test Crown", "Neck: empty slot -> Test Amulet"},
@@ -227,7 +227,9 @@ func TestUpgradesSortFilterSelect(t *testing.T) {
 		{"WoWSims", "Test Blade, Test Crown, Test Helm, Test Band", "Filler 40, Filler 39"},
 		{"MythicSim", "Test Blade, Test Helm, Test Cloak", "Test Gloves, Test Band, Test Ring"},
 		{"Verdict", "Test Blade, Test Helm, Test Crown, Test Band", "Item 109, Test Gloves"},
-		{"Source", "Test Blade, Test Crown, Test Helm", "Test Helm, Test Crown, Test Blade"},
+		{"Item alone", "Test Helm, Test Blade", "Test Helm, Test Blade"},
+		{"Set cost", "Test Helm, Test Blade", "Test Helm, Test Blade"},
+		{"Set bonus", "Item 109, Test Boots, Test Helm, Test Gloves", "Test Gloves, Test Helm, Test Boots, Item 109"},
 	} {
 		// Drop-down buttons start with "Slot:" and "Verdict:"; the header is the one in the table.
 		click := `for _, f in ipairs(STUB.frames) do
@@ -243,10 +245,10 @@ func TestUpgradesSortFilterSelect(t *testing.T) {
 		c.wantRows(s.second)
 		c.layout("sorted by " + s.header)
 	}
-	c.shows("Source v")
+	c.shows("Set bonus v")
 	c.click("Best first")
 	c.wantRows("Test Blade, Test Crown, Test Helm")
-	c.shows("best average percent first", "!Source v")
+	c.shows("best average percent first", "!Set bonus v")
 
 	// Scrolling reuses the same frames and keeps rows without figures last.
 	before := c.eval(`#STUB.frames`)
@@ -291,6 +293,9 @@ func TestUpgradesSortFilterSelect(t *testing.T) {
 		"MythicSim: +3.00% \u00b1 0.20, +30.5 DPS", "Verdict: Confirmed upgrade", "Owned: no", "Classed as: Immediate upgrade, Personal BiS",
 		"Set change: none", "Enchant: carries over Test Enchant", "Source: drop: Boss One", "Test Blade explanation text.", "!Click an item")
 	c.layout("detail")
+	c.click("Test Helm")
+	c.shows("Set-break split (WoWSims): the item alone +1.80%, breaking the set -0.80% (plus or minus 0.05%), net +1.00%.")
+	c.layout("detail with a set-break split")
 	c.click("Test Crown")
 	c.shows("MythicSim: not simulated in this engine", "Test Crown explanation text.", "!Test Blade explanation")
 	c.click("Test Ring")

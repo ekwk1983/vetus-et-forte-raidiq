@@ -97,7 +97,27 @@ type Recommendation struct {
 	ExpectedReplacement *ItemRef        `json:"expectedReplacement,omitempty"`
 	Limitations         []string        `json:"limitations,omitempty"`
 	Explanation         string          `json:"explanation"`
+	SetBreak            *SetBreak       `json:"setBreak,omitempty"`
 	sortKey             float64
+}
+
+// SetBreak splits a result that loses a set bonus into the two things that
+// happen at once. CostPct is simulated: the worn loadout with the replaced
+// piece no longer counting toward its set, against the worn loadout.
+// ItemAlonePct is the net result minus that cost, so it is derived, and it
+// ignores any interaction between the new item and the lost bonus.
+type SetBreak struct {
+	Engine       string  `json:"engine"`
+	CostDPS      float64 `json:"costDps"`
+	CostPct      float64 `json:"costPct"`
+	StdErrPct    float64 `json:"stdErrPct"`
+	ItemAlonePct float64 `json:"itemAlonePct"`
+	Iterations   int32   `json:"iterations"`
+}
+
+// setBreaker is an engine that can simulate a piece as if it belonged to no set.
+type setBreaker interface {
+	SimulateSetless(ctx context.Context, req engine.Request, slot string) (*engine.Result, error)
 }
 
 type Skipped struct {
@@ -241,6 +261,31 @@ func Run(ctx context.Context, in Input) (*Report, error) {
 		worn[id] = true
 	}
 
+	// What breaking the set at one slot costs, simulated once per slot.
+	breakCost := map[string]*SetBreak{}
+	setBreak := func(slot string) *SetBreak {
+		if sb, done := breakCost[slot]; done {
+			return sb
+		}
+		breakCost[slot] = nil
+		for _, e := range live {
+			br, ok := e.(setBreaker)
+			if !ok {
+				continue
+			}
+			iter := in.Preset.Iterations.Refine
+			b := baselines[baseKey{e.ID(), iter}]
+			c, err := br.SimulateSetless(ctx, engine.Request{Snapshot: in.Snapshot, Loadout: base, Preset: in.Preset, Iterations: iter}, slot)
+			if err != nil || b == nil {
+				continue
+			}
+			breakCost[slot] = &SetBreak{Engine: e.ID(), CostDPS: c.DPS - b.DPS, CostPct: (c.DPS - b.DPS) / b.DPS * 100,
+				StdErrPct: math.Sqrt(b.StdErr*b.StdErr+c.StdErr*c.StdErr) / b.DPS * 100, Iterations: c.Iterations}
+			break
+		}
+		return breakCost[slot]
+	}
+
 	compare := func(e engine.Engine, lo snapshot.Loadout) EngineOutcome {
 		run := func(iter int32) (EngineOutcome, bool) {
 			b := baselines[baseKey{e.ID(), iter}]
@@ -367,6 +412,17 @@ func Run(ctx context.Context, in Input) (*Report, error) {
 			r.Engines = append(r.Engines, m)
 		}
 		r.Verdict, r.Direction = combine(r.Engines)
+		if r.Sets.LosesBonus() && r.Replaces != nil {
+			if sb := setBreak(c.slot); sb != nil {
+				for _, o := range r.Engines {
+					if o.Engine == sb.Engine && o.Status == "ok" {
+						cp := *sb
+						cp.ItemAlonePct = o.DeltaPct - sb.CostPct
+						r.SetBreak = &cp
+					}
+				}
+			}
+		}
 		r.sortKey = meanPct(r.Engines)
 		if len(c.item.ItemEffects) > 0 {
 			r.Limitations = append(r.Limitations, "the item has a proc or on-use effect; the result depends on how each engine models it")

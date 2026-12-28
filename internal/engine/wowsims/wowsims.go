@@ -261,6 +261,10 @@ func (e *Engine) Simulate(ctx context.Context, req engine.Request) (*engine.Resu
 	if err := checkItems(req.Loadout); err != nil {
 		return nil, err
 	}
+	return e.simulate(req)
+}
+
+func (e *Engine) simulate(req engine.Request) (*engine.Result, error) {
 	r, warnings, err := e.BuildRequest(req)
 	if err != nil {
 		return nil, err

@@ -348,7 +348,7 @@ func (s *Service) fingerprint(snap *snapshot.Snapshot) string {
 		owned = append(owned, fmt.Sprint(id))
 	}
 	sort.Strings(owned)
-	parts := []string{Version, prof.Loadout().Hash(), prof.Spec, prof.Talents.String, strings.Join(owned, ","),
+	parts := []string{Version, "setbreak1", prof.Loadout().Hash(), prof.Spec, prof.Talents.String, strings.Join(owned, ","),
 		s.ws.Version(), s.pre.ID, fmt.Sprint(s.pre.Seed, s.pre.Iterations, s.Cfg.MinIlvl, s.Cfg.CrossCheck), strings.Join(s.Cfg.Zones, ";")}
 	if s.crossCheck() {
 		parts = append(parts, s.ms.Version())
@@ -702,6 +702,10 @@ func (s *Service) entry(base map[string]any, rep1, rep2 *recommend.Report, owned
 		}
 		if t := recommend.SetText(r); t != "" {
 			it["setChange"] = t
+		}
+		if sb := r.SetBreak; sb != nil {
+			it["setBreak"] = map[string]any{"engine": engineNames[sb.Engine], "costPct": round(sb.CostPct, 2), "itemAlonePct": round(sb.ItemAlonePct, 2),
+				"stdErrPct": round(sb.StdErrPct, 2), "iterations": int(sb.Iterations)}
 		}
 		if len(r.Sources) > 0 {
 			it["source"] = strings.Join(r.Sources, "; ")

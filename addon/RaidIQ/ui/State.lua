@@ -211,3 +211,62 @@ function UI.SetLines(entry)
     if #lines == 0 then lines[1] = "No worn set in the results." end
     return lines
 end
+
+---A short, colored cell that says what an item does to set bonuses, in words: LOSES in red, GAINS in green,
+---any other change in orange, and a grey dash for none. The full sentence stays in the detail panel.
+function UI.SetCell(item, short)
+    local change = ns.String(item.setChange)
+    if not change then return UI.Color(UI.GREY, "no change") end
+    local parts, worst = {}, UI.ORANGE
+    for part in (change .. ";"):gmatch("%s*(.-)%s*;") do
+        if part ~= "" then
+            local name = part:match("^(.-)%s+%d+ to %d+") or part
+            local lost = part:match("loses ([^,]+)")
+            local gained = part:match("gains ([^,]+)")
+            if lost then
+                parts[#parts + 1] = "LOSES " .. lost .. (short and "" or (" " .. name))
+                worst = UI.RED
+            end
+            if gained then
+                parts[#parts + 1] = "GAINS " .. gained .. (short and "" or (" " .. name))
+                if worst ~= UI.RED then worst = UI.GREEN end
+            end
+            if not lost and not gained and not short then
+                parts[#parts + 1] = part
+            end
+        end
+    end
+    -- A lost bonus goes first, so it is never the part that gets cut off.
+    table.sort(parts, function(a, b)
+        local la, lb = a:sub(1, 5) == "LOSES", b:sub(1, 5) == "LOSES"
+        if la ~= lb then return la end
+        return false
+    end)
+    if #parts == 0 then return UI.Color(UI.GREY, "no bonus change") end
+    return UI.Color(worst, table.concat(parts, "; "))
+end
+
+local function SetBreak(item)
+    local sb = item.setBreak
+    if type(sb) ~= "table" or type(sb.costPct) ~= "number" or type(sb.itemAlonePct) ~= "number" then return nil end
+    return sb
+end
+
+---One figure of the set-break split for a table cell: "itemAlonePct" or "costPct". A dash when the item breaks no set.
+function UI.SetBreakCell(item, field)
+    local sb = SetBreak(item)
+    if not sb then return UI.Color(UI.GREY, "-") end
+    local value = sb[field]
+    local color = value > 0 and UI.GREEN or value < 0 and UI.RED or UI.GREY
+    return UI.Color(color, ("%+.2f%%"):format(value))
+end
+
+---The split in words, for the detail panel.
+function UI.SetBreakLine(item)
+    local sb = SetBreak(item)
+    if not sb then return "Set-break split: none; this item breaks no set bonus, or the split was not simulated." end
+    local engine = ns.Text(sb.engine) or "one engine"
+    return ("Set-break split (%s): the item alone %+.2f%%, breaking the set %+.2f%% (plus or minus %.2f%%), net %+.2f%%. "
+        .. "The set cost is simulated; the item-alone figure is the net minus that cost."):format(
+        engine, sb.itemAlonePct, sb.costPct, tonumber(sb.stdErrPct) or 0, sb.itemAlonePct + sb.costPct)
+end

@@ -79,3 +79,19 @@ The same `itemId` can appear twice with different `slot` values (rings, trinkets
 
 All numbers are real simulation output. An item that was not simulated is not in the list, and the addon shows
 nothing for it.
+
+## `setBreak` (optional, per item)
+
+Present when the item replaces a set piece and a set bonus is lost. It splits the net result of one engine in two:
+
+| Field | Meaning |
+| --- | --- |
+| `engine` | Display name of the engine the split comes from (WoWSims; MythicSim has no way to do this) |
+| `costPct` | Simulated: the worn loadout with the replaced piece no longer counting toward its set, against the worn loadout. Negative when the bonus is worth something |
+| `stdErrPct` | Standard error of `costPct` |
+| `itemAlonePct` | Derived: that engine's net percentage minus `costPct`. It ignores any interaction between the new item and the lost bonus |
+| `iterations` | Iterations of the set-cost simulation |
+
+The set cost depends only on the slot, so it is simulated once per slot. The companion test
+`TestSetlessCopyIsolatesTheSetBonus` checks that the set-less copy of an item is otherwise identical (a non-set
+item's copy gives exactly the baseline figure).

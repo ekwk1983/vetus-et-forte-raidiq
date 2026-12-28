@@ -91,6 +91,7 @@ local function ReasonText(item)
     return table.concat({
         "Classed as: " .. (#classes > 0 and table.concat(classes, ", ") or "nothing"),
         "Set change: " .. (ns.Text(item.setChange) or "none"),
+        UI.SetBreakLine(item),
         "Enchant: " .. (ns.Text(item.enchantNote) or "no note"),
         "Source: " .. (ns.Text(item.source) or "not given"),
         "",
@@ -343,28 +344,38 @@ function UI.CreateItemPage(page, options)
     local function BuildColumns()
         local isSet = options.lastColumn == "setChange"
         local columns = {
-            { key = "name", label = "Item", width = isSet and 180 or 196, ascending = true, sortable = true,
+            { key = "name", label = "Item", width = isSet and 170 or 140, ascending = true, sortable = true,
                 text = function(row) return ns.ItemLabel(row.item) end },
         }
         -- The set change needs the room more than the item level, which the detail panel has too.
         if not isSet then
-            columns[2] = { key = "level", label = "iLvl", width = 42, sortable = true,
+            columns[2] = { key = "level", label = "iLvl", width = 34, sortable = true,
                 text = function(row) return row.sort.level and ("%.0f"):format(row.sort.level) or "-" end }
         end
-        columns[#columns + 1] = { key = "slot", label = "Slot", width = 68, ascending = true, sortable = true,
+        columns[#columns + 1] = { key = "slot", label = "Slot", width = isSet and 62 or 58, ascending = true, sortable = true,
             text = function(row) return ns.SlotLabel(row.item.slot) end }
         for i = 1, math.min(#engines, MAX_ENGINE_COLUMNS) do
             local id = engines[i].id
-            columns[#columns + 1] = { key = "engine:" .. id, label = engines[i].name, width = 76, sortable = true, right = true,
+            columns[#columns + 1] = { key = "engine:" .. id, label = engines[i].name, width = 68, sortable = true, right = true,
                 text = function(row) return UI.PercentCell(row.item, id) end }
         end
-        columns[#columns + 1] = { key = "verdict", label = "Verdict", width = isSet and 122 or 178, ascending = true, sortable = true,
+        -- A result that breaks a set is two things at once; these two columns pull them apart.
+        columns[#columns + 1] = { key = "itemAlone", label = "Item alone", width = 64, sortable = true, right = true,
+            text = function(row) return UI.SetBreakCell(row.item, "itemAlonePct") end }
+        columns[#columns + 1] = { key = "setCost", label = "Set cost", width = 58, sortable = true, right = true,
+            text = function(row) return UI.SetBreakCell(row.item, "costPct") end }
+        columns[#columns + 1] = { key = "verdict", label = "Verdict", width = isSet and 110 or 170, ascending = true, sortable = true,
             text = function(row) return ns.VerdictText(row.item, isSet) end }
         local used = 30
         for _, column in ipairs(columns) do used = used + column.width end
-        columns[#columns + 1] = { key = "last", label = isSet and "Set change" or "Source", width = UI.PAGE_WIDTH - used,
+        -- Every item page ends with the set change, because a lost bonus is what a bare percentage hides.
+        -- Where an item comes from is in the detail panel and the zone filter.
+        columns[#columns + 1] = { key = "last", label = isSet and "Set change" or "Set bonus", width = UI.PAGE_WIDTH - used,
             ascending = true, sortable = true,
-            text = function(row) return ns.Text(isSet and row.item.setChange or row.item.source) or "not given" end }
+            text = function(row)
+                if isSet then return ns.Text(row.item.setChange) or "not given" end
+                return UI.SetCell(row.item, true)
+            end }
         grid:SetColumns(columns)
     end
 
@@ -382,7 +393,9 @@ function UI.CreateItemPage(page, options)
                     slot = SLOT_ORDER[item.slot],
                     verdict = VerdictOrder(item),
                     mean = UI.MeanPercent(item, engines),
-                    last = ns.String(item[options.lastColumn]),
+                    last = ns.String(item.setChange),
+                    itemAlone = type(item.setBreak) == "table" and ns.Number(item.setBreak.itemAlonePct) or nil,
+                    setCost = type(item.setBreak) == "table" and ns.Number(item.setBreak.costPct) or nil,
                 }
                 for _, engine in ipairs(engines) do sort["engine:" .. engine.id] = ns.Number(ns.List(item.pct)[engine.id]) end
                 rows[#rows + 1] = { item = item, index = index, sort = sort }
