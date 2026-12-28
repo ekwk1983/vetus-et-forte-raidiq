@@ -20,11 +20,11 @@ import (
 	"sync"
 	"time"
 
-	"raidiq/addon"
 	"raidiq/internal/engine"
 	"raidiq/internal/engine/mythicsim"
 	"raidiq/internal/engine/wowsims"
 	"raidiq/internal/gamedata"
+	"raidiq/internal/gamedir"
 	"raidiq/internal/luasv"
 	"raidiq/internal/preset"
 	"raidiq/internal/recommend"
@@ -93,17 +93,7 @@ func SaveConfig(path string, c Config) error {
 }
 
 // DetectWow looks for a World of Warcraft: Forever folder in the usual places.
-func DetectWow() string {
-	for d := 'C'; d <= 'Z'; d++ {
-		for _, p := range []string{`Games\World of Warcraft`, `World of Warcraft`, `Program Files (x86)\World of Warcraft`, `Program Files\World of Warcraft`, `Blizzard\World of Warcraft`} {
-			dir := filepath.Join(string(d)+`:\`, p, "_forever_")
-			if st, err := os.Stat(dir); err == nil && st.IsDir() {
-				return dir
-			}
-		}
-	}
-	return ""
-}
+func DetectWow() string { return gamedir.Detect() }
 
 type charState struct {
 	Fingerprint string         `json:"fingerprint"`
@@ -212,33 +202,7 @@ func (s *Service) AddonInstalled() bool {
 
 // InstallAddon copies the addon and the results folder into the game's AddOns
 // folder. An existing Results.lua is kept.
-func (s *Service) InstallAddon() error {
-	if s.Cfg.WowDir == "" {
-		return errors.New("the game folder is not set")
-	}
-	if _, err := os.Stat(s.addonsDir()); err != nil {
-		return fmt.Errorf("no AddOns folder at %s", s.addonsDir())
-	}
-	return fs.WalkDir(addon.Files, ".", func(p string, d fs.DirEntry, err error) error {
-		if err != nil || p == "." {
-			return err
-		}
-		dst := filepath.Join(s.addonsDir(), filepath.FromSlash(p))
-		if d.IsDir() {
-			return os.MkdirAll(dst, 0o755)
-		}
-		if p == "RaidIQ_Results/Results.lua" {
-			if _, err := os.Stat(dst); err == nil {
-				return nil
-			}
-		}
-		b, err := addon.Files.ReadFile(p)
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(dst, b, 0o644)
-	})
-}
+func (s *Service) InstallAddon() error { return gamedir.InstallAddon(s.Cfg.WowDir) }
 
 // writeResults regenerates Results.lua from the saved state.
 func (s *Service) writeResults() error {

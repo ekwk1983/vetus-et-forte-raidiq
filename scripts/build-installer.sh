@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Builds bin/RaidIQ-Setup.exe: the companion, the MythicSim engine and the
+# licence notices, wrapped in the installer. Run from the repository root
+# after scripts/setup.sh has built the MythicSim engine.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export GOFLAGS="-mod=mod -p=${RAIDIQ_BUILD_PROCS:-4}"
+WS_REV=$(git -C engines/wowsims-forever rev-parse --short=12 HEAD)
+P=cmd/raidiq-setup/payload
+find "$P" -type f ! -name placeholder.txt -delete 2>/dev/null || mkdir -p "$P"
+
+# Resources (icon, manifest, version) are committed as .syso files; rebuild them when windres is at hand.
+if command -v windres >/dev/null; then
+  go run ./tools/mkicon assets/raidiq.ico
+  (cd assets && windres -O coff -i companion.rc -o ../cmd/raidiq-companion/rsrc_windows_amd64.syso \
+             && windres -O coff -i setup.rc -o ../cmd/raidiq-setup/rsrc_windows_amd64.syso)
+fi
+
+go build -tags with_db -ldflags "-H windowsgui -s -w -X raidiq/internal/engine/wowsims.Version=$WS_REV" -o "$P/raidiq-companion.exe" ./cmd/raidiq-companion
+ENGINE=engines/mythicsim-engine/target/release/forever-engine.exe
+if [ -f "$ENGINE" ]; then cp "$ENGINE" "$P/"; else echo "warning: no MythicSim engine; the installed companion will use WoWSims only" >&2; fi
+{
+  echo "RaidIQ includes the following third-party software."
+  echo
+  echo "=== WoWSims Forever (github.com/wowsims/forever), linked into raidiq-companion.exe ==="
+  cat engines/wowsims-forever/LICENSE
+  echo
+  echo "=== MythicSim Forever engine (github.com/sage3648/mythicsim-forever-engine), forever-engine.exe ==="
+  cat engines/mythicsim-engine/LICENSE
+} > "$P/THIRD-PARTY-NOTICES.txt"
+
+go build -ldflags "-H windowsgui -s -w" -o bin/RaidIQ-Setup.exe ./cmd/raidiq-setup
+ls -la bin/RaidIQ-Setup.exe

@@ -49,6 +49,8 @@ feeds the addon. Nothing is uploaded anywhere; there is no server yet.
 - No instant in-game estimates from stat weights.
 - Results from a player's own PC can be altered; officer re-simulation for loot council is not built.
 
+See [installer.md](installer.md) for the installer.
+
 ## The window
 
 ![Companion window](images/companion-window.png)
