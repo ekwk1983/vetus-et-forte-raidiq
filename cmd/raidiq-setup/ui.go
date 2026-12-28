@@ -203,8 +203,13 @@ func (w *wizard) finished() {
 		return
 	}
 	w.done = true
-	w.setStatus("RaidIQ is installed. If the game is open, restart it once to load the addon.")
+	w.setStatus("RaidIQ is installed. Restart the game once to load the addon. This window closes by itself.")
 	pSetWindowText.Call(w.cancel, uintptr(unsafe.Pointer(utf16("Close"))))
+	// Done: leave the message up long enough to read, then close without being asked.
+	go func() {
+		time.Sleep(4 * time.Second)
+		pPostMessage.Call(w.hwnd, wmClose, 0, 0)
+	}()
 }
 
 func (w *wizard) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr {
