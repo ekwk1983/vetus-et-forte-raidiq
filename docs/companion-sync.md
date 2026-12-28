@@ -22,7 +22,7 @@ Expected layout, **to verify**:
 | File | Companion access | Purpose |
 | --- | --- | --- |
 | `RaidIQ.lua` | Read only | Snapshots written by the addon |
-| `RaidIQ_Results.lua` (working name) | Write | Cached results for the addon to show |
+| `Interface\AddOns\RaidIQ_Results\Results.lua` | Write | Results for the addon to show; see results-file.md and companion.md |
 
 Keep the two apart. The companion never writes to the file that holds the player's snapshots.
 

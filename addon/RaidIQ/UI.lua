@@ -1,4 +1,4 @@
--- Main window: overview, export, cached results and settings. Plain frames, no libraries.
+-- Main window: overview, export, results and settings. Plain frames, no libraries.
 
 local _, ns = ...
 
@@ -50,11 +50,7 @@ local function CreatePage(key)
     return page
 end
 
----Text from outside the addon, made safe to show: "|" would start an escape sequence.
-local function Shown(value)
-    if value == nil then return "" end
-    return (tostring(value):gsub("|", "||"))
-end
+local Shown = ns.Shown
 
 --------------------------------------------------------------------------------
 -- Overview
@@ -189,62 +185,248 @@ local function CreateExport()
 end
 
 --------------------------------------------------------------------------------
--- Cached results
+-- Results
 --------------------------------------------------------------------------------
 
----One result as a line of text. Entries are written by the companion app; see README.md.
-local function ResultLine(entry)
-    if type(entry) ~= "table" then return Shown(entry) end
-    local name = entry.name or (entry.itemId and "Item " .. tostring(entry.itemId)) or "Unknown item"
-    local parts = { Shown(name) }
-    if entry.slot then parts[#parts + 1] = "(" .. Shown(entry.slot) .. ")" end
-    local delta, percent = tonumber(entry.dpsDelta), tonumber(entry.dpsDeltaPercent)
-    if delta then
-        local color = delta >= 0 and "|cff40ff40" or "|cffff4040"
-        local text = ("%+.1f DPS"):format(delta)
-        if percent then text = text .. (" (%+.2f%%)"):format(percent) end
-        parts[#parts + 1] = color .. text .. "|r"
-    end
-    if entry.classification then parts[#parts + 1] = "- " .. Shown(entry.classification) end
-    local line = table.concat(parts, " ")
-    if entry.source then line = line .. "\n    From: " .. Shown(entry.source) end
-    if entry.note then line = line .. "\n    " .. Shown(entry.note) end
-    return line
+local ROW_HEIGHT = 62
+-- Enough to fill the window and one more; the same frames are reused while scrolling.
+local ROW_COUNT = math.ceil(HEIGHT / ROW_HEIGHT) + 1
+
+local NO_RESULTS = "No results yet. Run /raidiq sync, reload, and keep the RaidIQ companion running. "
+    .. "Reload again when it says results are ready."
+
+local STATUS_TEXT = {
+    complete = "The simulation is complete.",
+    partial = "The first engine has finished. The cross-check is still running.",
+    unsupported = "This class and spec has no simulation template yet.",
+    error = "The simulation failed.",
+}
+
+local function ShowRowTooltip(row)
+    if not row.item then return end
+    local itemId = row.item.itemId
+    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    local shown = type(GameTooltip.SetItemByID) == "function"
+        and pcall(GameTooltip.SetItemByID, GameTooltip, itemId)
+    if not shown then ns.Try(GameTooltip.SetHyperlink, GameTooltip, "item:" .. itemId) end
+    local explanation = ns.Text(row.item.explanation)
+    if explanation then GameTooltip:AddLine(explanation, 1, 0.82, 0, true) end
+    GameTooltip:Show()
 end
 
-local function CreateResults(key, title)
+local function CreateRow(parent)
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetSize(CONTENT_WIDTH, ROW_HEIGHT)
+    row:EnableMouse(true)
+    row:SetScript("OnEnter", ShowRowTooltip)
+    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    local highlight = row:CreateTexture(nil, "HIGHLIGHT")
+    highlight:SetAllPoints()
+    highlight:SetColorTexture(1, 1, 1, 0.06)
+
+    row.lines = {}
+    local y = -3
+    for i = 1, 4 do
+        local line = CreateText(row, i == 1 and "GameFontHighlight" or "GameFontHighlightSmall")
+        line:SetWordWrap(false)
+        line:SetHeight(i == 1 and 15 or 13)
+        line:SetPoint("TOPLEFT", 0, y)
+        y = y - (i == 1 and 15 or 13)
+        row.lines[i] = line
+    end
+    row:Hide()
+    return row
+end
+
+local function FillRow(row, entry, item)
+    row.item = item
+    row.lines[1]:SetText(ns.ItemLabel(item) .. "  (" .. ns.SlotLabel(item.slot) .. ")")
+    row.lines[2]:SetText(ns.ResultLine(entry, item))
+
+    local replaces, source = ns.Text(item.replaces), ns.Text(item.source)
+    local where = { replaces and ("Replaces " .. replaces) or "Fills an empty slot" }
+    if source then where[#where + 1] = "From: " .. source end
+    if item.owned == true then where[#where + 1] = "In your bags or bank" end
+    row.lines[3]:SetText(table.concat(where, ns.DOT))
+
+    local classes, extra = {}, {}
+    for _, class in ipairs(ns.List(item.classes)) do classes[#classes + 1] = ns.Text(class) end
+    if #classes > 0 then extra[1] = table.concat(classes, ", ") end
+    local setChange = ns.Text(item.setChange)
+    if setChange then extra[#extra + 1] = "Set change: " .. setChange end
+    row.lines[4]:SetText(table.concat(extra, ns.DOT))
+end
+
+local function HeaderText(title, entry)
+    local name, realm = ns.Text(entry.name) or "This character", ns.Text(entry.realm)
+    if realm then name = name .. " (" .. realm .. ")" end
+    local lines = {
+        "|cffffd100" .. title .. "|r" .. ns.DASH .. name,
+        "Computed: " .. (ns.Text(entry.computedAt) or "unknown time")
+            .. ns.DOT .. "Preset: " .. (ns.Text(entry.preset) or "unknown"),
+    }
+
+    local engines = {}
+    for _, engine in ipairs(ns.List(entry.engines)) do
+        if type(engine) == "table" then
+            local text = ns.EngineName(engine)
+            local dps, iterations = ns.Number(engine.baselineDps), ns.Number(engine.iterations)
+            text = text .. (dps and (" %.1f DPS"):format(dps) or " baseline unknown")
+            if iterations then text = text .. (", %.0f iterations"):format(iterations) end
+            engines[#engines + 1] = text
+        end
+    end
+    if #engines > 0 then lines[#lines + 1] = "Your gear now: " .. table.concat(engines, ns.DOT) end
+
+    lines[#lines + 1] = ns.Text(entry.statusText) or STATUS_TEXT[entry.status]
+
+    local stale = ns.ResultsStale(entry)
+    if stale then
+        -- The baseline belongs to the old gear.
+        if #engines > 0 then lines[3] = "Your gear then: " .. table.concat(engines, ns.DOT) end
+        lines[#lines + 1] = "|cffff8800STALE: your gear changed since these results were computed. "
+            .. "Run /raidiq sync, then reload.|r"
+    elseif stale == nil then
+        lines[#lines + 1] = "Your worn gear could not be read yet, so these results may be out of date."
+    end
+    return table.concat(lines, "\n")
+end
+
+---Worn sets, skipped candidates and limitations, shown below the items.
+local function FooterText(entry)
+    local lines, sets = {}, {}
+    for _, set in ipairs(ns.List(entry.sets)) do sets[#sets + 1] = ns.Text(set) end
+    if #sets > 0 then lines[1] = "Worn sets: " .. table.concat(sets, ", ") end
+    local skipped = ns.Number(entry.skippedCount)
+    if skipped and skipped > 0 then
+        lines[#lines + 1] = ("Not simulated: %.0f items (wrong class, weapon type and so on)"):format(skipped)
+    end
+    for _, note in ipairs(ns.List(entry.notes)) do
+        note = ns.Text(note)
+        if note then lines[#lines + 1] = "Note: " .. note end
+    end
+    return table.concat(lines, "\n")
+end
+
+---All items: upgrades first, then the rest, each in file order.
+local function UpgradesView(entry)
+    local items, rest = {}, {}
+    for _, item in ipairs(ns.ResultItems(entry)) do
+        local list = item.direction == "upgrade" and items or rest
+        list[#list + 1] = item
+    end
+    for _, item in ipairs(rest) do items[#items + 1] = item end
+    return items, #items == 0 and "There are no item results to show." or ""
+end
+
+---The best configuration as text and the items classed as Personal BiS.
+local function BisView(entry)
+    local items = {}
+    for _, item in ipairs(ns.ResultItems(entry)) do
+        for _, class in ipairs(ns.List(item.classes)) do
+            if class == "Personal BiS" then
+                items[#items + 1] = item
+                break
+            end
+        end
+    end
+
+    local lines = {}
+    local best = entry.best
+    if type(best) == "table" then
+        lines[1] = "|cffffd100Best configuration evaluated|r"
+        for _, change in ipairs(ns.List(best.changes)) do
+            if type(change) == "table" then
+                lines[#lines + 1] = ("%s: %s -> %s"):format(ns.SlotLabel(change.slot),
+                    ns.Text(change.from) or "empty slot", ns.Text(change.to) or "empty slot")
+            end
+        end
+        if #lines == 1 then lines[2] = "No changes listed." end
+        lines[#lines + 1] = "Combined: " .. ns.PercentText(entry, best.pct)
+        lines[#lines + 1] = ns.Text(best.note)
+    else
+        lines[1] = "There is no best configuration in these results."
+    end
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = #items > 0 and "|cffffd100Items classed as Personal BiS|r"
+        or "No item is classed as Personal BiS in these results."
+    return items, table.concat(lines, "\n")
+end
+
+---A header, then a scrolling area with text, item rows and a footer.
+---@param view function returns the items to list and the text above them
+local function CreateResults(key, title, view)
     local page = CreatePage(key)
-    local header = CreateText(page, "GameFontNormal")
+    local header = CreateText(page, "GameFontHighlightSmall")
     header:SetPoint("TOPLEFT")
 
     local scroll = CreateFrame("ScrollFrame", "RaidIQResults" .. key, page, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 0, -52)
+    scroll:SetPoint("TOPLEFT", 0, -80)
     scroll:SetPoint("BOTTOMRIGHT", -26, 0)
     local content = CreateFrame("Frame", nil, scroll)
     content:SetSize(CONTENT_WIDTH, 10)
     scroll:SetScrollChild(content)
-    local body = CreateText(content)
-    body:SetPoint("TOPLEFT")
+    local intro = CreateText(content, "GameFontHighlightSmall")
+    intro:SetPoint("TOPLEFT")
+    local footer = CreateText(content, "GameFontHighlightSmall")
+
+    local rows = {}
+    for i = 1, ROW_COUNT do rows[i] = CreateRow(content) end
+
+    local entry
+    local items, top = {}, 0  -- top: height of the text above the rows
+
+    ---Put the row frames where the visible items are.
+    function page:DrawRows()
+        local offset = scroll:GetVerticalScroll() or 0
+        local first = math.max(0, math.floor((offset - top) / ROW_HEIGHT))
+        for i, row in ipairs(rows) do
+            local item = items[first + i]
+            if item then
+                row:SetPoint("TOPLEFT", 0, -(top + (first + i - 1) * ROW_HEIGHT))
+                FillRow(row, entry, item)
+                row:Show()
+                -- The row under the mouse may show another item now.
+                if GameTooltip:IsOwned(row) then ShowRowTooltip(row) end
+            else
+                row.item = nil
+                row:Hide()
+            end
+        end
+    end
+    scroll:HookScript("OnVerticalScroll", function() page:DrawRows() end)
 
     function page:Refresh()
-        local results = ns.db.results[ns.CharacterKey()]
-        local entries = type(results) == "table" and results[key]
-        if type(entries) ~= "table" then
-            header:SetText(title)
-            body:SetText("No results yet.")
-        else
-            local headerText = title .. "\nComputed: " .. Shown(results.computedAt or "unknown time")
-            if results.gearHash ~= ns.GearHash(ns.CollectEquipment()) then
-                headerText = headerText .. "  |cffff8800STALE: computed for different gear than you wear now|r"
-            end
-            header:SetText(headerText)
-            local lines = {}
-            for _, entry in ipairs(entries) do lines[#lines + 1] = ResultLine(entry) end
-            if #lines == 0 then lines[1] = "The last run found nothing to show here." end
-            body:SetText(table.concat(lines, "\n"))
+        local problem
+        entry, problem = ns.Results()
+        scroll:SetShown(entry ~= nil)
+        if not entry then
+            items = {}
+            header:SetText("|cffffd100" .. title .. "|r\n\n" .. (problem or NO_RESULTS))
+            return
         end
-        content:SetHeight(math.max(10, body:GetStringHeight() or 10))
+
+        header:SetText(HeaderText(title, entry))
+        scroll:SetPoint("TOPLEFT", 0, -((header:GetStringHeight() or 70) + 8))
+
+        local introText
+        items, introText = view(entry)
+        intro:SetText(introText)
+        top = introText ~= "" and (intro:GetStringHeight() or 0) + 6 or 0
+
+        local bottom = top + #items * ROW_HEIGHT + 6
+        footer:SetPoint("TOPLEFT", 0, -bottom)
+        footer:SetText(FooterText(entry))
+        content:SetHeight(bottom + (footer:GetStringHeight() or 0) + 6)
+        self:DrawRows()
     end
+end
+
+local function CreateLoot()
+    local page = CreatePage("loot")
+    local text = CreateText(page)
+    text:SetPoint("TOPLEFT")
+    text:SetText("|cffffd100Loot priorities|r\n\nNot available yet.")
 end
 
 --------------------------------------------------------------------------------
@@ -257,6 +439,7 @@ local function CreateSettings()
         { key = "showMinimap",  label = "Show minimap button", apply = function() ns.UpdateMinimapButton() end },
         { key = "autoSnapshot", label = "Take a snapshot automatically when gear, talents or bags change" },
         { key = "scanBags",     label = "Include gear from your bags in snapshots and exports" },
+        { key = "showTooltips", label = "Show results in item tooltips" },
     }
     local checks = {}
     for i, option in ipairs(options) do
@@ -337,9 +520,9 @@ local function CreateWindow()
 
     CreateOverview()
     CreateExport()
-    CreateResults("bis", "Personal best in slot")
-    CreateResults("upgrades", "Upgrades")
-    CreateResults("loot", "Loot priorities")
+    CreateResults("bis", "Personal best in slot", BisView)
+    CreateResults("upgrades", "Upgrades", UpgradesView)
+    CreateLoot()
     CreateSettings()
 end
 
@@ -364,4 +547,11 @@ function ns.RefreshWindow()
     if not window or not window:IsShown() then return end
     local page = pages[currentPage]
     if page and page.Refresh then page:Refresh() end
+end
+
+---Draw the visible result rows again, after the client loaded the data of an item in them.
+function ns.RedrawResultRows()
+    if not window or not window:IsShown() then return end
+    local page = pages[currentPage]
+    if page and page.DrawRows then page:DrawRows() end
 end

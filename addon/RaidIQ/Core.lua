@@ -39,6 +39,7 @@ local defaultSettings = {
     minimapAngle = 200,
     autoSnapshot = true,
     scanBags = true,
+    showTooltips = true,
 }
 
 ---Create or repair the saved variables. Called once, after the addon's saved variables loaded.
@@ -46,7 +47,7 @@ function ns.InitDB()
     if type(RaidIQDB) ~= "table" then RaidIQDB = {} end
     local db = RaidIQDB
     db.version = db.version or 1
-    for _, key in ipairs({ "settings", "characters", "history", "rosters", "results" }) do
+    for _, key in ipairs({ "settings", "characters", "history", "rosters" }) do
         if type(db[key]) ~= "table" then db[key] = {} end
     end
     for key, value in pairs(defaultSettings) do
@@ -85,6 +86,12 @@ end
 function ns.String(value)
     if value == nil or ns.IsSecret(value) or type(value) ~= "string" or value == "" then return nil end
     return value
+end
+
+---Text from outside the addon, made safe to show: "|" would start an escape sequence.
+function ns.Shown(value)
+    if value == nil then return "" end
+    return (tostring(value):gsub("|", "||"))
 end
 
 ---Current time as UTC, e.g. 2026-12-28T09:30:00Z.

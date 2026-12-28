@@ -303,3 +303,6 @@ func checkItems(l snapshot.Loadout) error {
 	}
 	return nil
 }
+
+// Supports reports whether a spec key has a template.
+func (e *Engine) Supports(specKey string) bool { return e.templates[specKey] != nil }

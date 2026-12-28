@@ -3,14 +3,15 @@
 Collects your character and exports it for RaidIQ, WoWSims and MythicSim. It needs no other addon and no guild.
 It never equips items, casts anything or hands out loot.
 
-Version 0.1.0 has not been run in a game client yet.
+None of this has been run in a game client yet: not the export, not the results pages, not the tooltips.
 
 ## Install
 
 1. Close the game, or be ready to restart it.
-2. Copy the `RaidIQ` folder into `Interface\AddOns` inside your WoW Forever game folder, so that
-   `Interface\AddOns\RaidIQ\RaidIQ.toc` exists.
-3. Start the game and check that RaidIQ is enabled in the AddOns list.
+2. Copy the `RaidIQ` and `RaidIQ_Results` folders into `Interface\AddOns` inside your WoW Forever game folder, so that
+   `Interface\AddOns\RaidIQ\RaidIQ.toc` and `Interface\AddOns\RaidIQ_Results\RaidIQ_Results.toc` exist.
+   The game only notices a new addon folder when it starts.
+3. Start the game and check that RaidIQ and RaidIQ Results are enabled in the AddOns list.
 
 ## Commands
 
@@ -19,8 +20,9 @@ Version 0.1.0 has not been run in a game client yet.
 | `/raidiq` | Open or close the window |
 | `/raidiq export` | Export text for RaidIQ, WoWSims or MythicSim |
 | `/raidiq sync` | Store a fresh snapshot for the companion app |
-| `/raidiq bis`, `/raidiq upgrades`, `/raidiq loot` | Show cached results |
-| `/raidiq settings` | Minimap button, automatic snapshots, bag scan |
+| `/raidiq bis`, `/raidiq upgrades` | Show the results the companion wrote |
+| `/raidiq loot` | Not available yet |
+| `/raidiq settings` | Minimap button, automatic snapshots, bag scan, tooltips |
 
 ## Copy and paste (no companion app)
 
@@ -43,13 +45,21 @@ Snapshots are not taken in combat; they wait until combat ends. Bank items are i
   The addon never clears `pending`; use `snapshotAt` to skip a snapshot you already have.
 - `history`: the last 200 entries, oldest first. `type` is `loot` or `equipment`. Loot is never treated as equipped.
 - `rosters["Guild-Realm"]`: `members` with name, rank, class, level and GUID. Guild notes are not read.
-- `results[guid]`: written by the companion app:
-  `computedAt`, `gearHash` (copied from the snapshot the results were computed for), and the lists `bis`, `upgrades` and
-  `loot`. An entry may have `name`, `itemId`, `slot`, `dpsDelta`, `dpsDeltaPercent`, `classification`, `source`, `note`.
 
 `gearHash` is 32-bit djb2 (`h = h * 33 + byte`, start 5381, 8 lowercase hex digits) over
 `slot=itemId:enchantId:suffixId:gem.gem;...` for all 17 slots in WoWSims order. Missing numbers are 0. An empty slot is
 `slot=` with nothing after it.
 
-The game overwrites this file with its own copy at every reload and logout, so a change to `results` only survives when
-it is written while the game is closed (or the character is logged out).
+## Results in the game
+
+The companion writes results into a second, data-only addon folder, `RaidIQ_Results`. The format is described in
+`docs/results-file.md` in the RaidIQ repository. The addon only reads that folder; `RaidIQDB` holds no results.
+
+1. Run `/raidiq sync`, then reload. The game now writes the snapshot to disk.
+2. Keep the RaidIQ companion running. It simulates the snapshot and writes the results.
+3. Reload again when the companion says results are ready. A chat message says how many upgrades there are.
+4. `/raidiq upgrades` lists every simulated item, `/raidiq bis` shows the best configuration, and item tooltips show the
+   result for that item. Tooltips can be turned off in `/raidiq settings`.
+
+Results are marked STALE in words when you wear different gear than they were computed for. Sync and reload to renew
+them. Items without a result get no tooltip line. The loot page is not available yet.

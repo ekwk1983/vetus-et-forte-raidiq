@@ -28,6 +28,7 @@ printf 'siml 1\nspec retribution_paladin\nuse "defaults.siml"\nuse "apls/default
 
 REV=$(git -C engines/wowsims-forever rev-parse --short=12 HEAD)
 go build -tags with_db -ldflags "-X raidiq/internal/engine/wowsims.Version=$REV" -o bin/raidiq ./cmd/raidiq
+go build -tags with_db -ldflags "-H windowsgui -X raidiq/internal/engine/wowsims.Version=$REV" -o bin/raidiq-companion.exe ./cmd/raidiq-companion
 echo "built bin/raidiq against wowsims/forever@$REV"
 
 # Optional second engine. Needs rustup with toolchain 1.100.1 (on Windows without

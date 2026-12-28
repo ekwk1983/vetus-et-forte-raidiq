@@ -4,6 +4,7 @@
 ## Author: RaidIQ
 ## Version: 0.1.0
 ## SavedVariables: RaidIQDB
+## OptionalDeps: RaidIQ_Results
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
 
 Core.lua
@@ -13,6 +14,8 @@ Collector.lua
 adapters/raidiq.lua
 adapters/wowsims.lua
 adapters/mythicsim.lua
+ResultsData.lua
 UI.lua
+Tooltip.lua
 Minimap.lua
 Events.lua

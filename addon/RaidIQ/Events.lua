@@ -63,8 +63,8 @@ function ns.Sync()
     end
     ns.TrackEquipment()
     ns.StoreSnapshot("sync")
-    ns.Print("Snapshot stored. The game only writes it to disk at the next /reload or logout, "
-        .. "so the companion app sees it after that. Use the Reload UI button when you are ready.")
+    ns.Print("Snapshot stored. Now reload (the Reload UI button or /reload) so the companion can pick it up. "
+        .. "Reload again when the companion says results are ready.")
     ns.OpenWindow("overview")
 end
 
@@ -195,11 +195,48 @@ local function OnRosterUpdate()
 end
 
 --------------------------------------------------------------------------------
+-- Results message
+--------------------------------------------------------------------------------
+
+local ANNOUNCE_RETRIES = 5
+
+local announced, announceTries = false, 0
+
+---Say once per login or reload what the results file holds for this character.
+local function AnnounceResults()
+    if announced then return end
+    local entry, problem = ns.Results()
+    if not entry then
+        announced = true
+        if problem then ns.Print(problem) end
+        return
+    end
+
+    local stale = ns.ResultsStale(entry)
+    if stale == nil and announceTries < ANNOUNCE_RETRIES then
+        -- Item links arrive late after a login.
+        announceTries = announceTries + 1
+        ns.Debounce("announce", DEBOUNCE_SECONDS, AnnounceResults)
+        return
+    end
+    announced = true
+    if stale == nil then return end
+    if stale then
+        ns.Print("Your gear changed since the last results. /raidiq sync then reload.")
+    elseif entry.status == "unsupported" or entry.status == "error" then
+        ns.Print((ns.Text(entry.statusText) or "The last simulation gave no results.") .. " /raidiq upgrades")
+    else
+        local count = ns.CountUpgrades(entry)
+        ns.Print(("Results ready: %d %s%s. /raidiq upgrades"):format(count, count == 1 and "upgrade" or "upgrades",
+            entry.status == "partial" and " so far, cross-check still running" or ""))
+    end
+end
+
+--------------------------------------------------------------------------------
 -- Events
 --------------------------------------------------------------------------------
 
 local handlers = {
-    PLAYER_ENTERING_WORLD = OnCharacterChanged,
     PLAYER_EQUIPMENT_CHANGED = OnCharacterChanged,
     -- Talent and enchant events wowsims/exporter registers on Forever.
     PLAYER_TALENT_UPDATE = OnCharacterChanged,
@@ -209,6 +246,20 @@ local handlers = {
     CHAT_MSG_LOOT = OnLoot,
     GUILD_ROSTER_UPDATE = OnRosterUpdate,
 }
+
+function handlers.PLAYER_ENTERING_WORLD()
+    OnCharacterChanged()
+    if not announced then ns.Debounce("announce", DEBOUNCE_SECONDS, AnnounceResults) end
+end
+
+---Item names and colors in the results list, once the client has loaded them.
+function handlers.GET_ITEM_INFO_RECEIVED(itemId, success)
+    itemId = ns.Number(itemId)
+    if not itemId or not ns.pendingItems[itemId] then return end
+    ns.pendingItems[itemId] = nil
+    -- Not after a failure: drawing the row asks for the item again.
+    if success then ns.Debounce("rows", 0.2, ns.RedrawResultRows) end
+end
 
 function handlers.BAG_UPDATE_DELAYED()
     if IsBankOpen() then ns.Debounce("bank", DEBOUNCE_SECONDS, RunBankScan) end
@@ -270,6 +321,7 @@ local function Start()
     ns.InitDB()
     for event in pairs(handlers) do RegisterEventIfValid(event) end
     ns.UpdateMinimapButton()
+    ns.HookTooltips()
     SLASH_RAIDIQ1 = "/raidiq"
     SlashCmdList["RAIDIQ"] = HandleSlash
 end

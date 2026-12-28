@@ -1,0 +1,691 @@
+// Package companion is the desktop side of the addon: it reads the snapshots
+// the addon saved, simulates them on the local engines and writes the results
+// where the addon reads them at the next reload. It never writes to the
+// game's SavedVariables and never touches the game process.
+package companion
+
+import (
+	"context"
+	"crypto/sha1"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"raidiq/addon"
+	"raidiq/internal/engine"
+	"raidiq/internal/engine/mythicsim"
+	"raidiq/internal/engine/wowsims"
+	"raidiq/internal/gamedata"
+	"raidiq/internal/luasv"
+	"raidiq/internal/preset"
+	"raidiq/internal/recommend"
+	"raidiq/internal/snapshot"
+)
+
+const Version = "0.1.0"
+
+type Config struct {
+	// WowDir is the game flavour folder, for example D:\Games\World of Warcraft\_forever_.
+	WowDir string `json:"wowDir"`
+	// Zones whose drops are simulated for every character. Items in bags and bank are always added.
+	Zones   []string `json:"zones"`
+	MinIlvl int      `json:"minItemLevel"`
+	Preset  string   `json:"preset"`
+	// CPU threads used when no game is running, and while one is.
+	ThreadsIdle int `json:"threadsIdle"`
+	ThreadsGame int `json:"threadsWhileGameRuns"`
+	// WhileGameRuns: "slow" simulates on ThreadsGame threads, "wait" holds until the game closes.
+	WhileGameRuns string `json:"whileGameRuns"`
+	CrossCheck    bool   `json:"crossCheck"`
+}
+
+func DefaultConfig() Config {
+	n := runtime.NumCPU()
+	return Config{
+		Zones:         []string{"Hyjal Summit", "The Barrow Deeps"},
+		Preset:        "presets/encounters/raid-st-4min-external-judgements.json",
+		ThreadsIdle:   max(1, n/2),
+		ThreadsGame:   max(1, min(4, n/4)),
+		WhileGameRuns: "slow",
+		CrossCheck:    true,
+	}
+}
+
+// LoadConfig reads path, creating it with defaults when missing.
+func LoadConfig(path string) (Config, error) {
+	c := DefaultConfig()
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		c.WowDir = DetectWow()
+		return c, SaveConfig(path, c)
+	}
+	if err != nil {
+		return c, err
+	}
+	if err := json.Unmarshal(b, &c); err != nil {
+		return c, fmt.Errorf("%s: %w", path, err)
+	}
+	if c.WowDir == "" {
+		c.WowDir = DetectWow()
+	}
+	return c, nil
+}
+
+func SaveConfig(path string, c Config) error {
+	b, _ := json.MarshalIndent(c, "", "  ")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, b, 0o644)
+}
+
+// DetectWow looks for a World of Warcraft: Forever folder in the usual places.
+func DetectWow() string {
+	for d := 'C'; d <= 'Z'; d++ {
+		for _, p := range []string{`Games\World of Warcraft`, `World of Warcraft`, `Program Files (x86)\World of Warcraft`, `Program Files\World of Warcraft`, `Blizzard\World of Warcraft`} {
+			dir := filepath.Join(string(d)+`:\`, p, "_forever_")
+			if st, err := os.Stat(dir); err == nil && st.IsDir() {
+				return dir
+			}
+		}
+	}
+	return ""
+}
+
+type charState struct {
+	Fingerprint string         `json:"fingerprint"`
+	Entry       map[string]any `json:"entry"`
+}
+
+type Service struct {
+	Root    string // folder holding presets/ and the MythicSim binary
+	DataDir string
+	Cfg     Config
+	// Status receives one short line whenever what the companion is doing changes.
+	Status func(string)
+	// GameRunning reports whether a game client is running; nil means never.
+	GameRunning func() bool
+	Log         func(string, ...any)
+
+	mu       sync.Mutex
+	paused   bool
+	db       *gamedata.DB
+	ws       *wowsims.Engine
+	ms       *mythicsim.Engine
+	pre      *preset.Preset
+	state    map[string]*charState
+	lastGame time.Time
+	gameNow  bool
+	seen     map[string]time.Time // SavedVariables file -> modified time already handled
+}
+
+func (s *Service) status(f string, a ...any) {
+	msg := fmt.Sprintf(f, a...)
+	if s.Log != nil {
+		s.Log("%s", msg)
+	}
+	if s.Status != nil {
+		s.Status(msg)
+	}
+}
+
+func (s *Service) SetPaused(p bool) { s.mu.Lock(); s.paused = p; s.mu.Unlock() }
+func (s *Service) Paused() bool     { s.mu.Lock(); defer s.mu.Unlock(); return s.paused }
+
+func (s *Service) mythicBinary() string {
+	for _, p := range []string{"forever-engine.exe", "engines/forever-engine.exe", "engines/mythicsim-engine/target/release/forever-engine.exe"} {
+		full := filepath.Join(s.Root, p)
+		if _, err := os.Stat(full); err == nil {
+			return full
+		}
+	}
+	return filepath.Join(s.Root, "forever-engine.exe")
+}
+
+// Init loads the engines, game data, preset and saved state.
+func (s *Service) Init() error {
+	wowsims.Register()
+	ws, err := wowsims.New(filepath.Join(s.Root, "presets", "wowsims"))
+	if err != nil {
+		return err
+	}
+	s.ws = ws
+	s.ms = mythicsim.New(s.mythicBinary(), filepath.Join(s.Root, "presets", "mythicsim"))
+	s.db = gamedata.Load()
+	if s.pre, err = preset.Load(filepath.Join(s.Root, s.Cfg.Preset)); err != nil {
+		return err
+	}
+	s.state = map[string]*charState{}
+	s.seen = map[string]time.Time{}
+	if b, err := os.ReadFile(filepath.Join(s.DataDir, "state.json")); err == nil {
+		_ = json.Unmarshal(b, &s.state)
+	}
+	return nil
+}
+
+func (s *Service) saveState() {
+	b, _ := json.Marshal(s.state)
+	_ = os.MkdirAll(s.DataDir, 0o755)
+	_ = writeAtomic(filepath.Join(s.DataDir, "state.json"), b)
+}
+
+func writeAtomic(path string, data []byte) error {
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
+func (s *Service) addonsDir() string { return filepath.Join(s.Cfg.WowDir, "Interface", "AddOns") }
+
+// AddonInstalled reports whether both addon folders are in the game folder.
+func (s *Service) AddonInstalled() bool {
+	for _, d := range []string{"RaidIQ/RaidIQ.toc", "RaidIQ_Results/RaidIQ_Results.toc"} {
+		if _, err := os.Stat(filepath.Join(s.addonsDir(), d)); err != nil {
+			return false
+		}
+	}
+	return true
+}
+
+// InstallAddon copies the addon and the results folder into the game's AddOns
+// folder. An existing Results.lua is kept.
+func (s *Service) InstallAddon() error {
+	if s.Cfg.WowDir == "" {
+		return errors.New("the game folder is not set")
+	}
+	if _, err := os.Stat(s.addonsDir()); err != nil {
+		return fmt.Errorf("no AddOns folder at %s", s.addonsDir())
+	}
+	return fs.WalkDir(addon.Files, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil || p == "." {
+			return err
+		}
+		dst := filepath.Join(s.addonsDir(), filepath.FromSlash(p))
+		if d.IsDir() {
+			return os.MkdirAll(dst, 0o755)
+		}
+		if p == "RaidIQ_Results/Results.lua" {
+			if _, err := os.Stat(dst); err == nil {
+				return nil
+			}
+		}
+		b, err := addon.Files.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(dst, b, 0o644)
+	})
+}
+
+// writeResults regenerates Results.lua from the saved state.
+func (s *Service) writeResults() error {
+	dir := filepath.Join(s.addonsDir(), "RaidIQ_Results")
+	if _, err := os.Stat(filepath.Join(dir, "RaidIQ_Results.toc")); err != nil {
+		return fmt.Errorf("the addon is not installed in %s (use Install addon)", s.addonsDir())
+	}
+	chars := map[string]any{}
+	for k, st := range s.state {
+		if st.Entry != nil {
+			chars[k] = st.Entry
+		}
+	}
+	out, err := luasv.Write("RaidIQ_Results", map[string]any{
+		"schema": 1, "generatedAt": time.Now().UTC().Format(time.RFC3339), "companionVersion": Version, "characters": chars,
+	})
+	if err != nil {
+		return err
+	}
+	head := "-- Written by the RaidIQ companion. Data only; do not edit. See docs/results-file.md.\n"
+	return writeAtomic(filepath.Join(dir, "Results.lua"), append([]byte(head), out...))
+}
+
+// SavedVariablesFiles lists the addon's saved files of every account folder.
+func (s *Service) SavedVariablesFiles() []string {
+	m, _ := filepath.Glob(filepath.Join(s.Cfg.WowDir, "WTF", "Account", "*", "SavedVariables", "RaidIQ.lua"))
+	return m
+}
+
+// Tick handles every saved file that changed since the last call. force
+// handles them all again. It returns how many characters were simulated.
+func (s *Service) Tick(ctx context.Context, force bool) (int, error) {
+	if s.Cfg.WowDir == "" {
+		s.status("Game folder not found. Set wowDir in config.json.")
+		return 0, nil
+	}
+	done := 0
+	var firstErr error
+	for _, f := range s.SavedVariablesFiles() {
+		st, err := os.Stat(f)
+		if err != nil {
+			continue
+		}
+		if !force && s.seen[f].Equal(st.ModTime()) {
+			continue
+		}
+		// Let the game finish writing.
+		if time.Since(st.ModTime()) < 2*time.Second {
+			continue
+		}
+		n, err := s.handleFile(ctx, f)
+		done += n
+		if err != nil {
+			if ctx.Err() != nil {
+				return done, ctx.Err()
+			}
+			if s.Log != nil {
+				s.Log("saved file not handled: %v", err)
+			}
+			if firstErr == nil {
+				firstErr = err
+			}
+			continue // retried on the next tick
+		}
+		s.seen[f] = st.ModTime()
+	}
+	return done, firstErr
+}
+
+func (s *Service) handleFile(ctx context.Context, path string) (int, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return 0, err
+	}
+	g, err := luasv.Parse(b)
+	if err != nil {
+		return 0, err
+	}
+	chars, _ := luasv.Get(g, "RaidIQDB", "characters").(luasv.Table)
+	keys := make([]string, 0, len(chars))
+	for k := range chars {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	done := 0
+	for _, key := range keys {
+		rec := chars[key]
+		js := luasv.Str(rec, "json")
+		if js == "" {
+			continue
+		}
+		ran, err := s.handleCharacter(ctx, key, js, luasv.Str(rec, "gearHash"))
+		if ran {
+			done++
+		}
+		if err != nil {
+			return done, err
+		}
+	}
+	return done, nil
+}
+
+func (s *Service) fingerprint(snap *snapshot.Snapshot) string {
+	prof := snap.ActiveProfile()
+	var owned []string
+	for id := range ownedIDs(snap) {
+		owned = append(owned, fmt.Sprint(id))
+	}
+	sort.Strings(owned)
+	parts := []string{Version, prof.Loadout().Hash(), prof.Spec, prof.Talents.String, strings.Join(owned, ","),
+		s.ws.Version(), s.pre.ID, fmt.Sprint(s.pre.Seed, s.pre.Iterations, s.Cfg.MinIlvl, s.Cfg.CrossCheck), strings.Join(s.Cfg.Zones, ";")}
+	if s.crossCheck() {
+		parts = append(parts, s.ms.Version())
+	}
+	h := sha1.Sum([]byte(strings.Join(parts, "|")))
+	return hex.EncodeToString(h[:])
+}
+
+func (s *Service) crossCheck() bool {
+	if !s.Cfg.CrossCheck {
+		return false
+	}
+	_, err := os.Stat(s.ms.Binary)
+	return err == nil
+}
+
+func ownedIDs(snap *snapshot.Snapshot) map[int32]bool {
+	out := map[int32]bool{}
+	if snap.Inventory != nil {
+		for _, it := range snap.Inventory.Bags {
+			out[it.ItemID] = true
+		}
+		for _, it := range snap.Inventory.Bank {
+			out[it.ItemID] = true
+		}
+	}
+	return out
+}
+
+func (s *Service) candidates(snap *snapshot.Snapshot) ([]int32, error) {
+	seen := map[int32]bool{}
+	var ids []int32
+	add := func(id int32) {
+		if !seen[id] {
+			seen[id] = true
+			ids = append(ids, id)
+		}
+	}
+	for _, z := range s.Cfg.Zones {
+		zid := s.db.ZoneID(z)
+		if zid == 0 {
+			return nil, fmt.Errorf("no zone named %q in the game data", z)
+		}
+		s.db.Items(func(it *gamedata.Item) {
+			if int(s.db.Ilvl(it)) < s.Cfg.MinIlvl {
+				return
+			}
+			for _, src := range s.db.Sources(it) {
+				if src.ZoneID == zid {
+					add(it.Id)
+					return
+				}
+			}
+		})
+	}
+	// Items the character already owns, when the game data knows them as equipment.
+	var owned []int32
+	for id := range ownedIDs(snap) {
+		if it := s.db.Item(id); it != nil && len(gamedata.SlotsFor(it)) > 0 {
+			owned = append(owned, id)
+		}
+	}
+	sort.Slice(owned, func(i, j int) bool { return owned[i] < owned[j] })
+	for _, id := range owned {
+		add(id)
+	}
+	return ids, nil
+}
+
+// throttle applies the pause switch and the game-running rule before each simulation.
+func (s *Service) throttle(ctx context.Context) {
+	for {
+		s.mu.Lock()
+		if s.GameRunning != nil && time.Since(s.lastGame) > 3*time.Second {
+			s.gameNow, s.lastGame = s.GameRunning(), time.Now()
+		}
+		game, paused := s.gameNow, s.paused
+		s.mu.Unlock()
+		hold := paused || (game && s.Cfg.WhileGameRuns == "wait")
+		if !hold {
+			n := s.Cfg.ThreadsIdle
+			if game {
+				n = s.Cfg.ThreadsGame
+			}
+			runtime.GOMAXPROCS(max(1, n))
+			return
+		}
+		if paused {
+			s.status("Paused")
+		} else {
+			s.status("Waiting for the game to close")
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(3 * time.Second):
+		}
+	}
+}
+
+func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string) (bool, error) {
+	snap, err := snapshot.Parse([]byte(js))
+	if err != nil {
+		s.setEntry(key, "", map[string]any{"status": "error", "statusText": "The snapshot could not be read: " + err.Error(), "computedAt": now(), "items": []any{}})
+		return false, s.writeResults()
+	}
+	who := snap.Character.Name + "-" + snap.Character.Realm
+	fp := s.fingerprint(snap)
+	if st := s.state[key]; st != nil && st.Fingerprint == fp && st.Entry != nil && st.Entry["status"] != "partial" {
+		if st.Entry["gearHash"] != gearHash && gearHash != "" {
+			st.Entry["gearHash"] = gearHash
+			s.saveState()
+			return false, s.writeResults()
+		}
+		return false, nil
+	}
+	prof := snap.ActiveProfile()
+	base := map[string]any{"name": snap.Character.Name, "realm": snap.Character.Realm, "snapshotAt": snap.SnapshotAt, "gearHash": gearHash, "preset": s.pre.Name}
+	specKey := wowsims.SpecKey(snap.Character.Class.File, prof.Spec)
+	if !s.ws.Supports(specKey) {
+		e := clone(base)
+		e["status"], e["computedAt"], e["items"] = "unsupported", now(), []any{}
+		e["statusText"] = "RaidIQ has no simulation settings for " + prof.Spec + " " + strings.ToLower(snap.Character.Class.File) + " yet."
+		s.setEntry(key, fp, e)
+		return false, s.writeResults()
+	}
+	ids, err := s.candidates(snap)
+	if err != nil {
+		return false, err
+	}
+	var pub *recommend.Published
+	if b, err := os.ReadFile(filepath.Join(s.Root, "presets", "published-bis", specKey+".json")); err == nil {
+		pub = &recommend.Published{}
+		if json.Unmarshal(b, pub) != nil {
+			pub = nil
+		}
+	}
+	owned := ownedIDs(snap)
+	run := func(label string, engines []engine.Engine, cands []int32) (*recommend.Report, error) {
+		start := time.Now()
+		last := time.Time{}
+		rep, err := recommend.Run(ctx, recommend.Input{Snapshot: snap, Preset: s.pre, DB: s.db, Candidates: cands, Published: pub, Engines: engines,
+			Progress: func(done, total int, name string) {
+				s.throttle(ctx)
+				if time.Since(last) > time.Second {
+					last = time.Now()
+					if s.Status != nil {
+						s.Status(fmt.Sprintf("%s: %s %d of %d", who, label, done, total))
+					}
+				}
+			}})
+		if s.Log != nil && err == nil {
+			s.Log("%s: %s finished, %d candidates in %s", who, label, len(cands), time.Since(start).Round(time.Second))
+		}
+		return rep, err
+	}
+
+	s.throttle(ctx)
+	cross := s.crossCheck()
+	rep1, err := run("simulating", []engine.Engine{s.ws}, ids)
+	if err != nil {
+		return false, err
+	}
+	e := s.entry(base, rep1, nil, owned)
+	if cross {
+		e["status"], e["statusText"] = "partial", "WoWSims has finished. The MythicSim cross-check is still running; reload again later for confirmed verdicts."
+	} else {
+		e["status"], e["statusText"] = "complete", "Single engine: the MythicSim engine is not installed, so nothing is cross-checked."
+	}
+	s.setEntry(key, fp, e)
+	if err := s.writeResults(); err != nil {
+		return true, err
+	}
+	if !cross {
+		s.status("%s: results ready. Type /reload in game.", who)
+		return true, nil
+	}
+	s.status("%s: first results ready (/reload). Cross-checking...", who)
+
+	var subset []int32
+	for _, r := range rep1.Recommendations {
+		if r.Direction != "downgrade" {
+			subset = append(subset, r.ItemID)
+		}
+	}
+	var rep2 *recommend.Report
+	if len(subset) > 0 {
+		if rep2, err = run("cross-checking", []engine.Engine{s.ws, s.ms}, subset); err != nil {
+			return true, err
+		}
+	}
+	e = s.entry(base, rep1, rep2, owned)
+	e["status"] = "complete"
+	e["statusText"] = fmt.Sprintf("%d items that were not clear downgrades in WoWSims were cross-checked in MythicSim. Clear downgrades were simulated in WoWSims only.", len(subset))
+	s.setEntry(key, fp, e)
+	if err := s.writeResults(); err != nil {
+		return true, err
+	}
+	s.status("%s: results ready. Type /reload in game.", who)
+	return true, nil
+}
+
+func (s *Service) setEntry(key, fp string, e map[string]any) {
+	// Through JSON, so the saved state and the written file hold the same shapes.
+	b, _ := json.Marshal(e)
+	var norm map[string]any
+	_ = json.Unmarshal(b, &norm)
+	s.state[key] = &charState{Fingerprint: fp, Entry: norm}
+	s.saveState()
+}
+
+func now() string { return time.Now().UTC().Format(time.RFC3339) }
+
+func clone(m map[string]any) map[string]any {
+	out := make(map[string]any, len(m)+8)
+	for k, v := range m {
+		out[k] = v
+	}
+	return out
+}
+
+var verdictText = map[string]string{
+	recommend.ConfirmedUpgrade: "Confirmed upgrade", recommend.ConfirmedDowngrade: "Confirmed downgrade", recommend.Negligible: "Negligible difference",
+	recommend.Conflicting: "Engines disagree", recommend.InsufficientConfidence: "Not enough confidence", recommend.UnsupportedMechanic: "Unsupported mechanic",
+	recommend.SingleEngine: "Single engine only", recommend.NotSimulated: "Not simulated",
+}
+
+var classText = map[string]string{
+	recommend.ClassPersonalBis: "Personal BiS", recommend.ClassPublishedBis: "Published BiS candidate", recommend.ClassNearBis: "Near-BiS",
+	recommend.ClassTemporary: "Temporary upgrade", recommend.ClassFutureSet: "Future set progression", recommend.ClassDowngrade: "Current downgrade",
+	recommend.ClassOwned: "Already owned", recommend.ClassNotEvaluated: "Not yet evaluated", recommend.ClassImmediate: "Immediate upgrade",
+}
+
+var engineNames = map[string]string{"wowsims": "WoWSims", "mythicsim": "MythicSim"}
+
+// entry builds the character entry of docs/results-file.md. rep2, when
+// given, holds the dual-engine results that replace rep1's for its items.
+func (s *Service) entry(base map[string]any, rep1, rep2 *recommend.Report, owned map[int32]bool) map[string]any {
+	e := clone(base)
+	e["computedAt"] = now()
+	final := rep1
+	recs := map[int32]recommend.Recommendation{}
+	var order []int32
+	for _, r := range rep1.Recommendations {
+		recs[r.ItemID] = r
+		order = append(order, r.ItemID)
+	}
+	if rep2 != nil {
+		final = rep2
+		for _, r := range rep2.Recommendations {
+			recs[r.ItemID] = r
+		}
+	}
+	var engines []any
+	for _, b := range final.Baselines {
+		engines = append(engines, map[string]any{"id": b.Engine, "name": engineNames[b.Engine], "version": b.EngineVersion,
+			"baselineDps": round(b.DPS, 2), "stdErr": round(b.StdErr, 2), "iterations": b.Iterations})
+	}
+	e["engines"] = engines
+	var worn []any
+	for _, st := range rep1.WornSets {
+		line := fmt.Sprintf("%s: %d pieces", st.Name, st.Pieces)
+		if len(st.Active) > 0 {
+			var a []string
+			for _, n := range st.Active {
+				a = append(a, fmt.Sprint(n))
+			}
+			line += " (bonuses active at " + strings.Join(a, ", ") + ")"
+		}
+		worn = append(worn, line)
+	}
+	e["sets"] = worn
+
+	mean := func(r recommend.Recommendation) float64 {
+		sum, n := 0.0, 0
+		for _, o := range r.Engines {
+			if o.Status == "ok" {
+				sum += o.DeltaPct
+				n++
+			}
+		}
+		if n == 0 {
+			return -1e9
+		}
+		return sum / float64(n)
+	}
+	sort.SliceStable(order, func(i, j int) bool { return mean(recs[order[i]]) > mean(recs[order[j]]) })
+	items := []any{}
+	for _, id := range order {
+		r := recs[id]
+		it := map[string]any{"itemId": r.ItemID, "name": r.Name, "slot": r.Slot, "verdict": r.Verdict, "verdictText": verdictText[r.Verdict],
+			"direction": r.Direction, "explanation": r.Explanation}
+		if r.Replaces != nil {
+			it["replaces"], it["replacesId"] = r.Replaces.Name, r.Replaces.ItemID
+		}
+		pct, se, dps := map[string]any{}, map[string]any{}, map[string]any{}
+		for _, o := range r.Engines {
+			if o.Status == "ok" {
+				pct[o.Engine], se[o.Engine], dps[o.Engine] = round(o.DeltaPct, 2), round(o.StdErrPct, 2), round(o.DeltaDPS, 1)
+			}
+		}
+		it["pct"], it["err"], it["dps"] = pct, se, dps
+		var cls []any
+		for _, c := range r.Classifications {
+			if t := classText[c]; t != "" {
+				cls = append(cls, t)
+			}
+		}
+		if owned[r.ItemID] {
+			it["owned"] = true
+		}
+		it["classes"] = cls
+		if t := recommend.SetText(r); t != "" {
+			it["setChange"] = t
+		}
+		if len(r.Sources) > 0 {
+			it["source"] = strings.Join(r.Sources, "; ")
+		}
+		items = append(items, it)
+	}
+	e["items"] = items
+	if b := final.BestEvaluated; b != nil {
+		var ch []any
+		for _, c := range b.Changes {
+			ch = append(ch, map[string]any{"slot": c.Slot, "from": c.From.Name, "to": c.To.Name, "toId": c.To.ItemID})
+		}
+		pct := map[string]any{}
+		for _, o := range b.Engines {
+			if o.Status == "ok" {
+				pct[o.Engine] = round(o.DeltaPct, 2)
+			}
+		}
+		e["best"] = map[string]any{"changes": ch, "pct": pct, "note": b.Note}
+	}
+	e["skippedCount"] = len(rep1.Skipped)
+	e["notes"] = []any{
+		"Each percentage is against that engine's own baseline. The two engines share ancestry, so agreement is strong evidence, not proof.",
+		"Each item was simulated alone in place of the worn item, with the worn enchant carried over where it fits.",
+	}
+	return e
+}
+
+func round(f float64, places int) float64 {
+	p := 1.0
+	for i := 0; i < places; i++ {
+		p *= 10
+	}
+	if f < 0 {
+		return float64(int64(f*p-0.5)) / p
+	}
+	return float64(int64(f*p+0.5)) / p
+}

@@ -129,3 +129,11 @@ func setCell(x Recommendation) string {
 	}
 	return strings.Join(p, "; ")
 }
+
+// SetText describes a recommendation's set changes in words, or "" for none.
+func SetText(x Recommendation) string {
+	if s := setCell(x); s != "-" {
+		return strings.ReplaceAll(s, "→", " to ")
+	}
+	return ""
+}

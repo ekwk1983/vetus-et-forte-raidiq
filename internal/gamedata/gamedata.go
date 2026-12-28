@@ -310,3 +310,6 @@ func UsableBy(it *proto.UIItem, class proto.Class, level int32) (bool, string) {
 	}
 	return true, ""
 }
+
+// Item is one equippable item of the game data.
+type Item = proto.UIItem

@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: RaidIQ Results
+## Notes: Holds simulation results written by the RaidIQ companion. Data only; RaidIQ shows it.
+## Author: RaidIQ
+## Version: 0.1.0
+
+Results.lua
