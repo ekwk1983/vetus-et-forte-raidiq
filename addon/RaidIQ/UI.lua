@@ -180,6 +180,7 @@ end
 
 ---Update the visible page and the status strip after the data changed.
 function ns.RefreshWindow()
+    if ns.UpdateLauncher then ns.UpdateLauncher() end
     if window and window:IsShown() then RefreshPage() end
 end
 

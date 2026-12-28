@@ -39,6 +39,15 @@ UI.pages.settings = function(page)
     Heading("Display")
     Toggle("showTooltips", "Show results in item tooltips")
     Toggle("showMinimap", "Show the minimap button", function() ns.UpdateMinimapButton() end)
+    Toggle("showLauncher", "Show the large RaidIQ button on screen", function() ns.UpdateLauncher() end)
+    Toggle("launcherLocked", "Lock the large button in place")
+    local smaller = UI.CreateButton(page, "Button smaller", 130, function() ns.ResizeLauncher(-1) end)
+    smaller:SetPoint("TOPLEFT", 0, y)
+    local larger = UI.CreateButton(page, "Button larger", 130, function() ns.ResizeLauncher(1) end)
+    larger:SetPoint("LEFT", smaller, "RIGHT", 8, 0)
+    local recenter = UI.CreateButton(page, "Reset button position", 190, function() ns.ResetLauncher() end)
+    recenter:SetPoint("LEFT", larger, "RIGHT", 8, 0)
+    y = y - 32
     y = y - 10
 
     Heading("Upgrades page")

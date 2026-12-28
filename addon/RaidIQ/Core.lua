@@ -36,6 +36,9 @@ ns.HISTORY_LIMIT = 200
 
 local defaultSettings = {
     showMinimap = true,
+    showLauncher = true,
+    launcherLocked = false,
+    launcherScale = 1,
     minimapAngle = 200,
     autoSnapshot = true,
     scanBags = true,

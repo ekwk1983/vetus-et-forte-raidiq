@@ -335,8 +335,21 @@ local function boxes()
 end
 
 -- Text outside the window, on top of other text, or cut off at the bottom of its area. Empty when all is well.
+-- Only text that belongs to the RaidIQ window is checked against it; the on-screen button lives outside it.
+local function inWindow(f)
+    while f do
+        if f == RaidIQFrame then return true end
+        f = f.__parent
+    end
+    return false
+end
+
 function STUB.layoutProblems()
-    local problems, all = {}, boxes()
+    local problems, found = {}, boxes()
+    local all = { overflow = found.overflow }
+    for _, box in ipairs(found) do
+        if inWindow(box.f) or isPopup(box.f) then all[#all + 1] = box end
+    end
     local wx, wy, ww, wh = rect(RaidIQFrame)
     for _, line in ipairs(all.overflow or {}) do problems[#problems + 1] = "does not fit its height: " .. line end
     for i, a in ipairs(all) do

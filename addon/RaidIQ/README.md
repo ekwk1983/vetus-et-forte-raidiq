@@ -94,3 +94,10 @@ The companion writes results into a second, data-only addon folder, `RaidIQ_Resu
 
 Results are marked STALE in words when you wear different gear than they were computed for. Sync and reload to renew
 them. Items without a result get no tooltip line.
+
+## On-screen button
+
+A large RaidIQ button appears on screen from the first login (left edge, mid height). Click opens the window,
+right-click opens Settings, and the line under the icon says the state in words ("3 upgrades", "No results yet",
+"stale"). Drag it anywhere. Settings > Display can hide it, lock it, make it smaller or larger (75% to 200%) and put
+it back. Like the rest of the interface it has only been run in the stand-in client.

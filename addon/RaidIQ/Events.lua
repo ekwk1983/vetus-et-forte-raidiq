@@ -321,6 +321,7 @@ local function Start()
     ns.InitDB()
     for event in pairs(handlers) do RegisterEventIfValid(event) end
     ns.UpdateMinimapButton()
+    ns.UpdateLauncher()
     ns.HookTooltips()
     SLASH_RAIDIQ1 = "/raidiq"
     SlashCmdList["RAIDIQ"] = HandleSlash

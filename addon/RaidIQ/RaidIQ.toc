@@ -27,4 +27,5 @@ ui/About.lua
 UI.lua
 Tooltip.lua
 Minimap.lua
+Launcher.lua
 Events.lua

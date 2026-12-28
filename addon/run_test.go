@@ -342,6 +342,8 @@ func TestOtherPagesInteract(t *testing.T) {
 	}
 	// Export tabs, and the text can't be changed by typing.
 	c.slash("export")
+	// The on-screen button is also titled RaidIQ; keep it out of the way of the tab of that name.
+	c.run(`RaidIQLauncher:Hide()`)
 	for _, tab := range []string{"WoWSims", "MythicSim", "RaidIQ"} {
 		c.click(tab)
 		c.shows("> " + tab)
@@ -504,4 +506,44 @@ func TestRealResultsFile(t *testing.T) {
 		c.run(`assert(STUB.text():find(ENTRY.items[1].explanation, 1, true))`)
 		c.layout("detail")
 	}
+}
+
+// The large on-screen button: shown from the first login, opens the window, says the state in words,
+// and can be moved, locked, resized and hidden.
+func TestLauncherButton(t *testing.T) {
+	c := start(t, synthetic, wearing)
+	c.run(`assert(RaidIQLauncher and RaidIQLauncher:IsShown(), "the button must be on screen after login")
+		assert((RaidIQLauncher:GetPoint()) == "LEFT")
+		assert(RaidIQLauncher.title:GetText() == "RaidIQ")
+		assert(RaidIQLauncher.label:GetText():find("upgrade"), RaidIQLauncher.label:GetText())`)
+	// Left click opens and closes the window; right click opens Settings.
+	c.run(`RaidIQLauncher:Click(); assert(RaidIQFrame:IsShown())
+		RaidIQLauncher:Click(); assert(not RaidIQFrame:IsShown())
+		RaidIQLauncher:Click("RightButton")`)
+	c.shows("> Settings", "[x] Show the large RaidIQ button on screen", "[  ] Lock the large button in place")
+	// Hover says what to do next.
+	c.run(`RaidIQLauncher:GetScript("OnEnter")(RaidIQLauncher); RaidIQLauncher:GetScript("OnLeave")(RaidIQLauncher)`)
+	// Dragging saves the position.
+	c.run(`RaidIQLauncher:GetScript("OnDragStart")(RaidIQLauncher)
+		RaidIQLauncher:ClearAllPoints(); RaidIQLauncher:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 50, -60)
+		RaidIQLauncher:GetScript("OnDragStop")(RaidIQLauncher)
+		local p = RaidIQDB.settings.launcherPosition
+		assert(p.point == "TOPLEFT" and p.x == 50 and p.y == -60)`)
+	// Size, within limits.
+	c.run(`for i = 1, 9 do STUB.click("Button larger") end`)
+	c.check(c.eval(`RaidIQLauncher:GetScale()`), "2")
+	c.run(`for i = 1, 9 do STUB.click("Button smaller") end`)
+	c.check(c.eval(`RaidIQLauncher:GetScale()`), "0.75")
+	c.click("Reset button position")
+	c.check(c.eval(`tostring(RaidIQDB.settings.launcherPosition) .. (RaidIQLauncher:GetPoint())`), "nilLEFT")
+	c.click("[  ] Lock the large button in place")
+	c.check(c.eval(`tostring(RaidIQDB.settings.launcherLocked)`), "true")
+	c.click("[x] Show the large RaidIQ button on screen")
+	c.run(`assert(not RaidIQLauncher:IsShown())`)
+
+	// No results yet: the button says so. A saved hidden setting keeps it off.
+	c = start(t, "", wearing)
+	c.check(c.eval(`RaidIQLauncher.label:GetText()`), "No results yet")
+	c = start(t, synthetic, `RaidIQDB = { settings = { showLauncher = false } }`)
+	c.run(`assert(RaidIQLauncher == nil)`)
 }
