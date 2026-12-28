@@ -17,11 +17,11 @@ func joinGuild(ctx context.Context, svc *companion.Service, win *statusWindow, c
 		win.tell("To join your guild's results sheet, paste the invite line you were sent into the Guild invite field (it starts with RIQ1-), then press Join guild.\n\nThe field does not hold a usable invite: "+err.Error()+".", false)
 		return
 	}
-	role := "raider: your simulation results are uploaded to the guild"
+	role := "Raider: your simulation results are uploaded to the guild"
 	if in.Officer {
-		role = "officer: your results are uploaded, and everyone's results are downloaded for the Loot council page"
+		role = "Officer: your results are uploaded, and everyone's results are downloaded for the Loot council page"
 	}
-	if !win.ask("Join this guild's results sheet?\n\nAddress: " + in.URL + "\nRole: " + role +
+	if !win.ask("Join the " + companion.GuildName + " results sheet?\n\nAccess: " + role +
 		"\n\nWhat is sent: your character's name, realm, class, spec and its simulated item results. Nothing else.") {
 		return
 	}

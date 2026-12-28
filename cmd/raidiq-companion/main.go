@@ -399,7 +399,7 @@ func main() {
 	systray.Run(func() {
 		systray.SetIcon(icon())
 		systray.SetTitle("RaidIQ")
-		systray.SetTooltip("RaidIQ companion")
+		systray.SetTooltip(windowTitle)
 		systray.SetOnTapped(func() { win.Show() })
 		mShow := systray.AddMenuItem("Show window", "")
 		mStatus := systray.AddMenuItem(statusLine, "")

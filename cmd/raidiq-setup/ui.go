@@ -128,6 +128,9 @@ type wizard struct {
 	checks                              [4]uintptr // addon, desktop, start with Windows, start now
 	opts                                options
 	busy, done                          bool
+	th                                  *theme
+	font                                uintptr
+	gold, dim                           map[uintptr]bool
 }
 
 func (w *wizard) text(h uintptr) string {
@@ -229,6 +232,21 @@ func (w *wizard) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr 
 	case wmApp:
 		w.finished()
 		return 0
+	case 0x002B: // WM_DRAWITEM
+		if d := *(**drawItem)(unsafe.Pointer(&lparam)); d != nil && d.CtlType == 4 {
+			w.th.drawButton(d, w.font, d.HwndItem == w.install)
+			return 1
+		}
+	case 0x0133: // WM_CTLCOLOREDIT
+		return w.th.edit(wparam)
+	case 0x0138, 0x0135: // WM_CTLCOLORSTATIC, WM_CTLCOLORBTN (the tick boxes)
+		switch {
+		case w.gold[lparam]:
+			return w.th.static(wparam, w.th.goldText)
+		case w.dim[lparam]:
+			return w.th.static(wparam, w.th.dimText)
+		}
+		return w.th.static(wparam, w.th.text)
 	case wmClose:
 		if w.busy {
 			return 0 // never stop half-way through copying files
@@ -253,18 +271,18 @@ func runWizard(o options, preview bool) {
 		}
 	}
 	px := func(v int) uintptr { return uintptr(v) * dpi / 96 }
-	w := &wizard{opts: o}
+	w := &wizard{opts: o, th: newTheme(), gold: map[uintptr]bool{}, dim: map[uintptr]bool{}}
 	inst, _, _ := pGetModuleHandle.Call(0)
 	hIcon, _, _ := pLoadIcon.Call(inst, 1) // the icon in this program's resources
 	cursor, _, _ := pLoadCursor.Call(0, 32512)
 	class := utf16("RaidIQSetupWindow")
 	wc := wndClassEx{WndProc: syscall.NewCallback(w.proc), Instance: windows.Handle(inst), Icon: windows.Handle(hIcon), IconSm: windows.Handle(hIcon),
-		Cursor: windows.Handle(cursor), Background: windows.Handle(15 + 1), ClassName: class}
+		Cursor: windows.Handle(cursor), Background: windows.Handle(w.th.back), ClassName: class}
 	wc.Size = uint32(unsafe.Sizeof(wc))
 	pRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc)))
 
 	const clientW, clientH = 600, 424
-	style := uintptr(wsCaption | wsSysMenu | wsMinimizeBox)
+	style := uintptr(wsCaption | wsSysMenu | wsMinimizeBox | 0x02000000) // WS_CLIPCHILDREN
 	rect := [4]int32{0, 0, int32(px(clientW)), int32(px(clientH))}
 	pAdjustWindowRect.Call(uintptr(unsafe.Pointer(&rect)), style, 0, 0)
 	width, height := uintptr(rect[2]-rect[0]), uintptr(rect[3]-rect[1])
@@ -273,6 +291,7 @@ func runWizard(o options, preview bool) {
 	w.hwnd, _, _ = pCreateWindowEx.Call(0, uintptr(unsafe.Pointer(class)), uintptr(unsafe.Pointer(utf16(title))), style,
 		(sw-width)/2, (sh-height)/2, width, height, 0, 0, inst, 0)
 
+	darkTitleBar(w.hwnd)
 	font, _, _ := pCreateFont.Call(uintptr(-int32(px(15))), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(utf16("Segoe UI"))))
 	big, _, _ := pCreateFont.Call(uintptr(-int32(px(20))), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(utf16("Segoe UI"))))
 	child := func(class, text string, extra, exStyle uintptr, x, y, cw, ch, id int, f uintptr) uintptr {
@@ -282,22 +301,23 @@ func runWizard(o options, preview bool) {
 		return h
 	}
 	y := 16
-	child("STATIC", "Install RaidIQ "+Version, 0, 0, 16, y, 560, 28, 0, big)
+	w.gold[child("STATIC", "Install RaidIQ "+Version, 0, 0, 16, y, 560, 28, 0, big)] = true
+	w.font = font
 	y += 36
 	child("STATIC", "This installs the RaidIQ companion (the program that runs the simulations) for your Windows account, and the RaidIQ addon into your game. No administrator rights are needed.", 0, 0, 16, y, 568, 60, 0, font)
 	y += 70
-	child("STATIC", "Program folder:", 0, 0, 16, y, 110, 20, 0, font)
+	w.gold[child("STATIC", "Program folder:", 0, 0, 16, y, 110, 20, 0, font)] = true
 	child("STATIC", o.Dir, 0, 0, 130, y, 454, 20, 0, font)
 	y += 30
-	child("STATIC", "Game folder:", 0, 0, 16, y+3, 110, 20, 0, font)
+	w.gold[child("STATIC", "Game folder:", 0, 0, 16, y+3, 110, 20, 0, font)] = true
 	w.edit = child("EDIT", o.Wow, wsTabStop|esAutoHScroll, 0x200, 130, y, 364, 24, 0, font)
-	child("BUTTON", "Browse...", wsTabStop, 0, 502, y-1, 82, 26, idBrowse, font)
+	child("BUTTON", "Browse...", wsTabStop|0xB, 0, 502, y-1, 82, 26, idBrowse, font)
 	y += 30
 	hint := "Found automatically. Change it if this is the wrong folder."
 	if o.Wow == "" {
 		hint = "Not found. Choose your World of Warcraft folder, or untick the addon."
 	}
-	child("STATIC", hint, 0, 0, 130, y, 454, 20, 0, font)
+	w.dim[child("STATIC", hint, 0, 0, 130, y, 454, 20, 0, font)] = true
 	y += 34
 	labels := []string{
 		"Install the RaidIQ addon into the game",
@@ -307,14 +327,15 @@ func runWizard(o options, preview bool) {
 	}
 	for i, l := range labels {
 		w.checks[i] = child("BUTTON", l, wsTabStop|bsAutoCheckBox, 0, 16, y, 560, 22, 0, font)
+		plain(w.checks[i]) // so the label takes the light text colour
 		pSendMessage.Call(w.checks[i], bmSetCheck, 1, 0)
 		y += 26
 	}
 	y += 8
 	w.status = child("STATIC", "Ready to install. A running RaidIQ companion is closed first and started again afterwards.", 0, 0, 16, y, 568, 40, 0, font)
 	y += 46
-	w.install = child("BUTTON", "Install", wsTabStop|bsDefPushButton, 0, 392, y, 92, 30, idInstall, font)
-	w.cancel = child("BUTTON", "Cancel", wsTabStop, 0, 492, y, 92, 30, idCancel, font)
+	w.install = child("BUTTON", "Install", wsTabStop|0xB, 0, 392, y, 92, 30, idInstall, font)
+	w.cancel = child("BUTTON", "Cancel", wsTabStop|0xB, 0, 492, y, 92, 30, idCancel, font)
 
 	if preview {
 		pShowWindow.Call(w.hwnd, 4) // shown, not activated

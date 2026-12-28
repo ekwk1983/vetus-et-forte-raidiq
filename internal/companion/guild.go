@@ -169,7 +169,7 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 			return firstErr
 		}
 		s.mu.Lock()
-		s.guildLine = fmt.Sprintf("officer: results of %d raiders, read %s", len(members), time.Now().Format("15:04"))
+		s.guildLine = fmt.Sprintf("%s: Officer (results of %d raiders, read %s)", GuildName, len(members), time.Now().Format("15:04"))
 		s.mu.Unlock()
 		s.dataMu.Lock()
 		defer s.dataMu.Unlock()
@@ -209,21 +209,24 @@ func (s *Service) guildTable() map[string]any {
 	return map[string]any{"schema": 1, "fetchedAt": s.guild.FetchedAt, "members": members}
 }
 
+// GuildName is the guild this build is made for; access is shown as Officer or Raider.
+const GuildName = "Vetus et Forte"
+
 // GuildStatus is one line for the companion window.
 func (s *Service) GuildStatus() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	g := s.Cfg.Guild
 	if g.URL == "" || (g.Code == "" && g.OfficerCode == "") {
-		return "not set up (optional; see docs/loot-council.md)"
+		return "not joined yet: paste your invite below and press Join guild"
 	}
 	if g.OfficerCode == "" {
-		return "raider: your results are uploaded to the guild sheet"
+		return GuildName + ": Raider (your results are uploaded)"
 	}
 	if s.guildLine != "" {
 		return s.guildLine
 	}
-	return "officer: guild results not downloaded yet"
+	return GuildName + ": Officer (guild results not downloaded yet)"
 }
 
 // JoinGuild applies an invite line: it checks the address and code with the

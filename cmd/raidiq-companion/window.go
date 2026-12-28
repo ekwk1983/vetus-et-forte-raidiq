@@ -48,7 +48,7 @@ var (
 
 const (
 	windowClass = "RaidIQCompanionWindow"
-	windowTitle = "RaidIQ companion"
+	windowTitle = "Vetus Et Forte - Raid IQ"
 
 	wmClose, wmCommand, wmSetFont                     = 0x0010, 0x0111, 0x0030
 	wsOverlapped, wsCaption, wsSysMenu, wsMinimizeBox = 0x00000000, 0x00C00000, 0x00080000, 0x00020000
@@ -103,6 +103,10 @@ type statusWindow struct {
 	bannerText               string
 	badgePos                 string
 	sim, boldFont, invite    uintptr
+	font                     uintptr
+	th                       *theme
+	gold, dim                map[uintptr]bool   // label statics and quiet statics; written only while the window is built
+	labels                   map[uintptr]string // button texts, fixed when the window is built
 	simRunning               bool
 	onCommand                func(id int)
 	mu                       sync.Mutex
@@ -135,7 +139,7 @@ func showExisting() bool {
 
 // newStatusWindow creates the window on its own thread and returns once it exists.
 func newStatusWindow(onCommand func(id int), badgePos string) *statusWindow {
-	w := &statusWindow{onCommand: onCommand, badgePos: badgePos, bannerBrush: map[string]uintptr{}, bannerColor: map[string]uintptr{}, last: make([]string, len(rowNames))}
+	w := &statusWindow{onCommand: onCommand, badgePos: badgePos, gold: map[uintptr]bool{}, dim: map[uintptr]bool{}, labels: map[uintptr]string{}, bannerBrush: map[string]uintptr{}, bannerColor: map[string]uintptr{}, last: make([]string, len(rowNames))}
 	ready := make(chan struct{})
 	go func() {
 		runtime.LockOSThread()
@@ -174,12 +178,13 @@ func (w *statusWindow) create() {
 		hIcon, _, _ = pLoadImage.Call(0, uintptr(unsafe.Pointer(utf16(f))), 1, 0, 0, 0x10|0x40)
 	}
 	w.hIcon = hIcon
+	w.th = newTheme()
 	wc := wndClassEx{WndProc: syscall.NewCallback(w.proc), Instance: windows.Handle(inst), Cursor: windows.Handle(cursor),
-		Icon: windows.Handle(hIcon), IconSm: windows.Handle(hIcon), Background: windows.Handle(colorBtnFace + 1), ClassName: utf16(windowClass)}
+		Icon: windows.Handle(hIcon), IconSm: windows.Handle(hIcon), Background: windows.Handle(w.th.back), ClassName: utf16(windowClass)}
 	wc.Size = uint32(unsafe.Sizeof(wc))
 	pRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc)))
 
-	const clientW, clientH = 800, 449
+	const clientW, clientH = 800, 467
 	style := uintptr(wsOverlapped | wsCaption | wsSysMenu | wsMinimizeBox | 0x02000000) // WS_CLIPCHILDREN: the window never paints over its controls
 	rect := [4]int32{0, 0, int32(px(clientW)), int32(px(clientH))}
 	pAdjustWindowRect.Call(uintptr(unsafe.Pointer(&rect)), style, 0, 0)
@@ -189,42 +194,55 @@ func (w *statusWindow) create() {
 	w.hwnd, _, _ = pCreateWindowEx.Call(0, uintptr(unsafe.Pointer(utf16(windowClass))), uintptr(unsafe.Pointer(utf16(windowTitle))),
 		style, (sw-width)/2, (sh-height)/3, width, height, 0, 0, inst, 0)
 
+	darkTitleBar(w.hwnd)
 	font, _, _ := pCreateFont.Call(uintptr(-int32(px(15))), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(utf16("Segoe UI"))))
 	bold, _, _ := pCreateFont.Call(uintptr(-int32(px(15))), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(utf16("Segoe UI"))))
 	child := func(class, text string, extra uintptr, x, y, cw, ch int, id int, f uintptr) uintptr {
+		if class == "BUTTON" {
+			extra |= 0xB // BS_OWNERDRAW: every button is painted in the theme
+		}
 		h, _, _ := pCreateWindowEx.Call(0, uintptr(unsafe.Pointer(utf16(class))), uintptr(unsafe.Pointer(utf16(text))),
 			wsChild|wsVisible|extra, px(x), px(y), px(cw), px(ch), w.hwnd, uintptr(id), inst, 0)
 		pSendMessage.Call(h, wmSetFont, f, 1)
+		if class == "BUTTON" {
+			w.labels[h] = text
+		}
 		return h
 	}
 	y := 14
-	child("STATIC", "RaidIQ companion is running.", 0, 16, y, 660, 22, 0, bold)
-	y += 28
+	title, _, _ := pCreateFont.Call(uintptr(-int32(px(20))), 0, 0, 0, 700, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(utf16("Segoe UI"))))
+	w.gold[child("STATIC", "Vetus Et Forte", 0, 16, y-4, 150, 28, 0, title)] = true
+	w.dim[child("STATIC", "Raid IQ companion is running", 0, 172, y+3, 400, 22, 0, font)] = true
+	w.font = font
+	y += 30
 	// What to do now, in words and in colour. SS_CENTER | SS_CENTERIMAGE.
 	w.banner = child("STATIC", "", 0x1|0x200, 16, y, 768, 30, 0, bold)
-	for kind, c := range map[string]uintptr{"ok": rgb(0, 128, 60), "action": rgb(200, 105, 0), "working": rgb(0, 95, 170), "problem": rgb(190, 40, 40)} {
+	for kind, c := range map[string]uintptr{"ok": rgb(0, 118, 56), "action": rgb(160, 80, 0), "working": rgb(0, 90, 165), "problem": rgb(180, 35, 35)} {
 		br, _, _ := pCreateSolidBr.Call(c)
 		w.bannerBrush[kind], w.bannerColor[kind] = br, c
 	}
 	y += 40
 	for _, name := range rowNames {
-		child("STATIC", name, 0, 16, y, 120, 22, 0, font)
+		w.gold[child("STATIC", name, 0, 16, y, 120, 22, 0, font)] = true
 		w.values = append(w.values, child("STATIC", "", 0x4000 /* end ellipsis */, 140, y, 644, 22, 0, font))
 		y += 25
 	}
-	child("STATIC", "Progress:", 0, 16, y+2, 120, 22, 0, font)
+	w.gold[child("STATIC", "Progress:", 0, 16, y+2, 120, 22, 0, font)] = true
 	icc := [2]uint32{8, 0x20}
 	pInitCommonControl.Call(uintptr(unsafe.Pointer(&icc)))
 	w.bar = child("msctls_progress32", "", 0, 140, y+2, 644, 18, 0, font)
+	themeProgress(w.bar, w.th)
 	y += 30
 	// The guild invite is pasted here; nothing is read from the clipboard.
-	child("STATIC", "Guild invite:", 0, 16, y+4, 120, 22, 0, font)
+	w.gold[child("STATIC", "Guild invite:", 0, 16, y+4, 120, 22, 0, font)] = true
 	w.invite = child("EDIT", "", wsTabStop|0x00800000|0x80, 140, y, 540, 26, 0, font) // WS_BORDER, ES_AUTOHSCROLL
-	pSendMessage.Call(w.invite, 0x1501, 1, uintptr(unsafe.Pointer(utf16("Paste the invite line you were sent (it starts with RIQ1-), then press Join guild"))))
 	child("BUTTON", "Join guild", wsTabStop, 688, y-2, 96, 30, cmdJoin, font)
 	y += 36
+	// The hint is its own line: the grey text Windows would draw inside the field is too faint on a dark field.
+	w.dim[child("STATIC", "Paste the invite line you were sent (it starts with RIQ1-), then press Join guild.", 0, 140, y-6, 644, 20, 0, font)] = true
+	y += 18
 	y += 6
-	child("STATIC", "Closing this window keeps RaidIQ running in the system tray, next to the clock. Use Quit to stop it.", 0, 16, y, 770, 22, 0, font)
+	w.dim[child("STATIC", "Closing this window keeps RaidIQ running in the system tray, next to the clock. Use Quit to stop it.", 0, 16, y, 770, 22, 0, font)] = true
 	y += 32
 	x := 16
 	button := func(text string, bw int, id int) uintptr {
@@ -258,10 +276,16 @@ func (w *statusWindow) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) ui
 		pShowWindow.Call(hwnd, swHide)
 		return 0
 	case 0x002B: // WM_DRAWITEM
-		if d := *(**drawItem)(unsafe.Pointer(&lparam)); d != nil && d.HwndItem == w.sim {
-			w.drawSimulate(d)
+		if d := *(**drawItem)(unsafe.Pointer(&lparam)); d != nil && d.CtlType == 4 { // ODT_BUTTON
+			if d.HwndItem == w.sim {
+				w.drawSimulate(d)
+			} else {
+				w.th.drawButton(d, w.font, w.labels[d.HwndItem])
+			}
 			return 1
 		}
+	case 0x0133: // WM_CTLCOLOREDIT
+		return w.th.edit(wparam)
 	case 0x0138: // WM_CTLCOLORSTATIC: the banner is drawn in its state's colour, with white text
 		if lparam == w.banner && w.banner != 0 {
 			w.mu.Lock()
@@ -273,6 +297,13 @@ func (w *statusWindow) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) ui
 				return br
 			}
 		}
+		switch {
+		case w.gold[lparam]:
+			return w.th.static(wparam, w.th.goldText)
+		case w.dim[lparam]:
+			return w.th.static(wparam, w.th.dimText)
+		}
+		return w.th.static(wparam, w.th.text)
 	case wmCommand:
 		if id := int(wparam & 0xffff); id >= cmdCheck && id <= cmdJoin && w.onCommand != nil {
 			go w.onCommand(id)
@@ -323,9 +354,9 @@ func (w *statusWindow) drawSimulate(d *drawItem) {
 	w.mu.Lock()
 	running := w.simRunning
 	w.mu.Unlock()
-	label, c := "▶  Simulate now", rgb(0, 140, 65)
+	label, c := "▶  Simulate now", rgb(0, 122, 58)
 	if running {
-		label, c = "■  Stop", rgb(200, 40, 40)
+		label, c = "■  Stop", rgb(188, 36, 36)
 	}
 	if d.ItemState&1 != 0 { // ODS_SELECTED
 		if running {
