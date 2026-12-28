@@ -1,0 +1,18 @@
+{
+  "id": "raid-st-4min-arms",
+  "name": "Raid boss, single target, 4 minutes",
+  "description": "Level 63 raid target for any damage spec. Raid buffs, debuffs, consumables and rotation are the WoWSims site defaults for the spec. It sets only the fight length, seed and iterations. MythicSim side: its Arms rotation, because its default warrior rotation (Automatic) does not cast Mortal Strike.",
+  "scope": "guild",
+  "encounter": {
+    "durationSec": 240,
+    "durationVariationSec": 30,
+    "targets": 1
+  },
+  "seed": 20261228,
+  "iterations": {
+    "screen": 5000,
+    "refine": 25000
+  },
+  "phase": 1,
+  "mythicsimRotation": "arms"
+}

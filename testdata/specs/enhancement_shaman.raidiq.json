@@ -1,0 +1,138 @@
+{
+  "schema": "raidiq.character",
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-28T00:00:00Z",
+  "addonVersion": "synthetic-fixture",
+  "source": "manual",
+  "client": {
+    "flavor": "forever"
+  },
+  "character": {
+    "name": "Synthetic Fixture enhancement_shaman",
+    "realm": "Not A Real Character",
+    "faction": "Alliance",
+    "race": {
+      "name": "Dwarf"
+    },
+    "class": {
+      "id": 7,
+      "file": "SHAMAN"
+    },
+    "level": 60
+  },
+  "profiles": [
+    {
+      "id": "active",
+      "label": "Synthetic: WoWSims default build Default",
+      "active": true,
+      "spec": "enhancement",
+      "talents": {
+        "string": "053303102-055030110051212151-01",
+        "points": [
+          17,
+          33,
+          1
+        ]
+      },
+      "equipment": {
+        "back": {
+          "itemId": 278539,
+          "enchantId": 7667,
+          "enchantName": "Enchant Cloak - Agility",
+          "name": "Astral Veil"
+        },
+        "chest": {
+          "itemId": 280955,
+          "enchantId": 1891,
+          "enchantName": "Enchant Chest - Greater Stats",
+          "name": "Spiritcaller Armor"
+        },
+        "feet": {
+          "itemId": 280953,
+          "enchantId": 8737,
+          "enchantName": "Enchant Boots - Speed",
+          "name": "Spiritcaller Treads"
+        },
+        "finger1": {
+          "itemId": 278921,
+          "name": "Ring of Violet Diamonds"
+        },
+        "finger2": {
+          "itemId": 278311,
+          "name": "Ring of Last Light"
+        },
+        "hands": {
+          "itemId": 278941,
+          "enchantId": 2563,
+          "enchantName": "Enchant Gloves - Superior Strength",
+          "name": "Songwood Grasps"
+        },
+        "head": {
+          "itemId": 280957,
+          "enchantId": 2543,
+          "enchantName": "Arcanum of Rapidity",
+          "name": "Spiritcaller Crown"
+        },
+        "legs": {
+          "itemId": 280954,
+          "enchantId": 2543,
+          "enchantName": "Arcanum of Rapidity",
+          "name": "Spiritcaller Leggings"
+        },
+        "mainHand": {
+          "itemId": 278217,
+          "enchantId": 7662,
+          "enchantName": "Enchant 2H Weapon - Spellblasting",
+          "name": "Wyr'raendor, the Rotcleaver"
+        },
+        "neck": {
+          "itemId": 279498,
+          "enchantId": 856,
+          "enchantName": "Enchant Necklace - Strength",
+          "name": "Locket of Forbidden Love"
+        },
+        "ranged": {
+          "itemId": 272432,
+          "name": "Totem of the Maelstrom"
+        },
+        "shoulder": {
+          "itemId": 280956,
+          "name": "Spiritcaller Spaulders"
+        },
+        "trinket1": {
+          "itemId": 22321,
+          "name": "Heart of Wyrmthalak"
+        },
+        "trinket2": {
+          "itemId": 19289,
+          "name": "Darkmoon Card: Maelstrom"
+        },
+        "waist": {
+          "itemId": 278308,
+          "name": "Moonsplitter Cord"
+        },
+        "wrist": {
+          "itemId": 278948,
+          "enchantId": 7665,
+          "enchantName": "Enchant Bracer - Greater Spellpower",
+          "name": "Destructive Bindings"
+        }
+      }
+    }
+  ],
+  "inventory": {
+    "bankScannedAt": null
+  },
+  "professions": [
+    {
+      "name": "Engineering",
+      "level": 300,
+      "maxLevel": 300
+    },
+    {
+      "name": "Leatherworking",
+      "level": 300,
+      "maxLevel": 300
+    }
+  ]
+}

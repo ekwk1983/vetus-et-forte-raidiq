@@ -139,6 +139,10 @@ func (e *Engine) BuildRequest(req engine.Request) ([]byte, []string, error) {
 		warnings = append(warnings, "the snapshot lists no professions; simulated with none")
 	}
 
+	if w := templatePet(player); w != "" {
+		warnings = append(warnings, w)
+	}
+
 	rot := req.Preset.MythicSimRotation
 	if rot == "" {
 		rot = DefaultRotation
@@ -189,6 +193,34 @@ func (e *Engine) BuildRequest(req engine.Request) ([]byte, []string, error) {
 	root["simOptions"] = map[string]any{"iterations": req.Iterations, "randomSeed": strconv.FormatInt(req.Preset.Seed, 10)}
 	out, err := json.Marshal(root)
 	return out, warnings, err
+}
+
+// templatePet says which pet a hunter or warlock is simulated with. The
+// snapshot does not record one, so it is the template's, and it may not be the
+// player's own: the report has to say so.
+func templatePet(player map[string]any) string {
+	classOptions := func(class string) map[string]any {
+		c, _ := player[class].(map[string]any)
+		o, _ := c["options"].(map[string]any)
+		co, _ := o["classOptions"].(map[string]any)
+		return co
+	}
+	pet := ""
+	if o := classOptions("hunter"); o != nil {
+		if pet, _ = o["petType"].(string); pet == "" || pet == "PetNone" {
+			pet = "no pet"
+		}
+	} else if o := classOptions("warlock"); o != nil {
+		if pet, _ = o["summon"].(string); pet == "" || pet == "NoSummon" {
+			pet = "no demon"
+		} else if s, _ := o["sacrificeSummon"].(bool); s {
+			pet += ", sacrificed before the pull"
+		}
+	}
+	if pet == "" {
+		return ""
+	}
+	return "the snapshot does not record a pet; simulated with the MythicSim template's: " + pet
 }
 
 func firstPlayer(root map[string]any) (map[string]any, error) {

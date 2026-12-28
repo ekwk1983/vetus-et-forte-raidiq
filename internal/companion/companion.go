@@ -114,6 +114,9 @@ type charState struct {
 
 type Service struct {
 	Root string // folder holding presets/ and the MythicSim binary
+
+	preMu     sync.Mutex
+	preBySpec map[string]*preset.Preset
 	// EngineDirs are searched, in order, for the MythicSim engine binary.
 	EngineDirs []string
 	DataDir    string
@@ -351,13 +354,14 @@ func (s *Service) handleFile(ctx context.Context, path string) (int, error) {
 
 func (s *Service) fingerprint(snap *snapshot.Snapshot) string {
 	prof := snap.ActiveProfile()
+	pre := s.presetFor(wowsims.SpecKey(snap.Character.Class.File, prof.Spec))
 	var owned []string
 	for id := range ownedIDs(snap) {
 		owned = append(owned, fmt.Sprint(id))
 	}
 	sort.Strings(owned)
 	parts := []string{Version, "setbreak1", fmt.Sprint(s.watch), prof.Loadout().Hash(), prof.Spec, prof.Talents.String, strings.Join(owned, ","),
-		s.ws.Version(), s.pre.ID, fmt.Sprint(s.pre.Seed, s.pre.Iterations, s.Cfg.MinIlvl, s.Cfg.CrossCheck), strings.Join(s.Cfg.Zones, ";")}
+		s.ws.Version(), pre.ID, fmt.Sprint(pre.Seed, pre.Iterations, s.Cfg.MinIlvl, s.Cfg.CrossCheck), strings.Join(s.Cfg.Zones, ";")}
 	if s.crossCheck() {
 		parts = append(parts, s.ms.Version())
 	}
@@ -495,13 +499,13 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 		return false, nil // only looking; a run starts when the user asks
 	}
 	prof := snap.ActiveProfile()
-	base := map[string]any{"name": snap.Character.Name, "realm": snap.Character.Realm, "snapshotAt": snap.SnapshotAt, "gearHash": gearHash, "snapshotHash": s.snapHash, "watchKey": s.watchKey(), "preset": s.pre.Name,
+	base := map[string]any{"name": snap.Character.Name, "realm": snap.Character.Realm, "snapshotAt": snap.SnapshotAt, "gearHash": gearHash, "snapshotHash": s.snapHash, "watchKey": s.watchKey(), "preset": s.presetFor(wowsims.SpecKey(snap.Character.Class.File, snap.ActiveProfile().Spec)).Name,
 		"class": snap.Character.Class.File, "spec": snap.ActiveProfile().Spec}
 	specKey := wowsims.SpecKey(snap.Character.Class.File, prof.Spec)
 	if !s.ws.Supports(specKey) {
 		e := clone(base)
 		e["status"], e["computedAt"], e["items"] = "unsupported", now(), []any{}
-		e["statusText"] = "RaidIQ has no simulation settings for " + prof.Spec + " " + strings.ToLower(snap.Character.Class.File) + " yet."
+		e["statusText"] = unsupportedText(snap.Character.Class.File, prof.Spec)
 		s.setEntry(key, fp, e)
 		return false, s.writeResults()
 	}
@@ -514,7 +518,7 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 	run := func(label string, engines []engine.Engine, cands []int32) (*recommend.Report, error) {
 		start := time.Now()
 		last := time.Time{}
-		rep, err := recommend.Run(ctx, recommend.Input{Snapshot: snap, Preset: s.pre, DB: s.db, Candidates: cands, Published: pub, Engines: engines,
+		rep, err := recommend.Run(ctx, recommend.Input{Snapshot: snap, Preset: s.presetFor(specKey), DB: s.db, Candidates: cands, Published: pub, Engines: engines,
 			Progress: func(done, total int, name string) {
 				s.throttle(ctx)
 				if time.Since(last) > time.Second {
@@ -884,4 +888,45 @@ func watchIDs(v any) []int32 {
 		ids = ids[:200]
 	}
 	return ids
+}
+
+// presetFor returns the fight settings for a spec. A spec may have its own file under presets/encounters/by-spec
+// (Retribution has: judgements kept up by others, and its seal-twisting rotation). Without one, the configured
+// preset applies when it overrides nothing class-specific; otherwise the plain raid boss preset does, so one
+// class's debuffs and rotation choices never leak into another's simulation.
+func (s *Service) presetFor(specKey string) *preset.Preset {
+	s.preMu.Lock()
+	defer s.preMu.Unlock()
+	if p, ok := s.preBySpec[specKey]; ok {
+		return p
+	}
+	if s.preBySpec == nil {
+		s.preBySpec = map[string]*preset.Preset{}
+	}
+	p, err := preset.Load(filepath.Join(s.Root, "presets", "encounters", "by-spec", specKey+".json"))
+	if err != nil {
+		p = s.pre
+		if len(p.Debuffs) > 0 || len(p.RotationVariables) > 0 || p.MythicSimRotation != "" {
+			if g, err := preset.Load(filepath.Join(s.Root, "presets", "encounters", "raid-st-4min.json")); err == nil {
+				p = g
+			}
+		}
+	}
+	s.preBySpec[specKey] = p
+	return p
+}
+
+// unsupportedText says why a spec is not simulated. Damage is the only thing simulated so far, so a healer or a
+// tank is told that plainly instead of being told to wait for settings.
+func unsupportedText(classFile, spec string) string {
+	name := strings.ReplaceAll(spec, "_", " ") + " " + strings.ToLower(classFile)
+	switch {
+	case spec == "":
+		return "RaidIQ could not tell this character's spec from its talents."
+	case spec == "restoration" || spec == "holy" || spec == "holy_disc":
+		return "RaidIQ simulates damage only so far: a healer (" + name + ") is not simulated."
+	case spec == "protection" || spec == "feral_bear":
+		return "RaidIQ simulates damage only so far: a tank (" + name + ") is not simulated."
+	}
+	return "RaidIQ has no simulation settings for " + name + " yet."
 }

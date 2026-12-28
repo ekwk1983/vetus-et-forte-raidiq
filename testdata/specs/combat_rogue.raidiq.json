@@ -1,0 +1,139 @@
+{
+  "schema": "raidiq.character",
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-28T00:00:00Z",
+  "addonVersion": "synthetic-fixture",
+  "source": "manual",
+  "client": {
+    "flavor": "forever"
+  },
+  "character": {
+    "name": "Synthetic Fixture combat_rogue",
+    "realm": "Not A Real Character",
+    "faction": "Alliance",
+    "race": {
+      "name": "Human"
+    },
+    "class": {
+      "id": 4,
+      "file": "ROGUE"
+    },
+    "level": 60
+  },
+  "profiles": [
+    {
+      "id": "active",
+      "label": "Synthetic: WoWSims default build Combat Sinister Strike, Pre-raid",
+      "active": true,
+      "spec": "combat",
+      "talents": {
+        "string": "00530320201-3200132202012321551-",
+        "points": [
+          16,
+          35,
+          0
+        ]
+      },
+      "equipment": {
+        "back": {
+          "itemId": 272414,
+          "enchantId": 7667,
+          "enchantName": "Enchant Cloak - Agility",
+          "name": "Howler's Furs"
+        },
+        "chest": {
+          "itemId": 252483,
+          "enchantId": 1891,
+          "enchantName": "Enchant Chest - Greater Stats",
+          "name": "Dawn Armor"
+        },
+        "feet": {
+          "itemId": 226831,
+          "enchantId": 8737,
+          "enchantName": "Enchant Boots - Speed",
+          "name": "Darkmantle Footpads"
+        },
+        "finger1": {
+          "itemId": 19325,
+          "name": "Don Julio's Band"
+        },
+        "finger2": {
+          "itemId": 272408,
+          "name": "Cutthroat's Signet"
+        },
+        "hands": {
+          "itemId": 15063,
+          "enchantId": 8206,
+          "enchantName": "Enchant Gloves - Greater Agility",
+          "name": "Devilsaur Gauntlets"
+        },
+        "head": {
+          "itemId": 226829,
+          "enchantId": 1508,
+          "enchantName": "Lesser Arcane Amalgamation",
+          "name": "Darkmantle Cap"
+        },
+        "legs": {
+          "itemId": 15062,
+          "enchantId": 1508,
+          "enchantName": "Lesser Arcane Amalgamation",
+          "name": "Devilsaur Leggings"
+        },
+        "mainHand": {
+          "itemId": 22384,
+          "enchantId": 1900,
+          "enchantName": "Enchant Weapon - Crusader",
+          "name": "Persuader"
+        },
+        "neck": {
+          "itemId": 15411,
+          "enchantId": 904,
+          "enchantName": "Enchant Necklace - Agility",
+          "name": "Mark of Fordring"
+        },
+        "offHand": {
+          "itemId": 871,
+          "enchantId": 1900,
+          "enchantName": "Enchant Weapon - Crusader",
+          "name": "Flurry Axe"
+        },
+        "ranged": {
+          "itemId": 18323,
+          "name": "Satyr's Bow"
+        },
+        "shoulder": {
+          "itemId": 226826,
+          "name": "Darkmantle Spaulders"
+        },
+        "trinket1": {
+          "itemId": 11815,
+          "name": "Hand of Justice"
+        },
+        "trinket2": {
+          "itemId": 22321,
+          "name": "Heart of Wyrmthalak"
+        },
+        "waist": {
+          "itemId": 272395,
+          "name": "Assassin's Waistguard"
+        },
+        "wrist": {
+          "itemId": 226830,
+          "enchantId": 7656,
+          "enchantName": "Enchant Bracer - Superior Agility",
+          "name": "Darkmantle Bracers"
+        }
+      }
+    }
+  ],
+  "inventory": {
+    "bankScannedAt": null
+  },
+  "professions": [
+    {
+      "name": "Engineering",
+      "level": 300,
+      "maxLevel": 300
+    }
+  ]
+}

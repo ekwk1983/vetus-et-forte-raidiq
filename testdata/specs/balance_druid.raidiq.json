@@ -1,0 +1,136 @@
+{
+  "schema": "raidiq.character",
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-28T00:00:00Z",
+  "addonVersion": "synthetic-fixture",
+  "source": "manual",
+  "client": {
+    "flavor": "forever"
+  },
+  "character": {
+    "name": "Synthetic Fixture balance_druid",
+    "realm": "Not A Real Character",
+    "faction": "Horde",
+    "race": {
+      "name": "WindshaperSkyborne"
+    },
+    "class": {
+      "id": 11,
+      "file": "DRUID"
+    },
+    "level": 60
+  },
+  "profiles": [
+    {
+      "id": "active",
+      "label": "Synthetic: WoWSims default build Default",
+      "active": true,
+      "spec": "balance",
+      "talents": {
+        "string": "5532220115001321--5553",
+        "points": [
+          33,
+          0,
+          18
+        ]
+      },
+      "equipment": {
+        "back": {
+          "itemId": 278270,
+          "name": "Decayer's Drape"
+        },
+        "chest": {
+          "itemId": 278307,
+          "enchantId": 8492,
+          "enchantName": "Mystic Rugged Armor Kit",
+          "name": "Starshaper Vestments"
+        },
+        "feet": {
+          "itemId": 278274,
+          "enchantId": 8492,
+          "enchantName": "Mystic Rugged Armor Kit",
+          "name": "Summitrider Footpads"
+        },
+        "finger1": {
+          "itemId": 275982,
+          "name": "Warden's Signet of Brilliance"
+        },
+        "finger2": {
+          "itemId": 278981,
+          "name": "Signet of Darkhallow"
+        },
+        "hands": {
+          "itemId": 278941,
+          "enchantId": 7647,
+          "enchantName": "Enchant Gloves - Arcane Power",
+          "name": "Songwood Grasps"
+        },
+        "head": {
+          "itemId": 278457,
+          "enchantId": 2543,
+          "enchantName": "Arcanum of Rapidity",
+          "name": "Starsong Circlet"
+        },
+        "legs": {
+          "itemId": 278414,
+          "enchantId": 2543,
+          "enchantName": "Arcanum of Rapidity",
+          "name": "Miststalker Leggings"
+        },
+        "mainHand": {
+          "itemId": 278229,
+          "enchantId": 7662,
+          "enchantName": "Enchant 2H Weapon - Spellblasting",
+          "name": "Soulrip Staff"
+        },
+        "neck": {
+          "itemId": 278495,
+          "enchantId": 8218,
+          "enchantName": "Enchant Necklace - Spell Power",
+          "name": "King's Covenant"
+        },
+        "ranged": {
+          "itemId": 272430,
+          "name": "Swarming Idol"
+        },
+        "shoulder": {
+          "itemId": 278946,
+          "name": "Deepburn Mantle"
+        },
+        "trinket1": {
+          "itemId": 278304,
+          "name": "Prism of Duality"
+        },
+        "trinket2": {
+          "itemId": 272438,
+          "name": "Weakness Analyzer"
+        },
+        "waist": {
+          "itemId": 18405,
+          "name": "Belt of the Archmage"
+        },
+        "wrist": {
+          "itemId": 280208,
+          "enchantId": 7665,
+          "enchantName": "Enchant Bracer - Greater Spellpower",
+          "name": "Bracers of the Unmade King"
+        }
+      }
+    }
+  ],
+  "inventory": {
+    "bankScannedAt": null
+  },
+  "professions": [
+    {
+      "name": "Enchanting",
+      "level": 300,
+      "maxLevel": 300
+    },
+    {
+      "name": "Leatherworking",
+      "level": 300,
+      "maxLevel": 300
+    }
+  ]
+}

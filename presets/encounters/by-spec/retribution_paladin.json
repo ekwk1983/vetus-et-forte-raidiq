@@ -1,0 +1,16 @@
+{
+  "id": "raid-st-4min-external-judgements",
+  "name": "Raid boss, single target, 4 minutes, judgements kept up by other paladins",
+  "description": "Level 63 raid target. Judgement of the Crusader and Judgement of Wisdom are on the boss for the whole fight, applied by other paladins, so this character never spends a judgement on them. WoWSims side: raid buffs, consumables and rotation are the WoWSims site defaults for the spec (Unsealed Wrath seal twisting). MythicSim side: its own application assumptions, with its published Seal of Command twisting rotation, because its default Basic Ret rotation does not twist seals and simulates this build about 11% lower.",
+  "scope": "guild",
+  "encounter": { "durationSec": 240, "durationVariationSec": 30, "targets": 1 },
+  "debuffs": {
+    "judgementOfTheCrusader": "TristateEffectRegular",
+    "judgementOfWisdom": true
+  },
+  "rotationVariables": { "Has assigned judgement": "false" },
+  "mythicsimRotation": "command",
+  "seed": 20261228,
+  "iterations": { "screen": 5000, "refine": 25000 },
+  "phase": 1
+}

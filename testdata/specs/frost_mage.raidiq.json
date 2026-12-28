@@ -1,0 +1,136 @@
+{
+  "schema": "raidiq.character",
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-28T00:00:00Z",
+  "addonVersion": "synthetic-fixture",
+  "source": "manual",
+  "client": {
+    "flavor": "forever"
+  },
+  "character": {
+    "name": "Synthetic Fixture frost_mage",
+    "realm": "Not A Real Character",
+    "faction": "Alliance",
+    "race": {
+      "name": "Human"
+    },
+    "class": {
+      "id": 8,
+      "file": "MAGE"
+    },
+    "level": 60
+  },
+  "profiles": [
+    {
+      "id": "active",
+      "label": "Synthetic: WoWSims default build Frost Incin",
+      "active": true,
+      "spec": "frost",
+      "talents": {
+        "string": "203205-3-053500031121331251",
+        "points": [
+          12,
+          3,
+          36
+        ]
+      },
+      "equipment": {
+        "back": {
+          "itemId": 280205,
+          "name": "Cloak of Wild Majesty"
+        },
+        "chest": {
+          "itemId": 14152,
+          "enchantId": 8492,
+          "enchantName": "Mystic Rugged Armor Kit",
+          "name": "Robe of the Archmage"
+        },
+        "feet": {
+          "itemId": 280452,
+          "enchantId": 8492,
+          "enchantName": "Mystic Rugged Armor Kit",
+          "name": "Manaflare Boots"
+        },
+        "finger1": {
+          "itemId": 275982,
+          "name": "Warden's Signet of Brilliance"
+        },
+        "finger2": {
+          "itemId": 278981,
+          "name": "Signet of Darkhallow"
+        },
+        "hands": {
+          "itemId": 280451,
+          "enchantId": 931,
+          "enchantName": "Enchant Gloves - Minor Haste",
+          "name": "Manaflare Gloves"
+        },
+        "head": {
+          "itemId": 280455,
+          "enchantId": 2543,
+          "enchantName": "Arcanum of Rapidity",
+          "name": "Manaflare Crown"
+        },
+        "legs": {
+          "itemId": 280453,
+          "enchantId": 2544,
+          "enchantName": "Arcanum of Focus",
+          "name": "Manaflare Pants"
+        },
+        "mainHand": {
+          "itemId": 228166,
+          "enchantId": 7662,
+          "enchantName": "Enchant 2H Weapon - Spellblasting",
+          "name": "Key to the Kingdom"
+        },
+        "neck": {
+          "itemId": 278546,
+          "enchantId": 8218,
+          "enchantName": "Enchant Necklace - Spell Power",
+          "name": "Shockseed Amulet"
+        },
+        "ranged": {
+          "itemId": 278226,
+          "name": "Wand of Forgotten Wails"
+        },
+        "shoulder": {
+          "itemId": 280454,
+          "name": "Manaflare Mantle"
+        },
+        "trinket1": {
+          "itemId": 272438,
+          "name": "Weakness Analyzer"
+        },
+        "trinket2": {
+          "itemId": 278304,
+          "name": "Prism of Duality"
+        },
+        "waist": {
+          "itemId": 18405,
+          "name": "Belt of the Archmage"
+        },
+        "wrist": {
+          "itemId": 280208,
+          "enchantId": 7665,
+          "enchantName": "Enchant Bracer - Greater Spellpower",
+          "name": "Bracers of the Unmade King"
+        }
+      }
+    }
+  ],
+  "inventory": {
+    "bankScannedAt": null
+  },
+  "professions": [
+    {
+      "name": "Engineering",
+      "level": 300,
+      "maxLevel": 300
+    },
+    {
+      "name": "Tailoring",
+      "level": 300,
+      "maxLevel": 300
+    }
+  ]
+}

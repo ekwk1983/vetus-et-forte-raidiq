@@ -44,7 +44,8 @@ feeds the addon. Nothing is uploaded anywhere; there is no server yet.
 
 - Not code signed; Windows will warn on first start.
 - No start-with-Windows option.
-- Only Retribution paladin has simulation settings. Other specs get an "unsupported" entry, never a number.
+- Every damage spec has simulation settings on both engines (20 specs). Healers and tanks get an "unsupported" entry, never a number.
+- Each spec is simulated with one standard playstyle, the one each project publishes as the spec's default (listed in `presets/wowsims/SOURCES.md` and `presets/mythicsim/README.md`). A player on another playstyle keeps their own gear and talents but is simulated with that rotation, pet and consumables.
 - The zone list is a setting, not derived from the current raid tier.
 - No instant in-game estimates from stat weights.
 - Results from a player's own PC can be altered; officer re-simulation for loot council is not built.

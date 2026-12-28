@@ -3,22 +3,26 @@
 Personal gear and raid loot intelligence for World of Warcraft: Forever, built on real
 character simulations rather than static best-in-slot lists.
 
-**Status: phase 1 proof of concept, both engines running.** What exists and has been run:
+**Status: working, in use by one guild (Vetus et Forte).** What exists:
 
-- a canonical, versioned character snapshot format (`schemas/raidiq-character.v1.schema.json`);
-- a command-line tool that validates a snapshot, converts it for the public simulators,
-  runs the **WoWSims Forever engine in process** and the **MythicSim Forever engine as a subprocess**, cross-checks them, simulates candidate items one by one,
-  detects set bonuses gained and lost from verified set IDs, classifies each item and
-  explains the result in plain English;
-- real results for the test character Waza: `docs/results/`.
+- **In-game addon** (`addon/RaidIQ`): takes a snapshot of your character, shows upgrades, sets, best in slot,
+  enchants and a loot council page.
+- **Companion** (`cmd/raidiq-companion`, Windows tray program): simulates every raid drop for your character on
+  two engines, the **WoWSims Forever engine in process** and the **MythicSim Forever engine as a subprocess**,
+  cross-checks them and writes the results back for the addon. Nothing is uploaded unless you join a guild sheet.
+- **Installer** (`cmd/raidiq-setup`): installs the companion and the addon.
+- **Guild sharing** (`docs/google-sheets`): an optional private Google Sheet the guild owns; raiders upload their
+  results, officers read them on the Loot council page.
+- **Every damage spec** (20) has simulation settings on both engines, generated from each project's own published
+  defaults. Healers and tanks are not simulated.
+- A command-line tool (`cmd/raidiq`) for the same simulations, and real results for the test character Waza in
+  `docs/results/`.
 
-What exists but has **not** been run: the in-game addon (`addon/RaidIQ`, never loaded in a
-client), the database migration (never applied to PostgreSQL).
+RaidIQ never touches the game process, never automates play, gear or loot, and assigns nothing: it informs people
+who decide. It is unsigned. See `docs/KNOWN-LIMITATIONS.md` for what is unverified; in particular, specs other
+than Retribution Paladin have been run only on synthetic characters so far.
 
-What does not exist yet: the backend
-service, the web dashboards, the companion app, multi-item optimisation, enchant
-optimisation. See `docs/DESIGN.md` for the plan and `docs/KNOWN-LIMITATIONS.md` for what
-is unverified.
+Licence: MIT (`LICENSE`). Third-party work it builds on: `THIRD-PARTY-NOTICES.md`.
 
 ## Quick start
 

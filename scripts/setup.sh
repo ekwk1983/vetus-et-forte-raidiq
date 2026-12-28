@@ -20,11 +20,12 @@ echo "mythicsim-engine at $(git -C engines/mythicsim-engine rev-parse --short=12
 GOBIN="$PWD/tools/bin" go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
 (cd tools/genproto && go run . -proto ../../engines/wowsims-forever/proto -out ../../engines/wowsims-forever/sim/core -plugin ../bin/protoc-gen-go)
 
-# The engine's own CLI, used only to print the spec templates.
+# The engine's own CLI, for running a request by hand.
 (cd engines/wowsims-forever && go build -tags with_db -o ../../bin/wowsimcli ./cmd/wowsimcli)
-SPEC=engines/wowsims-forever/ui/specs/paladin/retribution
-printf 'siml 1\nspec retribution_paladin\nuse "defaults.siml"\nuse "apls/default.apl.siml"\n' > "$SPEC/_raidiq_default.siml"
-(cd engines/wowsims-forever && ../../bin/wowsimcli siml parse -json ui/specs/paladin/retribution/_raidiq_default.siml) > presets/wowsims/retribution_paladin.settings.json
+
+# The template of every damage spec, from the engine project's own published
+# defaults. Also writes presets/wowsims/SOURCES.md and testdata/specs.
+go run -tags with_db ./tools/mkwowsims
 
 REV=$(git -C engines/wowsims-forever rev-parse --short=12 HEAD)
 go build -tags with_db -ldflags "-X raidiq/internal/engine/wowsims.Version=$REV" -o bin/raidiq ./cmd/raidiq
@@ -36,9 +37,7 @@ echo "built bin/raidiq against wowsims/forever@$REV"
 if command -v cargo >/dev/null 2>&1 || [ -x "$HOME/.cargo/bin/cargo" ]; then
   PATH="$HOME/.cargo/bin:$PATH"
   (cd engines/mythicsim-engine && cargo build --locked --release -j 4)
-  mkdir -p presets/mythicsim/rotations
-  cp engines/mythicsim-engine/fixtures/paladin/retribution-paladin-unsealed-wrath-command-echoes.request.json presets/mythicsim/retribution_paladin.request.json
-  for r in default command; do cp engines/mythicsim-engine/presets/paladin/retribution/$r.apl.json presets/mythicsim/rotations/retribution_paladin.$r.apl.json; done
+  go run ./tools/mkmythicsim   # request templates and rotations of every damage spec
   echo "built the MythicSim engine; set RAIDIQ_MYTHICSIM_REV=$(git -C engines/mythicsim-engine rev-parse --short=12 HEAD) so reports show its revision"
 else
   echo "cargo not found: MythicSim engine not built; reports will be single-engine"

@@ -1,0 +1,140 @@
+{
+  "schema": "raidiq.character",
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-28T00:00:00Z",
+  "addonVersion": "synthetic-fixture",
+  "source": "manual",
+  "client": {
+    "flavor": "forever"
+  },
+  "character": {
+    "name": "Synthetic Fixture feral_druid",
+    "realm": "Not A Real Character",
+    "faction": "Horde",
+    "race": {
+      "name": "Tauren"
+    },
+    "class": {
+      "id": 11,
+      "file": "DRUID"
+    },
+    "level": 60
+  },
+  "profiles": [
+    {
+      "id": "active",
+      "label": "Synthetic: WoWSims default build Cat",
+      "active": true,
+      "spec": "feral",
+      "talents": {
+        "string": "050021-53200032123012125001-055",
+        "points": [
+          8,
+          33,
+          10
+        ]
+      },
+      "equipment": {
+        "back": {
+          "itemId": 13340,
+          "enchantId": 7667,
+          "enchantName": "Enchant Cloak - Agility",
+          "name": "Cape of the Black Baron"
+        },
+        "chest": {
+          "itemId": 252484,
+          "enchantId": 1891,
+          "enchantName": "Enchant Chest - Greater Stats",
+          "name": "Timbermaw Tunic"
+        },
+        "feet": {
+          "itemId": 226794,
+          "enchantId": 1887,
+          "enchantName": "Enchant Boots - Greater Agility",
+          "name": "Feralheart Walkers"
+        },
+        "finger1": {
+          "itemId": 19325,
+          "name": "Don Julio's Band"
+        },
+        "finger2": {
+          "itemId": 272408,
+          "name": "Cutthroat's Signet"
+        },
+        "hands": {
+          "itemId": 19049,
+          "enchantId": 8206,
+          "enchantName": "Enchant Gloves - Greater Agility",
+          "name": "Timbermaw Brawlers"
+        },
+        "head": {
+          "itemId": 226792,
+          "enchantId": 1508,
+          "enchantName": "Lesser Arcane Amalgamation",
+          "name": "Feralheart Cap"
+        },
+        "legs": {
+          "itemId": 15065,
+          "enchantId": 1508,
+          "enchantName": "Lesser Arcane Amalgamation",
+          "name": "Warbear Woolies"
+        },
+        "mainHand": {
+          "itemId": 19323,
+          "enchantId": 1896,
+          "enchantName": "Enchant 2H Weapon - Superior Impact",
+          "name": "The Unstoppable Force"
+        },
+        "neck": {
+          "itemId": 19491,
+          "enchantId": 904,
+          "enchantName": "Enchant Necklace - Agility",
+          "name": "Amulet of the Darkmoon"
+        },
+        "ranged": {
+          "itemId": 220606,
+          "name": "Idol of the Dream"
+        },
+        "shoulder": {
+          "itemId": 226790,
+          "enchantId": 2488,
+          "enchantName": "Chromatic Mantle of the Dawn",
+          "name": "Feralheart Epaulets"
+        },
+        "trinket1": {
+          "itemId": 13965,
+          "name": "Blackhand's Breadth"
+        },
+        "trinket2": {
+          "itemId": 280065,
+          "name": "Behemoth Bones"
+        },
+        "waist": {
+          "itemId": 272396,
+          "name": "Shifter's Belt"
+        },
+        "wrist": {
+          "itemId": 226788,
+          "enchantId": 7656,
+          "enchantName": "Enchant Bracer - Superior Agility",
+          "name": "Feralheart Bands"
+        }
+      }
+    }
+  ],
+  "inventory": {
+    "bankScannedAt": null
+  },
+  "professions": [
+    {
+      "name": "Engineering",
+      "level": 300,
+      "maxLevel": 300
+    },
+    {
+      "name": "Enchanting",
+      "level": 300,
+      "maxLevel": 300
+    }
+  ]
+}

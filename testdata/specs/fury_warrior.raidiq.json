@@ -1,0 +1,144 @@
+{
+  "schema": "raidiq.character",
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-28T00:00:00Z",
+  "addonVersion": "synthetic-fixture",
+  "source": "manual",
+  "client": {
+    "flavor": "forever"
+  },
+  "character": {
+    "name": "Synthetic Fixture fury_warrior",
+    "realm": "Not A Real Character",
+    "faction": "Horde",
+    "race": {
+      "name": "Orc"
+    },
+    "class": {
+      "id": 1,
+      "file": "WARRIOR"
+    },
+    "level": 60
+  },
+  "profiles": [
+    {
+      "id": "active",
+      "label": "Synthetic: WoWSims default build Fury, BiS",
+      "active": true,
+      "spec": "fury",
+      "talents": {
+        "string": "30303213102-050530035122100231-",
+        "points": [
+          18,
+          33,
+          0
+        ]
+      },
+      "equipment": {
+        "back": {
+          "itemId": 18204,
+          "enchantId": 7667,
+          "enchantName": "Enchant Cloak - Agility",
+          "name": "Eskhandar's Pelt"
+        },
+        "chest": {
+          "itemId": 278452,
+          "enchantId": 1891,
+          "enchantName": "Enchant Chest - Greater Stats",
+          "name": "Warplate of Burden"
+        },
+        "feet": {
+          "itemId": 278459,
+          "enchantId": 1887,
+          "enchantName": "Enchant Boots - Greater Agility",
+          "name": "Direclaw Greaves"
+        },
+        "finger1": {
+          "itemId": 280212,
+          "name": "Band of Fallen Ambition"
+        },
+        "finger2": {
+          "itemId": 278311,
+          "name": "Ring of Last Light"
+        },
+        "hands": {
+          "itemId": 278537,
+          "enchantId": 2563,
+          "enchantName": "Enchant Gloves - Superior Strength",
+          "name": "Great-Horn Gauntlets"
+        },
+        "head": {
+          "itemId": 278488,
+          "enchantId": 2543,
+          "enchantName": "Arcanum of Rapidity",
+          "name": "Thaloruun, Crown of the Wild King"
+        },
+        "legs": {
+          "itemId": 278486,
+          "enchantId": 2543,
+          "enchantName": "Arcanum of Rapidity",
+          "name": "Mortal King Legguards"
+        },
+        "mainHand": {
+          "itemId": 17068,
+          "enchantId": 1900,
+          "enchantName": "Enchant Weapon - Crusader",
+          "name": "Deathbringer"
+        },
+        "neck": {
+          "itemId": 279498,
+          "enchantId": 856,
+          "enchantName": "Enchant Necklace - Strength",
+          "name": "Locket of Forbidden Love"
+        },
+        "offHand": {
+          "itemId": 276786,
+          "enchantId": 1900,
+          "enchantName": "Enchant Weapon - Crusader",
+          "name": "Quel'Shalla, the Perfect Darkness"
+        },
+        "ranged": {
+          "itemId": 278666,
+          "name": "Crystalstring Hornbow"
+        },
+        "shoulder": {
+          "itemId": 278915,
+          "name": "Pauldrons of Shattered Summits"
+        },
+        "trinket1": {
+          "itemId": 19289,
+          "name": "Darkmoon Card: Maelstrom"
+        },
+        "trinket2": {
+          "itemId": 22321,
+          "name": "Heart of Wyrmthalak"
+        },
+        "waist": {
+          "itemId": 278308,
+          "name": "Moonsplitter Cord"
+        },
+        "wrist": {
+          "itemId": 278948,
+          "enchantId": 1885,
+          "enchantName": "Enchant Bracer - Superior Strength",
+          "name": "Destructive Bindings"
+        }
+      }
+    }
+  ],
+  "inventory": {
+    "bankScannedAt": null
+  },
+  "professions": [
+    {
+      "name": "Engineering",
+      "level": 300,
+      "maxLevel": 300
+    },
+    {
+      "name": "Blacksmithing",
+      "level": 300,
+      "maxLevel": 300
+    }
+  ]
+}

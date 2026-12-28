@@ -1,0 +1,136 @@
+{
+  "schema": "raidiq.character",
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-28T00:00:00Z",
+  "addonVersion": "synthetic-fixture",
+  "source": "manual",
+  "client": {
+    "flavor": "forever"
+  },
+  "character": {
+    "name": "Synthetic Fixture fire_mage",
+    "realm": "Not A Real Character",
+    "faction": "Alliance",
+    "race": {
+      "name": "Human"
+    },
+    "class": {
+      "id": 8,
+      "file": "MAGE"
+    },
+    "level": 60
+  },
+  "profiles": [
+    {
+      "id": "active",
+      "label": "Synthetic: WoWSims default build Fire",
+      "active": true,
+      "spec": "fire",
+      "talents": {
+        "string": "0502052001001-55500001230133031-003",
+        "points": [
+          16,
+          32,
+          3
+        ]
+      },
+      "equipment": {
+        "back": {
+          "itemId": 278270,
+          "name": "Decayer's Drape"
+        },
+        "chest": {
+          "itemId": 14152,
+          "enchantId": 8492,
+          "enchantName": "Mystic Rugged Armor Kit",
+          "name": "Robe of the Archmage"
+        },
+        "feet": {
+          "itemId": 280452,
+          "enchantId": 8492,
+          "enchantName": "Mystic Rugged Armor Kit",
+          "name": "Manaflare Boots"
+        },
+        "finger1": {
+          "itemId": 278981,
+          "name": "Signet of Darkhallow"
+        },
+        "finger2": {
+          "itemId": 278395,
+          "name": "Band of the Bound Wyrm"
+        },
+        "hands": {
+          "itemId": 278971,
+          "enchantId": 8492,
+          "enchantName": "Mystic Rugged Armor Kit",
+          "name": "Gloves of Distant Self"
+        },
+        "head": {
+          "itemId": 280455,
+          "enchantId": 2544,
+          "enchantName": "Arcanum of Focus",
+          "name": "Manaflare Crown"
+        },
+        "legs": {
+          "itemId": 278389,
+          "enchantId": 2544,
+          "enchantName": "Arcanum of Focus",
+          "name": "Wildweave Pants"
+        },
+        "mainHand": {
+          "itemId": 278229,
+          "enchantId": 7662,
+          "enchantName": "Enchant 2H Weapon - Spellblasting",
+          "name": "Soulrip Staff"
+        },
+        "neck": {
+          "itemId": 278495,
+          "enchantId": 8218,
+          "enchantName": "Enchant Necklace - Spell Power",
+          "name": "King's Covenant"
+        },
+        "ranged": {
+          "itemId": 278226,
+          "name": "Wand of Forgotten Wails"
+        },
+        "shoulder": {
+          "itemId": 278946,
+          "name": "Deepburn Mantle"
+        },
+        "trinket1": {
+          "itemId": 272438,
+          "name": "Weakness Analyzer"
+        },
+        "trinket2": {
+          "itemId": 278304,
+          "name": "Prism of Duality"
+        },
+        "waist": {
+          "itemId": 18405,
+          "name": "Belt of the Archmage"
+        },
+        "wrist": {
+          "itemId": 279047,
+          "enchantId": 7665,
+          "enchantName": "Enchant Bracer - Greater Spellpower",
+          "name": "Black Court Bindings"
+        }
+      }
+    }
+  ],
+  "inventory": {
+    "bankScannedAt": null
+  },
+  "professions": [
+    {
+      "name": "Engineering",
+      "level": 300,
+      "maxLevel": 300
+    },
+    {
+      "name": "Tailoring",
+      "level": 300,
+      "maxLevel": 300
+    }
+  ]
+}

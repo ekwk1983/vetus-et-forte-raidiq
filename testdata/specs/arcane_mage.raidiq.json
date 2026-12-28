@@ -1,0 +1,136 @@
+{
+  "schema": "raidiq.character",
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-28T00:00:00Z",
+  "addonVersion": "synthetic-fixture",
+  "source": "manual",
+  "client": {
+    "flavor": "forever"
+  },
+  "character": {
+    "name": "Synthetic Fixture arcane_mage",
+    "realm": "Not A Real Character",
+    "faction": "Alliance",
+    "race": {
+      "name": "Human"
+    },
+    "class": {
+      "id": 8,
+      "file": "MAGE"
+    },
+    "level": 60
+  },
+  "profiles": [
+    {
+      "id": "active",
+      "label": "Synthetic: WoWSims default build Arcane",
+      "active": true,
+      "spec": "arcane",
+      "talents": {
+        "string": "050205223101311531-5500003-003",
+        "points": [
+          35,
+          13,
+          3
+        ]
+      },
+      "equipment": {
+        "back": {
+          "itemId": 278270,
+          "name": "Decayer's Drape"
+        },
+        "chest": {
+          "itemId": 280450,
+          "enchantId": 1893,
+          "enchantName": "Enchant Chest - Major Intellect",
+          "name": "Manaflare Robes"
+        },
+        "feet": {
+          "itemId": 280452,
+          "enchantId": 8492,
+          "enchantName": "Mystic Rugged Armor Kit",
+          "name": "Manaflare Boots"
+        },
+        "finger1": {
+          "itemId": 278981,
+          "name": "Signet of Darkhallow"
+        },
+        "finger2": {
+          "itemId": 278395,
+          "name": "Band of the Bound Wyrm"
+        },
+        "hands": {
+          "itemId": 280451,
+          "enchantId": 7647,
+          "enchantName": "Enchant Gloves - Arcane Power",
+          "name": "Manaflare Gloves"
+        },
+        "head": {
+          "itemId": 280455,
+          "enchantId": 2543,
+          "enchantName": "Arcanum of Rapidity",
+          "name": "Manaflare Crown"
+        },
+        "legs": {
+          "itemId": 278520,
+          "enchantId": 2543,
+          "enchantName": "Arcanum of Rapidity",
+          "name": "Moonscribe Trousers"
+        },
+        "mainHand": {
+          "itemId": 278229,
+          "enchantId": 7662,
+          "enchantName": "Enchant 2H Weapon - Spellblasting",
+          "name": "Soulrip Staff"
+        },
+        "neck": {
+          "itemId": 278495,
+          "enchantId": 8218,
+          "enchantName": "Enchant Necklace - Spell Power",
+          "name": "King's Covenant"
+        },
+        "ranged": {
+          "itemId": 278226,
+          "name": "Wand of Forgotten Wails"
+        },
+        "shoulder": {
+          "itemId": 280454,
+          "name": "Manaflare Mantle"
+        },
+        "trinket1": {
+          "itemId": 272438,
+          "name": "Weakness Analyzer"
+        },
+        "trinket2": {
+          "itemId": 278304,
+          "name": "Prism of Duality"
+        },
+        "waist": {
+          "itemId": 18405,
+          "name": "Belt of the Archmage"
+        },
+        "wrist": {
+          "itemId": 280208,
+          "enchantId": 7665,
+          "enchantName": "Enchant Bracer - Greater Spellpower",
+          "name": "Bracers of the Unmade King"
+        }
+      }
+    }
+  ],
+  "inventory": {
+    "bankScannedAt": null
+  },
+  "professions": [
+    {
+      "name": "Engineering",
+      "level": 300,
+      "maxLevel": 300
+    },
+    {
+      "name": "Tailoring",
+      "level": 300,
+      "maxLevel": 300
+    }
+  ]
+}

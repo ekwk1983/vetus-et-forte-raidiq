@@ -52,7 +52,9 @@ local function HelpText()
     Section("If nothing happens",
         "Check that the companion is running and that its tray menu does not show a problem.",
         "Check that you reloaded after the snapshot, and again after the companion finished.",
-        "Only Retribution paladin has simulation settings so far. Other specs get a NOT SUPPORTED message.")
+        "Every damage spec is simulated. Healers and tanks are not yet and get a NOT SUPPORTED message.",
+        "Each spec is simulated with one standard playstyle (for example weaving for Survival, Sinister Strike for Combat). "
+            .. "If you play another one, treat the results with care.")
     return table.concat(lines, "\n")
 end
 
