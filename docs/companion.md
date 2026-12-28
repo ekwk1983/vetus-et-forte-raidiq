@@ -65,3 +65,25 @@ A Windows notification appears when the first results are written and again when
 ("Waza: results ready. Type /reload in game"). It does not take the keyboard focus. Windows may hold it back in
 Do not disturb mode or over an exclusive full-screen game; the window and tray tooltip always carry the same status.
 `"notify": false` in `config.json` turns it off. `raidiq-companion.exe -notify-test` shows a sample.
+
+## Progress badge
+
+While a run is in progress and the game is open, a small strip at the top of the screen shows the pass, the
+percentage and the time left. It is an ordinary window of the companion: always on top, never activated, and clicks
+pass through it. It shows over the game in windowed or borderless mode, not in exclusive full screen.
+`"badge": false` in `config.json` turns it off; `"badgePosition"` is `top`, `top-left`, `top-right`, `bottom`,
+`bottom-left` or `bottom-right`. `raidiq-companion.exe -badge-test` shows a sample for 20 seconds.
+
+## Runs after a small change
+
+Finished simulations are kept in `simcache.json`. A new snapshot with the same worn gear, talents and preset reuses
+them, so looting or selling an item, or adding one by hand, only simulates what is new. A result is reused only for
+an identical question (engine and versions, character, talents, professions, gear, preset, seed, iterations).
+The log line "N simulations run, M reused" says what happened.
+
+## Items added by the player
+
+`/raidiq add <item link or number>` in game puts any item on the character's list (`/raidiq remove`,
+`/raidiq added`). After `/reload` the companion simulates it with the rest; it shows on the Upgrades page classed
+"Added by you". An item the game data does not know, or the class cannot use, is reported with the reason and
+never given a figure.

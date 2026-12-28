@@ -46,7 +46,9 @@ local function HelpText()
         "Export: text for the RaidIQ, WoWSims and MythicSim websites, to copy by hand.")
     Section("Commands",
         "/raidiq opens or closes this window. /raidiq sync takes a snapshot.",
-        "/raidiq overview, upgrades, bis, owned, sets, loot, export, settings, about, help open a page.")
+        "/raidiq overview, upgrades, bis, owned, sets, loot, export, settings, about, help open a page.",
+        "/raidiq add <item link or number> adds any item to your simulations (shift-click an item to put its link in). "
+            .. "/raidiq remove takes it off. /raidiq added lists them with their results.")
     Section("If nothing happens",
         "Check that the companion is running and that its tray menu does not show a problem.",
         "Check that you reloaded after the snapshot, and again after the companion finished.",

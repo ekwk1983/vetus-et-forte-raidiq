@@ -300,9 +300,18 @@ local function RegisterEventIfValid(event)
 end
 
 local function HandleSlash(input)
-    local command = strtrim(input or ""):lower()
+    local raw = strtrim(input or "")
+    local command = raw:lower()
     local lootItem = command:match("^loot%s+(.+)$")
-    if command == "" then
+    -- The item text keeps its capitals: an item link is case-sensitive.
+    local addItem, removeItem = raw:match("^[Aa][Dd][Dd]%s+(.+)$"), raw:match("^[Rr][Ee][Mm][Oo][Vv][Ee]%s+(.+)$")
+    if addItem then
+        ns.WatchAdd(addItem)
+    elseif removeItem then
+        ns.WatchRemove(removeItem)
+    elseif command == "added" or command == "add" or command == "remove" then
+        ns.WatchPrint()
+    elseif command == "" then
         ns.ToggleWindow()
     elseif command == "sync" then
         ns.Sync()
@@ -314,6 +323,7 @@ local function HandleSlash(input)
     else
         ns.Print("Commands: /raidiq opens or closes the window. /raidiq sync takes a snapshot. "
             .. "/raidiq loot <item name or id> compares an item across the raid. "
+            .. "/raidiq add <item link or number> adds an item to your simulations; /raidiq remove takes it off; /raidiq added lists them. "
             .. "Pages: /raidiq overview, upgrades, bis, owned, sets, loot, export, settings, about, help.")
     end
 end

@@ -742,3 +742,32 @@ func TestLootCouncilEmptyAndDamaged(t *testing.T) {
 	c.shows("odd +1.00%")
 	c.layout("damaged item")
 }
+
+func TestAddedItems(t *testing.T) {
+	c := start(t, synthetic, wearing)
+	said := func(want string) {
+		t.Helper()
+		if got := c.eval(`table.concat(STUB.printed, "\n")`); !strings.Contains(got, want) {
+			t.Errorf("chat lacks %q:\n%s", want, got)
+		}
+	}
+	c.slash("added")
+	said("You have added no items")
+	c.run(`STUB.items[777] = "Shiny Test Sword"`)
+	c.run(`SlashCmdList["RAIDIQ"]("add |cffa335ee|Hitem:777::::::::60:::::|h[Shiny Test Sword]|h|r")`)
+	said("Added")
+	c.slash("add 103") // Test Helm, which the synthetic results hold
+	c.slash("add 777")
+	said("already on your list")
+	c.slash("add no such thing")
+	said("was not recognised")
+	c.run(`local w = RaidIQDB.characters[UnitGUID("player")].watch; assert(#w == 2 and w[1] == 777 and w[2] == 103, #w)`)
+	c.slash("added")
+	said("no result yet")
+	said("Confirmed upgrade")
+	c.slash("remove 777")
+	said("Removed")
+	c.run(`local w = RaidIQDB.characters[UnitGUID("player")].watch; assert(#w == 1 and w[1] == 103)`)
+	c.slash("remove 5")
+	said("not on your list")
+}

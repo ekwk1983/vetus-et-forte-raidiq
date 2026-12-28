@@ -5,8 +5,10 @@ package companion
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -118,6 +120,62 @@ func TestSavedSnapshotToResultsFile(t *testing.T) {
 	// Nothing changed: nothing is simulated again.
 	if n, err := s.Tick(context.Background(), true); err != nil || n != 0 {
 		t.Fatalf("second tick: %d, %v", n, err)
+	}
+
+	// An item leaves the bags: the results are rebuilt, but every simulation is reused from the first run.
+	var logged []string
+	s.Log = func(f string, a ...any) { logged = append(logged, fmt.Sprintf(f, a...)) }
+	snap["inventory"] = map[string]any{"bags": bags[:2], "bankScannedAt": nil}
+	js, _ = json.Marshal(snap)
+	file, _ = luasv.Write("RaidIQDB", map[string]any{"version": 1, "characters": map[string]any{
+		key: map[string]any{"json": string(js), "gearHash": "abcd1234", "snapshotAt": "2026-12-28T11:00:00Z"}}})
+	if err := os.WriteFile(filepath.Join(sv, "RaidIQ.lua"), file, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_ = os.Chtimes(filepath.Join(sv, "RaidIQ.lua"), old, old)
+	begin := time.Now()
+	if n, err := s.Tick(context.Background(), true); err != nil || n != 1 {
+		t.Fatalf("third tick: %d, %v", n, err)
+	}
+	reused := 0
+	for _, l := range logged {
+		if strings.Contains(l, "simulations run") {
+			reused++
+			if !strings.Contains(l, ": 0 simulations run") {
+				t.Errorf("simulations were run again: %s", l)
+			}
+		}
+	}
+	if reused == 0 {
+		t.Errorf("no reuse line in the log: %v", logged)
+	}
+	t.Logf("rebuild from reused simulations took %s", time.Since(begin).Round(time.Millisecond))
+
+	// The player adds two items by hand: one real (no longer in the bags), one the game data does not know.
+	file, _ = luasv.Write("RaidIQDB", map[string]any{"version": 1, "characters": map[string]any{
+		key: map[string]any{"json": string(js), "gearHash": "abcd1234", "snapshotAt": "2026-12-28T11:00:00Z",
+			"watch": []any{float64(ids["Worldbreaker Belt"]), float64(9999998)}}}})
+	if err := os.WriteFile(filepath.Join(sv, "RaidIQ.lua"), file, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_ = os.Chtimes(filepath.Join(sv, "RaidIQ.lua"), old, old)
+	if n, err := s.Tick(context.Background(), true); err != nil || n != 1 {
+		t.Fatalf("tick with added items: %d, %v", n, err)
+	}
+	out, _ = os.ReadFile(filepath.Join(wow, "Interface", "AddOns", "RaidIQ_Results", "Results.lua"))
+	g, _ = luasv.Parse(out)
+	e = luasv.Get(g, "RaidIQ_Results", "characters", key)
+	custom := false
+	for _, it := range luasv.Get(e, "items").(luasv.Table) {
+		if luasv.Str(it, "name") == "Worldbreaker Belt" && luasv.Get(it, "custom") == true && luasv.Get(it, "owned") == nil {
+			custom = true
+		}
+	}
+	if !custom {
+		t.Error("the added item is not in the results as added by the player")
+	}
+	if luasv.Str(e, "customNotSimulated", "1", "reason") != "not in the game data" {
+		t.Errorf("unknown added item: %v", luasv.Get(e, "customNotSimulated"))
 	}
 }
 

@@ -95,3 +95,9 @@ Present when the item replaces a set piece and a set bonus is lost. It splits th
 The set cost depends only on the slot, so it is simulated once per slot. The companion test
 `TestSetlessCopyIsolatesTheSetBonus` checks that the set-less copy of an item is otherwise identical (a non-set
 item's copy gives exactly the baseline figure).
+
+## Items added by the player
+
+- `custom = true` on an item the player added with `/raidiq add`; its `classes` also holds "Added by you".
+- `customNotSimulated` (entry level, optional): a list of `{ itemId, name, reason }` for added items that were
+  skipped, for example "not in the game data".

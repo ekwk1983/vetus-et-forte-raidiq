@@ -95,6 +95,8 @@ type statusWindow struct {
 	noteSeq   int
 	bar       uintptr
 	values    []uintptr
+	badge     *badge
+	badgePos  string
 	pause     uintptr
 	onCommand func(id int)
 	mu        sync.Mutex
@@ -126,8 +128,8 @@ func showExisting() bool {
 }
 
 // newStatusWindow creates the window on its own thread and returns once it exists.
-func newStatusWindow(onCommand func(id int)) *statusWindow {
-	w := &statusWindow{onCommand: onCommand, last: make([]string, len(rowNames))}
+func newStatusWindow(onCommand func(id int), badgePos string) *statusWindow {
+	w := &statusWindow{onCommand: onCommand, badgePos: badgePos, last: make([]string, len(rowNames))}
 	ready := make(chan struct{})
 	go func() {
 		runtime.LockOSThread()
@@ -217,6 +219,7 @@ func (w *statusWindow) create() {
 	button("Settings folder", 118, cmdFolder)
 	button("Hide", 60, cmdHide)
 	button("Quit", 60, cmdQuit)
+	w.badge = newBadge(inst, func(v int) uintptr { return px(v) }, w.badgePos)
 	// Shown without activating: starting the companion must never take the keyboard from a game.
 	pShowWindow.Call(w.hwnd, swShowNoActivate)
 }

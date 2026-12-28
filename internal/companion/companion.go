@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -49,6 +50,10 @@ type Config struct {
 	CrossCheck    bool   `json:"crossCheck"`
 	// Notify shows a Windows notification when results are ready.
 	Notify bool `json:"notify"`
+	// Badge shows a small progress strip on top of the game while a run is in progress.
+	Badge bool `json:"badge"`
+	// BadgePosition: "top" (default), "top-left", "top-right", "bottom", "bottom-left", "bottom-right".
+	BadgePosition string `json:"badgePosition"`
 	// Guild is the guild's shared store for the loot council; empty means none.
 	Guild GuildConfig `json:"guild"`
 }
@@ -63,6 +68,8 @@ func DefaultConfig() Config {
 		WhileGameRuns: "slow",
 		CrossCheck:    true,
 		Notify:        true,
+		Badge:         true,
+		BadgePosition: "top",
 	}
 }
 
@@ -130,6 +137,8 @@ type Service struct {
 	seen      map[string]time.Time // SavedVariables file -> modified time already handled
 	guild     guildState
 	guildLine string // for GuildStatus; guarded by mu
+	sims      *simCache
+	watch     []int32 // items the player asked for, of the character being handled
 }
 
 func (s *Service) status(f string, a ...any) {
@@ -305,6 +314,7 @@ func (s *Service) handleFile(ctx context.Context, path string) (int, error) {
 		if js == "" {
 			continue
 		}
+		s.watch = watchIDs(luasv.Get(rec, "watch"))
 		ran, err := s.handleCharacter(ctx, key, js, luasv.Str(rec, "gearHash"))
 		if ran {
 			done++
@@ -323,7 +333,7 @@ func (s *Service) fingerprint(snap *snapshot.Snapshot) string {
 		owned = append(owned, fmt.Sprint(id))
 	}
 	sort.Strings(owned)
-	parts := []string{Version, "setbreak1", prof.Loadout().Hash(), prof.Spec, prof.Talents.String, strings.Join(owned, ","),
+	parts := []string{Version, "setbreak1", fmt.Sprint(s.watch), prof.Loadout().Hash(), prof.Spec, prof.Talents.String, strings.Join(owned, ","),
 		s.ws.Version(), s.pre.ID, fmt.Sprint(s.pre.Seed, s.pre.Iterations, s.Cfg.MinIlvl, s.Cfg.CrossCheck), strings.Join(s.Cfg.Zones, ";")}
 	if s.crossCheck() {
 		parts = append(parts, s.ms.Version())
@@ -388,6 +398,10 @@ func (s *Service) candidates(snap *snapshot.Snapshot) ([]int32, error) {
 	}
 	sort.Slice(owned, func(i, j int) bool { return owned[i] < owned[j] })
 	for _, id := range owned {
+		add(id)
+	}
+	// Items the player added by hand. An unknown one is passed on too, so the run reports why it was skipped.
+	for _, id := range s.watch {
 		add(id)
 	}
 	return ids, nil
@@ -488,6 +502,10 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 					}
 				}
 			}})
+		s.sims.save()
+		if hits, misses := s.sims.counts(); s.Log != nil && err == nil {
+			s.Log("%s: %s: %d simulations run, %d reused from earlier runs", who, label, misses, hits)
+		}
 		if s.Log != nil && err == nil {
 			s.Log("%s: %s finished, %d candidates in %s", who, label, len(cands), time.Since(start).Round(time.Second))
 		}
@@ -496,7 +514,7 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 
 	s.throttle(ctx)
 	cross := s.crossCheck()
-	rep1, err := run(passLabel(1, s.crossCheck(), "simulating"), []engine.Engine{s.ws}, ids)
+	rep1, err := run(passLabel(1, s.crossCheck(), "simulating"), []engine.Engine{s.cached(s.ws)}, ids)
 	if err != nil {
 		return false, err
 	}
@@ -526,7 +544,7 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 	}
 	var rep2 *recommend.Report
 	if len(subset) > 0 {
-		if rep2, err = run(passLabel(2, true, "cross-checking"), []engine.Engine{s.ws, s.ms}, subset); err != nil {
+		if rep2, err = run(passLabel(2, true, "cross-checking"), []engine.Engine{s.cached(s.ws), s.cached(s.ms)}, subset); err != nil {
 			return true, err
 		}
 	}
@@ -651,6 +669,10 @@ func (s *Service) entry(base map[string]any, rep1, rep2 *recommend.Report, owned
 		if owned[r.ItemID] {
 			it["owned"] = true
 		}
+		if slices.Contains(s.watch, r.ItemID) {
+			it["custom"] = true
+			cls = append(cls, "Added by you")
+		}
 		it["classes"] = cls
 		var clsIDs []any
 		for _, c := range r.Classifications {
@@ -689,6 +711,18 @@ func (s *Service) entry(base map[string]any, rep1, rep2 *recommend.Report, owned
 		items = append(items, it)
 	}
 	e["items"] = items
+	// Added items that could not be simulated, each with the reason. Never a made-up figure.
+	var missing []any
+	for _, id := range s.watch {
+		for _, sk := range rep1.Skipped {
+			if sk.ItemID == id && sk.Reason != "already worn" {
+				missing = append(missing, map[string]any{"itemId": id, "name": sk.Name, "reason": sk.Reason})
+			}
+		}
+	}
+	if missing != nil {
+		e["customNotSimulated"] = missing
+	}
 	if b := final.BestEvaluated; b != nil {
 		var ch []any
 		for _, c := range b.Changes {
@@ -802,4 +836,20 @@ func timeLeft(elapsed time.Duration, finished, total int) string {
 	default:
 		return fmt.Sprintf(", about %d minutes left", int(left.Minutes()+0.5))
 	}
+}
+
+// watchIDs reads the list of item ids the player added in the addon.
+func watchIDs(v any) []int32 {
+	t, _ := v.(luasv.Table)
+	var ids []int32
+	for _, x := range t {
+		if f, ok := x.(float64); ok && f > 0 && f < 1e7 && f == float64(int32(f)) {
+			ids = append(ids, int32(f))
+		}
+	}
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	if len(ids) > 200 {
+		ids = ids[:200]
+	}
+	return ids
 }

@@ -24,6 +24,7 @@ import (
 var (
 	busyMu     sync.Mutex
 	busy       bool
+	busyPct    int
 	lastStatus string
 )
 
@@ -37,6 +38,7 @@ func main() {
 	once := flag.Bool("once", false, "handle the saved snapshots once, then exit (no window)")
 	install := flag.Bool("install-addon", false, "copy the addon into the game folder, then exit")
 	hidden := flag.Bool("hidden", false, "start without showing the window (tray icon only)")
+	badgeTest := flag.Bool("badge-test", false, "show the progress badge with sample text for 20 seconds, then exit")
 	notifyTest := flag.Bool("notify-test", false, "show a sample notification, then exit")
 	flag.Parse()
 	headless := *once || *install
@@ -54,7 +56,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	if !headless && !*notifyTest {
+	if !headless && !*notifyTest && !*badgeTest {
 		// One companion at a time: a second start just shows the first one's window.
 		name, _ := windows.UTF16PtrFromString("Local\\RaidIQCompanionSingleInstance")
 		if _, err := windows.CreateMutex(nil, false, name); err == windows.ERROR_ALREADY_EXISTS {
@@ -207,11 +209,11 @@ func main() {
 			quit()
 		}
 	}
-	win = newStatusWindow(command)
+	win = newStatusWindow(command, cfg.BadgePosition)
 	// While a pass runs, the Now line gains a moving row of dots each second, so a slow item never looks like a hang.
 	svc.Progress = func(p int) {
 		busyMu.Lock()
-		busy = p >= 0
+		busy, busyPct = p >= 0, p
 		busyMu.Unlock()
 		win.SetProgress(p)
 	}
@@ -219,15 +221,31 @@ func main() {
 		for n := 0; ; n++ {
 			time.Sleep(time.Second)
 			busyMu.Lock()
-			b, s := busy, lastStatus
+			b, s, p := busy, lastStatus, busyPct
 			busyMu.Unlock()
 			if b && s != "" {
 				win.Set(0, s+" "+strings.Repeat(".", n%4))
+			}
+			// The badge is for playing: it shows only while a run is in progress and a game is open.
+			if b && s != "" && cfg.Badge && (*badgeTest || companion.GameRunning()) {
+				win.badge.Update(s, p)
+			} else {
+				win.badge.Hide()
 			}
 		}
 	}()
 	svc.Notify = func(title, text string) {
 		log.Printf("notification %q shown: %v", title, win.Notify(title, text))
+	}
+	if *badgeTest {
+		for i := 0; i < 20; i++ {
+			busyMu.Lock()
+			busy, busyPct = true, 50+i
+			lastStatus = fmt.Sprintf("Waza-Wuwu: pass 2 of 2 (cross-checking), %d%% (item %d of 58), about 4 minutes left", 50+i, 30+i)
+			busyMu.Unlock()
+			time.Sleep(time.Second)
+		}
+		return
 	}
 	if *notifyTest {
 		ok := win.Notify("RaidIQ test notification", "This is what you will see when results are ready.")
