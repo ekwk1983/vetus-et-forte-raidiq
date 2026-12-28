@@ -14,6 +14,7 @@ local PAGES = {
     { key = "export",   label = "Export" },
     { key = "settings", label = "Settings" },
     { key = "about",    label = "About" },
+    { key = "help",     label = "Help" },
 }
 
 local NAV_WIDTH = 116

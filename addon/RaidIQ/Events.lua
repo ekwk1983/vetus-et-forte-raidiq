@@ -309,7 +309,7 @@ local function HandleSlash(input)
         ns.OpenWindow(command)
     else
         ns.Print("Commands: /raidiq opens or closes the window. /raidiq sync takes a snapshot. "
-            .. "Pages: /raidiq overview, upgrades, bis, owned, sets, loot, export, settings, about.")
+            .. "Pages: /raidiq overview, upgrades, bis, owned, sets, loot, export, settings, about, help.")
     end
 end
 
@@ -322,6 +322,7 @@ local function Start()
     for event in pairs(handlers) do RegisterEventIfValid(event) end
     ns.UpdateMinimapButton()
     ns.UpdateLauncher()
+    ns.ShowWelcome()
     ns.HookTooltips()
     SLASH_RAIDIQ1 = "/raidiq"
     SlashCmdList["RAIDIQ"] = HandleSlash

@@ -101,3 +101,9 @@ A large RaidIQ button appears on screen from the first login (left edge, mid hei
 right-click opens Settings, and the line under the icon says the state in words ("3 upgrades", "No results yet",
 "stale"). Drag it anywhere. Settings > Display can hide it, lock it, make it smaller or larger (75% to 200%) and put
 it back. Like the rest of the interface it has only been run in the stand-in client.
+
+## Help page and welcome prompt
+
+`/raidiq help` (or the Help entry in the window) lists the steps, how to read a result, the pages and the commands.
+At the first login with the addon a small prompt offers "Show me how" (opens Help) or "Not now"; it is shown once
+per account. Run only in the stand-in client so far.

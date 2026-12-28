@@ -24,6 +24,7 @@ ui/BestInSlot.lua
 ui/Export.lua
 ui/Settings.lua
 ui/About.lua
+ui/Help.lua
 UI.lua
 Tooltip.lua
 Minimap.lua

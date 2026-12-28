@@ -161,7 +161,7 @@ const synthetic = "testdata/Results.synthetic.lua"
 // Worn gear: an enchanted sword and a helm; the rest is empty.
 const wearing = `STUB.gear[16] = STUB.link(901, "Worn Sword", 1900); STUB.gear[1] = STUB.link(902, "Worn Helm")`
 
-var pages = []string{"overview", "upgrades", "bis", "owned", "sets", "loot", "export", "settings", "about"}
+var pages = []string{"overview", "upgrades", "bis", "owned", "sets", "loot", "export", "settings", "about", "help"}
 
 func TestEveryPageWithSyntheticResults(t *testing.T) {
 	c := start(t, synthetic, wearing)
@@ -182,6 +182,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 		"settings": {"[x] Show results in item tooltips", "[x] Show the minimap button", "Window scale: 100%", "Show at first: Upgrades only", "Reset window position"},
 		"about": {"RaidIQ addon 0.1.0", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
 			"Not simulated: 17", "Status sentence from the companion.", "THIRD_PARTY.md", "MIT"},
+		"help": {"How to use RaidIQ", "1. Start the RaidIQ companion", "Reading a result", "/raidiq sync"},
 	}
 	for _, page := range pages {
 		c.slash(page)
@@ -546,4 +547,26 @@ func TestLauncherButton(t *testing.T) {
 	c.check(c.eval(`RaidIQLauncher.label:GetText()`), "No results yet")
 	c = start(t, synthetic, `RaidIQDB = { settings = { showLauncher = false } }`)
 	c.run(`assert(RaidIQLauncher == nil)`)
+}
+
+// The welcome prompt shows once, at the first login, and leads to the Help page.
+func TestWelcomeAndHelp(t *testing.T) {
+	c := start(t, "", wearing)
+	c.run(`assert(RaidIQWelcome and RaidIQWelcome:IsShown(), "no welcome prompt at first login")`)
+	c.shows("Welcome to RaidIQ", "Show me how", "Not now", "Later: /raidiq help")
+	c.click("Show me how")
+	c.run(`assert(not RaidIQWelcome:IsShown() and RaidIQFrame:IsShown() and RaidIQDB.settings.welcomeShown == true)`)
+	c.shows("> Help", "How to use RaidIQ", "1. Start the RaidIQ companion", "6. Open Upgrades or Best in slot",
+		"Reading a result", "If nothing happens")
+	c.layout("help")
+
+	c = start(t, "", wearing)
+	c.click("Not now")
+	c.run(`assert(not RaidIQWelcome:IsShown() and RaidIQDB.settings.welcomeShown == true and not RaidIQFrame)`)
+	c.slash("help")
+	c.shows("> Help")
+
+	// Seen before: it does not come back.
+	c = start(t, "", `RaidIQDB = { settings = { welcomeShown = true } }`)
+	c.run(`assert(RaidIQWelcome == nil)`)
 }
