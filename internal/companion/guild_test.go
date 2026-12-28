@@ -27,6 +27,7 @@ type fakeStore struct {
 	raider, officer string
 	members         map[string]guildsync.Member
 	uploads         int
+	latest          string
 }
 
 func (f *fakeStore) handler(w http.ResponseWriter, r *http.Request) {
@@ -55,7 +56,7 @@ func (f *fakeStore) handler(w http.ResponseWriter, r *http.Request) {
 	}
 	switch req.Action {
 	case "ping":
-		answer(map[string]any{"ok": true, "officer": officer})
+		answer(map[string]any{"ok": true, "officer": officer, "latest": f.latest})
 	case "upload":
 		f.uploads++
 		f.members[strings.ToLower(req.Member.Name+"-"+req.Member.Realm)] = req.Member

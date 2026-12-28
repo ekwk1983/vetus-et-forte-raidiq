@@ -624,11 +624,11 @@ func TestLootCouncil(t *testing.T) {
 		t.Errorf("rows are %q, want %q", got, want)
 	}
 	c.shows("3 of 4 raiders simulated it", "best average percent first", advice, "Click a raider", "!Click an item above")
-	c.wantRaider("Brakk-Otherrealm", "Brakk-Otherrealm | Fury Warrior | +2.40% | +2.00% | - | - | Confirmed upgrade | 1 day | ")
-	c.wantRaider("Waza-Wuwu", "Waza-Wuwu | Retribution Paladin | +1.00% | +1.50% | +1.80% | -0.80% | Confirmed upgrade | 2 hours | LOSES 6-piece")
-	c.wantRaider("Mirelle-Wuwu", "Mirelle-Wuwu | Combat Rogue | -0.90% | - | - | - | Single engine only (downgrade) | OLD, 10 days | already owns it")
+	c.wantRaider("Brakk-Otherrealm", "Brakk-Otherrealm | Fury Warrior | +2.40% | +2.00% | - | - | Confirmed upgrade | 1 day | unknown | ")
+	c.wantRaider("Waza-Wuwu", "Waza-Wuwu | Retribution Paladin | +1.00% | +1.50% | +1.80% | -0.80% | Confirmed upgrade | 2 hours | unknown | LOSES 6-piece")
+	c.wantRaider("Mirelle-Wuwu", "Mirelle-Wuwu | Combat Rogue | -0.90% | - | - | - | Single engine only (downgrade) | OLD, 10 days | unknown | already owns it")
 	// A raider without a result: no figure and no judgement anywhere in the row.
-	c.wantRaider("Tovin-Wuwu", "Tovin-Wuwu | Frost Mage | - | - | - | - | not simulated | 30 minutes | cross-check not finished")
+	c.wantRaider("Tovin-Wuwu", "Tovin-Wuwu | Frost Mage | - | - | - | - | not simulated | 30 minutes | unknown | cross-check not finished")
 	c.check(c.raider("Tovin-Wuwu"), "not simulated", "!not an upgrade", "!0.00%", "!upgrade", "!downgrade")
 	c.shows("!not an upgrade", "!0.00%")
 	c.layout("item chosen")
@@ -663,8 +663,8 @@ func TestLootCouncil(t *testing.T) {
 	c.shows("3 of 4 raiders simulated it")
 	c.click("Test Blade")
 	c.wantRows("Test Blade, Brakk-Otherrealm, ")
-	c.wantRaider("Brakk-Otherrealm", "Brakk-Otherrealm | Fury Warrior | +3.00% | -3.00% | - | - | Engines disagree (unclear) | 1 day | ")
-	c.wantRaider("Waza-Wuwu", "Waza-Wuwu | Retribution Paladin | - | - | - | - | not simulated | 2 hours | ")
+	c.wantRaider("Brakk-Otherrealm", "Brakk-Otherrealm | Fury Warrior | +3.00% | -3.00% | - | - | Engines disagree (unclear) | 1 day | unknown | ")
+	c.wantRaider("Waza-Wuwu", "Waza-Wuwu | Retribution Paladin | - | - | - | - | not simulated | 2 hours | unknown | ")
 	c.run(`STUB.type("search", "zzz")`)
 	c.shows("Showing 0 of 4 items", "No item matches this search.")
 	c.layout("no match")
@@ -674,7 +674,7 @@ func TestLootCouncil(t *testing.T) {
 	// A ring compared for both fingers counts once, with the better figure.
 	c.click("Test Band")
 	c.shows("1 of 4 raiders simulated it")
-	c.wantRaider("Waza-Wuwu", "Waza-Wuwu | Retribution Paladin | +0.60% | +0.60% | - | - | Confirmed upgrade | 2 hours | ")
+	c.wantRaider("Waza-Wuwu", "Waza-Wuwu | Retribution Paladin | +0.60% | +0.60% | - | - | Confirmed upgrade | 2 hours | unknown | ")
 }
 
 func TestLootCouncilPick(t *testing.T) {
@@ -736,11 +736,11 @@ func TestLootCouncilEmptyAndDamaged(t *testing.T) {
 	c.slash("loot")
 	c.shows("Last updated: at an unknown time, 6 raiders", "Item 777")
 	c.click("Test Helm")
-	c.wantRaider("Unknown raider", "Unknown raider | unknown | - | - | - | - | not simulated | unknown | ")
+	c.wantRaider("Unknown raider", "Unknown raider | unknown | - | - | - | - | not simulated | unknown | unknown | ")
 	c.click("Unknown raider")
 	c.layout("damaged helm")
 	c.click("Item 777")
-	c.wantRaider("Unknown raider", "Unknown raider | unknown | - | - | - | - | Confirmed upgrade | unknown | ")
+	c.wantRaider("Unknown raider", "Unknown raider | unknown | - | - | - | - | Confirmed upgrade | unknown | unknown | ")
 	c.click("Unknown raider")
 	c.shows("No figures")
 	c.wantRows("Item 777, Test Band, Test Blade, Test Helm, Test Wand, |TInterface") // shown as text, not as a picture
@@ -786,4 +786,21 @@ func TestTextSizeButtons(t *testing.T) {
 	c.check(c.eval(`RaidIQFrame:GetScale()`), "1.1")
 	c.run(`STUB.click("A-")`)
 	c.check(c.eval(`tostring(RaidIQFrame:GetScale()) .. " " .. tostring(RaidIQDB.settings.windowScale)`), "1.05 1.05")
+}
+
+// Officers see which RaidIQ and engine versions each raider's results were made with.
+func TestLootCouncilShowsVersions(t *testing.T) {
+	c := start(t, guild, `RaidIQ_Results.companionVersion = "0.2.0"
+		for _, m in ipairs(RaidIQ_Results.guild.members) do
+			if m.name == "Waza" then m.engines = { { id = "wowsims", name = "WoWSims", version = "aaaa1111", companion = "0.2.0" } } end
+			if m.name == "Brakk" then m.engines = { { id = "wowsims", name = "WoWSims", version = "bbbb2222", companion = "0.1.0" } } end
+		end`)
+	c.slash("loot")
+	c.click("Test Helm")
+	c.check(c.raider("Waza-Wuwu"), "| 0.2.0 |", "!differs")
+	c.check(c.raider("Brakk-Otherrealm"), "0.1.0 (differs)")
+	c.check(c.raider("Tovin-Wuwu"), "unknown")
+	c.click("Brakk-Otherrealm")
+	c.shows("Made with: RaidIQ 0.1.0, WoWSims bbbb2222", "DIFFERS from your versions (RaidIQ 0.2.0)")
+	c.layout("versions")
 }

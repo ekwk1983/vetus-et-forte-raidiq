@@ -6,6 +6,7 @@ import "time"
 type stepInput struct {
 	WowFound, AddonInstalled bool
 	Busy, Paused, Pending    bool
+	NewVersion               bool // the guild announced a newer RaidIQ than this one
 	GameRunning              bool
 	HasSnapshot, HasResults  bool
 	SnapshotAt, ResultsAt    time.Time // when the game last saved, and when results were last written
@@ -37,6 +38,8 @@ func nextStep(in stepInput) (kind, text string, reload bool) {
 		return "action", "ACTION: a new snapshot from the game is waiting. Press the green Simulate now button.", false
 	case fresh && in.GameRunning:
 		return "action", "ACTION: type /reload in game to load the new results.", true
+	case in.NewVersion && !(fresh && in.GameRunning):
+		return "action", "UPDATE: a newer RaidIQ is out. Get the new installer from the guild Discord and run it.", false
 	case fresh:
 		return "ok", "READY: new results are waiting. They load when you next start the game.", false
 	case !in.HasResults:

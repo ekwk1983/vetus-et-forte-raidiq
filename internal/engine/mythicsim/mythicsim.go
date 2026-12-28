@@ -289,3 +289,7 @@ func (e *Engine) Simulate(ctx context.Context, req engine.Request) (*engine.Resu
 		Warnings: warnings, SimulatedAt: time.Now().UTC().Format(time.RFC3339),
 	}, nil
 }
+
+// Rev is the revision of the MythicSim engine source this build was made
+// from, set at build time. It is used to tell whether newer code exists.
+var Rev = ""

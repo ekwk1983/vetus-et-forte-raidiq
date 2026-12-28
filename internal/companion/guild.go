@@ -75,7 +75,8 @@ func guildMember(e map[string]any) (guildsync.Member, bool) {
 	if engines, ok := e["engines"].([]any); ok {
 		for _, x := range engines {
 			if em, ok := x.(map[string]any); ok {
-				m.Engines = append(m.Engines, map[string]any{"id": em["id"], "name": em["name"]})
+				// The versions travel with the results, so officers can see who simulated with an old build.
+				m.Engines = append(m.Engines, map[string]any{"id": em["id"], "name": em["name"], "version": em["version"], "companion": Version})
 			}
 		}
 	}

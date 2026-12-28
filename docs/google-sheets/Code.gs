@@ -32,6 +32,7 @@ function setup() {
   if (!props.getProperty('OFFICER_CODE')) props.setProperty('OFFICER_CODE', code_());
   var cfg = ss.getSheetByName(CONFIG) || ss.insertSheet(CONFIG);
   var url = String(cfg.getRange(3, 2).getValue() || '').trim();
+  var newest = String(cfg.getRange(10, 2).getValue() || '').trim();
   if (!/\/exec$/.test(url)) url = 'Paste the Web app URL here after deploying (it ends in /exec), then run invites()';
   cfg.clear();
   cfg.getRange(1, 1, 5, 2).setValues([
@@ -41,6 +42,10 @@ function setup() {
     ['To change the codes', 'Run newCodes() from the script editor, then hand out the new ones'],
     ['Privacy', 'Keep this sheet unshared. Companions never see it; they only talk to the script.']
   ]);
+  // Type the version of the newest installer here (for example 0.2.0). Companions on an older version tell their
+  // user to get the new installer.
+  cfg.getRange(10, 1, 1, 2).setValues([['Newest RaidIQ version (type it here when you post a new installer)', newest]]);
+  cfg.getRange(10, 2).setNumberFormat('@');
   cfg.autoResizeColumns(1, 2);
   // With the address known, the invite lines are written again (they hold the codes).
   try { invites(); } catch (err) { }
@@ -100,7 +105,7 @@ function doPost(e) {
       if (!isOfficer) return json_({ ok: false, error: 'the officer code is needed to read the guild results' });
       return json_(download_());
     }
-    if (req.action === 'ping') return json_({ ok: true, officer: isOfficer });
+    if (req.action === 'ping') return json_({ ok: true, officer: isOfficer, latest: newest_() });
     return json_({ ok: false, error: 'unknown action' });
   } catch (err) {
     return json_({ ok: false, error: 'bad request: ' + err });
@@ -166,6 +171,17 @@ function download_() {
 }
 
 // ---- helpers ----
+
+/** The newest RaidIQ version the owner typed into the Config tab, or ''. */
+function newest_() {
+  try {
+    var cfg = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG);
+    var v = cfg ? String(cfg.getRange(10, 2).getDisplayValue() || '').trim() : '';
+    return /^\d+(\.\d+){1,3}$/.test(v) ? v : '';
+  } catch (err) {
+    return '';
+  }
+}
 
 function tab_(ss, name, head) {
   var sh = ss.getSheetByName(name) || ss.insertSheet(name);

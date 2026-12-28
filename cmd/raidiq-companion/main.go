@@ -20,6 +20,8 @@ import (
 	"golang.org/x/sys/windows"
 
 	"raidiq/internal/companion"
+	"raidiq/internal/engine/mythicsim"
+	"raidiq/internal/engine/wowsims"
 )
 
 var (
@@ -93,6 +95,10 @@ func main() {
 	var onStatus func(string)
 	svc := &companion.Service{Root: presetRoot, DataDir: *data, Cfg: cfg, GameRunning: companion.GameRunning, Log: log.Printf,
 		EngineDirs: []string{exeDir, filepath.Dir(exeDir)},
+		EngineSources: []companion.EngineSource{
+			{Name: "WoWSims", Repo: "wowsims/forever", Branch: "master", Pinned: func() string { return wowsims.Version }},
+			{Name: "MythicSim", Repo: "sage3648/mythicsim-forever-engine", Branch: "main", Pinned: func() string { return mythicsim.Rev }},
+		},
 		Status: func(s string) {
 			mu.Lock()
 			statusLine = s
@@ -162,6 +168,7 @@ func main() {
 				force = true
 			case <-time.After(20 * time.Second):
 			}
+			svc.CheckUpdates(ctx, force)
 			err := svc.SyncGuild(ctx, force)
 			switch {
 			case ctx.Err() != nil:
@@ -365,6 +372,8 @@ func main() {
 			win.Set(2, "not installed")
 		}
 		win.Set(7, svc.GuildStatus())
+		versionText, outdated := svc.UpdateStatus()
+		win.Set(8, versionText)
 		if companion.GameRunning() {
 			win.Set(3, fmt.Sprintf("running, so simulations use %d CPU threads", cfg.ThreadsGame))
 		} else {
@@ -385,6 +394,7 @@ func main() {
 			win.Set(5, "written "+in.ResultsAt.Format("2 Jan 15:04:05")+", loaded by the game")
 		}
 		win.SetSimulate(running.Load())
+		in.NewVersion = outdated
 		kind, text, reload := nextStep(in)
 		win.SetBanner(kind, text)
 		// The prompt over the game stays for five minutes at most; the window keeps saying it.

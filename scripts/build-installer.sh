@@ -6,6 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export GOFLAGS="-mod=mod -p=${RAIDIQ_BUILD_PROCS:-4}"
 WS_REV=$(git -C engines/wowsims-forever rev-parse --short=12 HEAD)
+MS_REV=$(git -C engines/mythicsim-engine rev-parse --short=12 HEAD)
 P=cmd/raidiq-setup/payload
 find "$P" -type f ! -name placeholder.txt -delete 2>/dev/null || mkdir -p "$P"
 
@@ -16,7 +17,7 @@ if command -v windres >/dev/null; then
              && windres -O coff -i setup.rc -o ../cmd/raidiq-setup/rsrc_windows_amd64.syso)
 fi
 
-go build -tags with_db -ldflags "-H windowsgui -s -w -X raidiq/internal/engine/wowsims.Version=$WS_REV" -o "$P/raidiq-companion.exe" ./cmd/raidiq-companion
+go build -tags with_db -ldflags "-H windowsgui -s -w -X raidiq/internal/engine/wowsims.Version=$WS_REV -X raidiq/internal/engine/mythicsim.Rev=$MS_REV" -o "$P/raidiq-companion.exe" ./cmd/raidiq-companion
 ENGINE=engines/mythicsim-engine/target/release/forever-engine.exe
 if [ -f "$ENGINE" ]; then cp "$ENGINE" "$P/"; else echo "warning: no MythicSim engine; the installed companion will use WoWSims only" >&2; fi
 {

@@ -129,3 +129,27 @@ the RaidIQ icon next to the clock and choose **Install addon (repair)**, or run 
 Uploading your results and, for officers, downloading the guild's results do not wait for a simulation. They run
 beside it: an upload whenever there is something new, the download every ten minutes, and both at once when you
 press **Sync guild now**.
+
+## Update notices
+
+- **A newer RaidIQ.** The guild sheet's `Config` tab has a cell "Newest RaidIQ version". When the version typed
+  there is higher than a member's own, their companion shows a notification, an amber banner ("UPDATE: a newer
+  RaidIQ is out") and the same in its Version row. The installer itself is handed out by the guild (Discord); the
+  companion downloads nothing.
+- **Newer engine code (officers only).** Every six hours an officer's companion asks GitHub for the newest
+  revision of WoWSims Forever and of the MythicSim engine and compares it with the revisions built in. When one is
+  newer, the Version row says so ("For the builder: WoWSims has newer code"). That is the cue to rebuild the
+  installer; nothing updates by itself, because results must come from a known, pinned engine.
+- **Who used what.** Every upload carries the RaidIQ version and the engine versions it was simulated with. The
+  Loot council page shows them in a Version column, orange when they differ from the officer's own.
+
+Nothing about the user is sent for these checks: the sheet receives the guild code it already knows, GitHub
+receives a plain request for a public page.
+
+### Publishing a new build
+
+1. Update the engines if wanted (`git pull` in `engines/wowsims-forever` and `engines/mythicsim-engine`, rebuild the
+   MythicSim engine with `scripts/setup.sh`).
+2. Raise `Version` in `internal/companion/companion.go` and `cmd/raidiq-setup/main.go`.
+3. Run `bash scripts/build-installer.sh` and post `bin/RaidIQ-Setup.exe` to the guild.
+4. Type the new version into "Newest RaidIQ version" in the sheet's `Config` tab.

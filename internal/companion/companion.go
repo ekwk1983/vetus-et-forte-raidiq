@@ -128,26 +128,29 @@ type Service struct {
 	Notify func(title, text string)
 	Log    func(string, ...any)
 
-	mu           sync.Mutex
-	paused       bool
-	db           *gamedata.DB
-	ws           *wowsims.Engine
-	ms           *mythicsim.Engine
-	pre          *preset.Preset
-	state        map[string]*charState
-	lastGame     time.Time
-	gameNow      bool
-	seen         map[string]time.Time // SavedVariables file -> modified time already handled
-	guild        guildState
-	guildLine    string // for GuildStatus; guarded by mu
-	sims         *simCache
-	dataMu       sync.Mutex // guards state, guild and the results file; never held across a network call
-	guildMu      sync.Mutex // one guild sync at a time
-	holdSims     bool       // Refresh is running: update markers, simulate nothing
-	snapHash     string     // the addon's hash of the snapshot being handled
-	pending      map[string]pendingSeen
-	pendingDirty bool    // results changed since Pending last looked
-	watch        []int32 // items the player asked for, of the character being handled
+	mu        sync.Mutex
+	paused    bool
+	db        *gamedata.DB
+	ws        *wowsims.Engine
+	ms        *mythicsim.Engine
+	pre       *preset.Preset
+	state     map[string]*charState
+	lastGame  time.Time
+	gameNow   bool
+	seen      map[string]time.Time // SavedVariables file -> modified time already handled
+	guild     guildState
+	guildLine string // for GuildStatus; guarded by mu
+	sims      *simCache
+	upd       updateState
+	// EngineSources is where the built-in engines are published, for the officers' update check.
+	EngineSources []EngineSource
+	dataMu        sync.Mutex // guards state, guild and the results file; never held across a network call
+	guildMu       sync.Mutex // one guild sync at a time
+	holdSims      bool       // Refresh is running: update markers, simulate nothing
+	snapHash      string     // the addon's hash of the snapshot being handled
+	pending       map[string]pendingSeen
+	pendingDirty  bool    // results changed since Pending last looked
+	watch         []int32 // items the player asked for, of the character being handled
 }
 
 func (s *Service) status(f string, a ...any) {

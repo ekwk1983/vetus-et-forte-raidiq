@@ -204,6 +204,55 @@ local function NoteCell(row)
     return table.concat(notes, "; ")
 end
 
+---The RaidIQ version a raider's results were made with, and the engine versions, as their companion sent them.
+local function Versions(member)
+    local companion, engines = nil, {}
+    for _, engine in ipairs(ns.List(member.engines)) do
+        if type(engine) == "table" then
+            companion = companion or ns.String(engine.companion)
+            local id, version = ns.String(engine.id), ns.String(engine.version)
+            if id and version then engines[id] = version end
+        end
+    end
+    return companion, engines
+end
+
+---This officer's own versions, to compare the others with.
+local function OwnVersions()
+    local data = ns.List(RaidIQ_Results)
+    local own = ns.Results()
+    local _, engines = Versions(own or {})
+    return ns.String(data.companionVersion), engines
+end
+
+---Orange when it differs from the officer's own build: such results may not be comparable.
+local function VersionCell(row)
+    local version = Versions(row.member)
+    if not version then return UI.Color(UI.ORANGE, "unknown") end
+    local own = OwnVersions()
+    if own and version ~= own then return UI.Color(UI.ORANGE, version .. " (differs)") end
+    return version
+end
+
+---One line for the detail text: every version, with what differs from the officer's own named.
+local function VersionLine(member)
+    local version, engines = Versions(member)
+    local own, ownEngines = OwnVersions()
+    local parts = { "RaidIQ " .. (version or "version unknown") }
+    local differs = version == nil or (own ~= nil and version ~= own)
+    for id, v in pairs(engines) do
+        parts[#parts + 1] = ns.EngineName({ id = id }) .. " " .. v
+        if ownEngines[id] and ownEngines[id] ~= v then differs = true end
+    end
+    table.sort(parts)
+    local line = "Made with: " .. table.concat(parts, ", ")
+    if differs then
+        line = line .. ". " .. UI.Color(UI.ORANGE, "DIFFERS from your versions" .. (own and (" (RaidIQ " .. own .. ")") or "")
+            .. ": figures may not be comparable")
+    end
+    return line
+end
+
 local function AgeCell(row)
     local age = UI.Age(row.member.computedAt)
     if not age then return "unknown" end
@@ -220,6 +269,7 @@ local function DetailText(row)
     end
     computed = computed .. ns.DOT .. "Preset: " .. (ns.Text(member.preset) or "unknown")
     if member.status == "partial" then computed = computed .. ns.DOT .. "cross-check not finished" end
+    computed = computed .. "\n" .. VersionLine(member)
     local who = UI.Color(UI.GOLD, row.name) .. ns.DOT .. row.class .. ns.DOT
     if not entry then
         return who .. "not simulated\nThis raider's results say nothing about this item, good or bad.\n" .. computed
@@ -385,8 +435,9 @@ UI.pages.loot = function(page)
             text = Split("itemAlonePct") }
         columns[#columns + 1] = { key = "setCost", label = "Set cost", width = 58, sortable = true, right = true,
             text = Split("costPct") }
-        columns[#columns + 1] = { key = "verdict", label = "Verdict", width = 118, text = VerdictCell }
+        columns[#columns + 1] = { key = "verdict", label = "Verdict", width = 104, text = VerdictCell }
         columns[#columns + 1] = { key = "age", label = "Age", width = 62, ascending = true, sortable = true, text = AgeCell }
+        columns[#columns + 1] = { key = "version", label = "Version", width = 86, text = VersionCell }
         local used = 30
         for _, column in ipairs(columns) do used = used + column.width end
         columns[#columns + 1] = { key = "note", label = "Note", width = UI.PAGE_WIDTH - used, text = NoteCell }

@@ -113,7 +113,7 @@ type statusWindow struct {
 	last                     []string
 }
 
-var rowNames = []string{"Now:", "Game folder:", "Addon:", "Game:", "Saved snapshot:", "Results:", "Engines:", "Guild:"}
+var rowNames = []string{"Now:", "Game folder:", "Addon:", "Game:", "Saved snapshot:", "Results:", "Engines:", "Guild:", "Version:"}
 
 func utf16(s string) *uint16 { p, _ := windows.UTF16PtrFromString(s); return p }
 
@@ -184,7 +184,7 @@ func (w *statusWindow) create() {
 	wc.Size = uint32(unsafe.Sizeof(wc))
 	pRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc)))
 
-	const clientW, clientH = 800, 467
+	const clientW, clientH = 800, 492
 	style := uintptr(wsOverlapped | wsCaption | wsSysMenu | wsMinimizeBox | 0x02000000) // WS_CLIPCHILDREN: the window never paints over its controls
 	rect := [4]int32{0, 0, int32(px(clientW)), int32(px(clientH))}
 	pAdjustWindowRect.Call(uintptr(unsafe.Pointer(&rect)), style, 0, 0)

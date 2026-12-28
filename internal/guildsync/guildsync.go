@@ -178,9 +178,20 @@ func ParseInvite(text string) (Invite, error) {
 // Ping checks an address and code with the store, and reports whether the
 // code is the officer code.
 func Ping(ctx context.Context, addr, code string) (officer bool, err error) {
+	officer, _, err = PingInfo(ctx, addr, code)
+	return officer, err
+}
+
+// PingInfo is Ping, and also returns the newest RaidIQ version the sheet's
+// owner announced ("" when none, or when the sheet's script is older).
+func PingInfo(ctx context.Context, addr, code string) (officer bool, latest string, err error) {
 	var out struct {
-		Officer bool `json:"officer"`
+		Officer bool   `json:"officer"`
+		Latest  string `json:"latest"`
 	}
 	err = post(ctx, addr, map[string]any{"v": 1, "action": "ping", "code": code}, &out)
-	return out.Officer, err
+	if len(out.Latest) > 20 {
+		out.Latest = ""
+	}
+	return out.Officer, out.Latest, err
 }
