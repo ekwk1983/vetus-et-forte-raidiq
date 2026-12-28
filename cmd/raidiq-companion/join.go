@@ -8,13 +8,13 @@ import (
 	"raidiq/internal/guildsync"
 )
 
-// joinGuild handles the Join guild button: the invite line is taken from
-// the clipboard, shown to the user for a yes, checked with the guild's
+// joinGuild handles the Join guild button: the invite line pasted into the
+// window's field is shown to the user for a yes, checked with the guild's
 // store, and saved in the settings.
 func joinGuild(ctx context.Context, svc *companion.Service, win *statusWindow, cfgPath, clip string, kick chan bool) {
 	in, err := guildsync.ParseInvite(clip)
 	if err != nil {
-		win.tell("To join your guild's results sheet:\n\n1. Copy the invite line you were sent (it starts with RIQ1-).\n2. Press Join guild again.\n\nNothing usable is on the clipboard right now: "+err.Error()+".", false)
+		win.tell("To join your guild's results sheet, paste the invite line you were sent into the Guild invite field (it starts with RIQ1-), then press Join guild.\n\nThe field does not hold a usable invite: "+err.Error()+".", false)
 		return
 	}
 	role := "raider: your simulation results are uploaded to the guild"
@@ -42,7 +42,8 @@ func joinGuild(ctx context.Context, svc *companion.Service, win *statusWindow, c
 	if err != nil {
 		win.tell("Joined, but the settings could not be saved, so it will be forgotten at the next start:\n\n"+err.Error(), true)
 	} else {
-		win.tell("Joined. Your results are sent after each run; the first upload starts now.", false)
+		win.ClearInvite()
+		win.tell("Joined. Your results are sent after each run; they are uploaded now if a run has already finished.", false)
 	}
 	select {
 	case kick <- true:

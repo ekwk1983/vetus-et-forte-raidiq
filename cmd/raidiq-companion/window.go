@@ -60,7 +60,7 @@ const (
 // Button ids.
 const (
 	cmdCheck = 101 + iota
-	cmdPause
+	cmdPause // unused since the Simulate now / Stop button; kept so the ids after it do not move
 	cmdInstall
 	cmdFolder
 	cmdHide
@@ -102,7 +102,8 @@ type statusWindow struct {
 	bannerKind               string
 	bannerText               string
 	badgePos                 string
-	pause                    uintptr
+	sim, boldFont, invite    uintptr
+	simRunning               bool
 	onCommand                func(id int)
 	mu                       sync.Mutex
 	last                     []string
@@ -178,7 +179,7 @@ func (w *statusWindow) create() {
 	wc.Size = uint32(unsafe.Sizeof(wc))
 	pRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc)))
 
-	const clientW, clientH = 800, 413
+	const clientW, clientH = 800, 449
 	style := uintptr(wsOverlapped | wsCaption | wsSysMenu | wsMinimizeBox)
 	rect := [4]int32{0, 0, int32(px(clientW)), int32(px(clientH))}
 	pAdjustWindowRect.Call(uintptr(unsafe.Pointer(&rect)), style, 0, 0)
@@ -216,6 +217,12 @@ func (w *statusWindow) create() {
 	pInitCommonControl.Call(uintptr(unsafe.Pointer(&icc)))
 	w.bar = child("msctls_progress32", "", 0, 140, y+2, 644, 18, 0, font)
 	y += 30
+	// The guild invite is pasted here; nothing is read from the clipboard.
+	child("STATIC", "Guild invite:", 0, 16, y+4, 120, 22, 0, font)
+	w.invite = child("EDIT", "", wsTabStop|0x00800000|0x80, 140, y, 540, 26, 0, font) // WS_BORDER, ES_AUTOHSCROLL
+	pSendMessage.Call(w.invite, 0x1501, 1, uintptr(unsafe.Pointer(utf16("Paste the invite line you were sent (it starts with RIQ1-), then press Join guild"))))
+	child("BUTTON", "Join guild", wsTabStop, 688, y-2, 96, 30, cmdJoin, font)
+	y += 36
 	y += 6
 	child("STATIC", "Closing this window keeps RaidIQ running in the system tray, next to the clock. Use Quit to stop it.", 0, 16, y, 770, 22, 0, font)
 	y += 32
@@ -225,11 +232,11 @@ func (w *statusWindow) create() {
 		x += bw + 8
 		return h
 	}
-	button("Check now", 96, cmdCheck)
-	w.pause = button("Pause", 84, cmdPause)
-	button("Install or update addon", 176, cmdInstall)
+	// Owner-drawn (BS_OWNERDRAW) so it can be green for Simulate now and red for Stop.
+	w.sim = child("BUTTON", "Simulate now", wsTabStop|0xB, x, y, 150, 30, cmdCheck, bold)
+	x += 150 + 8
+	w.boldFont = bold
 	button("Settings folder", 118, cmdFolder)
-	button("Join guild", 92, cmdJoin)
 	button("Hide", 60, cmdHide)
 	button("Quit", 60, cmdQuit)
 	w.badge = newBadge(inst, func(v int) uintptr { return px(v) }, w.badgePos)
@@ -244,6 +251,11 @@ func (w *statusWindow) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) ui
 	case wmClose:
 		pShowWindow.Call(hwnd, swHide)
 		return 0
+	case 0x002B: // WM_DRAWITEM
+		if d := *(**drawItem)(unsafe.Pointer(&lparam)); d != nil && d.HwndItem == w.sim {
+			w.drawSimulate(d)
+			return 1
+		}
 	case 0x0138: // WM_CTLCOLORSTATIC: the banner is drawn in its state's colour, with white text
 		if lparam == w.banner && w.banner != 0 {
 			w.mu.Lock()
@@ -276,8 +288,53 @@ func (w *statusWindow) Set(row int, text string) {
 	}
 }
 
-func (w *statusWindow) SetPauseLabel(text string) {
-	pSetWindowText.Call(w.pause, uintptr(unsafe.Pointer(utf16(text))))
+// SetSimulate turns the main button into a green "Simulate now" or, while a run is in progress, a red "Stop".
+func (w *statusWindow) SetSimulate(running bool) {
+	w.mu.Lock()
+	changed := w.simRunning != running
+	w.simRunning = running
+	w.mu.Unlock()
+	if changed {
+		label := "Simulate now"
+		if running {
+			label = "Stop"
+		}
+		pSetWindowText.Call(w.sim, uintptr(unsafe.Pointer(utf16(label))))
+		pInvalidateRect.Call(w.sim, 0, 1)
+	}
+}
+
+// drawItem is DRAWITEMSTRUCT.
+type drawItem struct {
+	CtlType, CtlID, ItemID, ItemAction, ItemState uint32
+	HwndItem, HDC                                 uintptr
+	Rc                                            rect
+	ItemData                                      uintptr
+}
+
+// drawSimulate paints the Simulate now / Stop button: green or red, white bold text, darker while pressed.
+func (w *statusWindow) drawSimulate(d *drawItem) {
+	w.mu.Lock()
+	running := w.simRunning
+	w.mu.Unlock()
+	label, c := "▶  Simulate now", rgb(0, 140, 65)
+	if running {
+		label, c = "■  Stop", rgb(200, 40, 40)
+	}
+	if d.ItemState&1 != 0 { // ODS_SELECTED
+		if running {
+			c = rgb(150, 25, 25)
+		} else {
+			c = rgb(0, 105, 48)
+		}
+	}
+	br, _, _ := pCreateSolidBr.Call(c)
+	pFillRect.Call(d.HDC, uintptr(unsafe.Pointer(&d.Rc)), br)
+	pDeleteObject.Call(br)
+	pSelectObject.Call(d.HDC, w.boldFont)
+	pSetBkMode.Call(d.HDC, 1)
+	pSetTextColor.Call(d.HDC, rgb(255, 255, 255))
+	pDrawText.Call(d.HDC, uintptr(unsafe.Pointer(utf16(label))), ^uintptr(0), uintptr(unsafe.Pointer(&d.Rc)), 0x1|0x4|0x20)
 }
 
 // Show raises the window. Only called for something the user did: a click on the tray icon or its menu.
@@ -354,32 +411,18 @@ func (w *statusWindow) Notify(title, text string) bool {
 	return ok != 0
 }
 
-var (
-	pOpenClipboard  = user32.NewProc("OpenClipboard")
-	pCloseClipboard = user32.NewProc("CloseClipboard")
-	pGetClipboard   = user32.NewProc("GetClipboardData")
-	pGlobalLock     = kernel32.NewProc("GlobalLock")
-	pGlobalUnlock   = kernel32.NewProc("GlobalUnlock")
-)
+var pGetWindowText = user32.NewProc("GetWindowTextW")
 
-// clipboardText returns the text on the clipboard, or "". It is only called
-// when the user presses Join guild.
-func (w *statusWindow) clipboardText() string {
-	if ok, _, _ := pOpenClipboard.Call(w.hwnd); ok == 0 {
-		return ""
-	}
-	defer pCloseClipboard.Call()
-	h, _, _ := pGetClipboard.Call(13) // CF_UNICODETEXT
-	if h == 0 {
-		return ""
-	}
-	p, _, _ := pGlobalLock.Call(h)
-	if p == 0 {
-		return ""
-	}
-	defer pGlobalUnlock.Call(h)
-	// p is memory owned by Windows, not by Go; read through a pointer-to-pointer so vet accepts the conversion.
-	return windows.UTF16PtrToString(*(**uint16)(unsafe.Pointer(&p)))
+// InviteText returns what is typed or pasted in the guild invite field.
+func (w *statusWindow) InviteText() string {
+	buf := make([]uint16, 2048)
+	n, _, _ := pGetWindowText.Call(w.invite, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
+	return windows.UTF16ToString(buf[:n])
+}
+
+// ClearInvite empties the field once an invite has been used.
+func (w *statusWindow) ClearInvite() {
+	pSetWindowText.Call(w.invite, uintptr(unsafe.Pointer(utf16(""))))
 }
 
 // ask shows a yes/no question owned by the window.
@@ -398,6 +441,7 @@ func (w *statusWindow) tell(text string, isError bool) {
 
 var pSetBkColor = gdi32.NewProc("SetBkColor")
 var pRedrawWindow = user32.NewProc("RedrawWindow")
+var pDeleteObject = gdi32.NewProc("DeleteObject")
 
 // SetBanner shows what the user should do now. kind is "ok" (green),
 // "action" (amber), "working" (blue) or "problem" (red); the text starts

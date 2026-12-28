@@ -43,7 +43,7 @@ After changing the script, use Deploy, Manage deployments, Edit, Version: New ve
 
 ## Set-up in each companion
 
-Copy the invite line, then press **Join guild** in the companion window. The companion shows the address and the
+Paste the invite line into the **Guild invite** field of the companion window and press **Join guild**. The companion shows the address and the
 role (raider or officer), asks for a yes, checks the invite with the sheet, and saves it. Nothing else to do.
 
 The same by hand: open the settings folder (button in the companion window), edit `config.json`, and add:

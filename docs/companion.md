@@ -104,3 +104,22 @@ results at the same moment, so results written after the game's last save have n
 
 When a `/reload` is needed and the game is open, the badge over the game says so in green ("new results are
 ready, type /reload in game to load them") for up to five minutes; the window keeps saying it after that.
+
+## Simulations start when you ask
+
+The companion never starts a run by itself. When the game has saved a new snapshot, the banner turns amber
+("a new snapshot from the game is waiting") and the big button is a green **Simulate now**. While a run is in
+progress the same button is a red **Stop**. Stopping keeps every finished simulation, so the next Simulate now
+carries on from there instead of starting over.
+
+To have runs start by themselves again, set `"autoSimulate": true` in `config.json`.
+
+## Joining a guild
+
+Paste the invite line into the **Guild invite** field and press **Join guild**. The companion reads only that
+field; it does not look at the clipboard.
+
+## Repairing the addon
+
+The installer puts the addon in the game folder. If it goes missing (a game reinstall, for example), right-click
+the RaidIQ icon next to the clock and choose **Install addon (repair)**, or run the installer again.

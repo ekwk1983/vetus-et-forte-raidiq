@@ -27,6 +27,9 @@ var (
 	busy         bool
 	busyPct      int
 	promptReload atomic.Bool
+	running      atomic.Bool
+	stopRun      context.CancelFunc
+	pendingNames []string
 	lastStatus   string
 )
 
@@ -125,76 +128,103 @@ func main() {
 	}
 
 	kick := make(chan bool, 1)
+	syncKick := make(chan bool, 1)
 	idle := func() {
 		switch {
 		case cfg.WowDir == "":
 			svc.Status("Game folder not found. Set wowDir in config.json (Settings folder).")
 		case !svc.AddonInstalled():
-			svc.Status("Addon not installed. Press Install or update addon.")
+			svc.Status("Addon not installed. Right-click the RaidIQ icon next to the clock and choose Install addon.")
 		case len(svc.SavedVariablesFiles()) == 0:
 			svc.Status("Waiting for your first snapshot: in game type /raidiq sync, then /reload.")
 		default:
-			svc.Status("Up to date. Watching for new snapshots.")
+			busyMu.Lock()
+			waiting := len(pendingNames) > 0
+			busyMu.Unlock()
+			if waiting {
+				svc.Status("A new snapshot is waiting. Press Simulate now.")
+			} else {
+				svc.Status("Up to date. Watching for new snapshots.")
+			}
 		}
 	}
+	// Nothing is simulated until the user asks (Simulate now), unless autoSimulate is set. Between runs the
+	// loop only looks whether a new snapshot is waiting and keeps the guild results in step.
 	loop := func() {
 		idle()
-		force := false
 		for {
-			n, err := svc.Tick(ctx, force)
+			names := svc.Pending()
+			busyMu.Lock()
+			pendingNames = names
+			busyMu.Unlock()
+			want := cfg.AutoSimulate && len(names) > 0
+			if !want {
+				if err := svc.SyncGuild(ctx, false); err != nil && ctx.Err() == nil {
+					svc.Status("Guild sheet: " + err.Error())
+				}
+				select {
+				case <-ctx.Done():
+					return
+				case <-kick:
+					want = true
+				case <-syncKick:
+					if err := svc.SyncGuild(ctx, true); err != nil && ctx.Err() == nil {
+						svc.Status("Guild sheet: " + err.Error())
+					} else {
+						idle()
+					}
+				case <-time.After(3 * time.Second):
+				}
+			}
+			if !want {
+				continue
+			}
+			runCtx, stop := context.WithCancel(ctx)
+			busyMu.Lock()
+			stopRun = stop
+			busyMu.Unlock()
+			running.Store(true)
+			svc.Status("Starting the simulations...")
+			n, err := svc.Tick(runCtx, true)
+			running.Store(false)
+			stopped := runCtx.Err() != nil
+			stop()
 			if ctx.Err() != nil {
 				return
 			}
-			if err != nil {
+			switch {
+			case stopped:
+				svc.Status("Stopped. Finished simulations are kept; Simulate now carries on from there.")
+			case err != nil:
 				svc.Status("Problem: " + err.Error())
-			} else if n == 0 && force {
+			case n == 0:
 				idle()
-			}
-			force = false
-			select {
-			case <-ctx.Done():
-				return
-			case force = <-kick:
-			case <-time.After(3 * time.Second):
 			}
 		}
 	}
 
 	var win *statusWindow
-	var mPause *systray.MenuItem
 	quit := func() {
 		cancel()
 		systray.Quit()
 	}
-	togglePause := func() {
-		paused := !svc.Paused()
-		svc.SetPaused(paused)
-		label := "Pause"
-		if paused {
-			label = "Resume"
-			svc.Status("Paused. Press Resume to continue.")
-		} else {
-			idle()
-		}
-		win.SetPauseLabel(label)
-		if mPause != nil {
-			if paused {
-				mPause.Check()
-			} else {
-				mPause.Uncheck()
-			}
-		}
-	}
 	command := func(id int) {
 		switch id {
-		case cmdCheck:
-			svc.Status("Checking the saved snapshots...")
-			select {
-			case kick <- true:
-			default:
+		case cmdCheck: // the Simulate now / Stop button
+			if running.Load() {
+				busyMu.Lock()
+				stop := stopRun
+				busyMu.Unlock()
+				if stop != nil {
+					svc.Status("Stopping after the simulation in progress...")
+					stop()
+				}
+			} else {
+				select {
+				case kick <- true:
+				default:
+				}
 			}
-		case cmdPause:
-			togglePause()
 		case cmdInstall:
 			if err := svc.InstallAddon(); err != nil {
 				svc.Status("Install failed: " + err.Error())
@@ -206,7 +236,7 @@ func main() {
 		case cmdFolder:
 			_ = exec.Command("explorer", *data).Start()
 		case cmdJoin:
-			joinGuild(ctx, svc, win, filepath.Join(*data, "config.json"), win.clipboardText(), kick)
+			joinGuild(ctx, svc, win, filepath.Join(*data, "config.json"), win.InviteText(), syncKick)
 		case cmdHide:
 			win.Hide()
 		case cmdQuit:
@@ -245,7 +275,8 @@ func main() {
 		log.Printf("notification %q shown: %v", title, win.Notify(title, text))
 	}
 	if *badgeTest {
-		win.SetBanner("action", "ACTION: type /reload in game to load the new results.")
+		running.Store(true)
+		win.SetSimulate(true)
 		for i := 0; i < 10; i++ {
 			busyMu.Lock()
 			busy, busyPct = true, 50+i
@@ -257,6 +288,9 @@ func main() {
 		busy = false
 		busyMu.Unlock()
 		promptReload.Store(true)
+		running.Store(false)
+		win.SetSimulate(false)
+		win.SetBanner("action", "ACTION: type /reload in game to load the new results.")
 		time.Sleep(10 * time.Second)
 		return
 	}
@@ -271,9 +305,10 @@ func main() {
 	}
 	// The facts behind the "what to do now" banner.
 	stepNow := func() stepInput {
-		in := stepInput{WowFound: cfg.WowDir != "", AddonInstalled: svc.AddonInstalled(), Paused: svc.Paused(), GameRunning: companion.GameRunning()}
+		in := stepInput{WowFound: cfg.WowDir != "", AddonInstalled: svc.AddonInstalled(), GameRunning: companion.GameRunning()}
 		busyMu.Lock()
-		in.Busy = busy
+		in.Busy = busy || running.Load()
+		in.Pending = len(pendingNames) > 0
 		busyMu.Unlock()
 		for _, f := range svc.SavedVariablesFiles() {
 			if st, err := os.Stat(f); err == nil && st.ModTime().After(in.SnapshotAt) {
@@ -319,6 +354,7 @@ func main() {
 		default:
 			win.Set(5, "written "+in.ResultsAt.Format("2 Jan 15:04:05")+", loaded by the game")
 		}
+		win.SetSimulate(running.Load())
 		kind, text, reload := nextStep(in)
 		win.SetBanner(kind, text)
 		// The prompt over the game stays for five minutes at most; the window keeps saying it.
@@ -339,9 +375,8 @@ func main() {
 		mStatus := systray.AddMenuItem(statusLine, "")
 		mStatus.Disable()
 		systray.AddSeparator()
-		mCheck := systray.AddMenuItem("Check now", "Read the saved snapshots again")
-		mPause = systray.AddMenuItemCheckbox("Pause simulations", "", false)
-		mInstall := systray.AddMenuItem("Install or update addon", "Copy the RaidIQ addon into the game folder")
+		mCheck := systray.AddMenuItem("Simulate now / Stop", "Start the simulations, or stop a run in progress")
+		mInstall := systray.AddMenuItem("Install addon (repair)", "Copy the RaidIQ addon into the game folder again")
 		mFolder := systray.AddMenuItem("Open settings folder", "config.json and the log")
 		systray.AddSeparator()
 		mQuit := systray.AddMenuItem("Quit", "")
@@ -376,8 +411,6 @@ func main() {
 					win.Show()
 				case <-mCheck.ClickedCh:
 					command(cmdCheck)
-				case <-mPause.ClickedCh:
-					command(cmdPause)
 				case <-mInstall.ClickedCh:
 					command(cmdInstall)
 				case <-mFolder.ClickedCh:

@@ -23,8 +23,9 @@ func TestNextStep(t *testing.T) {
 		{"simulating", mod(func(i *stepInput) { i.Busy = true; i.ResultsAt = t0.Add(-time.Hour) }), "working", "keep playing", false},
 		{"first pass written, second running", mod(func(i *stepInput) { i.Busy = true }), "working", "first results", false},
 		{"no snapshot", mod(func(i *stepInput) { i.HasSnapshot, i.HasResults = false, false }), "action", "/raidiq sync", false},
-		{"addon missing", mod(func(i *stepInput) { i.AddonInstalled = false }), "action", "Install", false},
+		{"addon missing", mod(func(i *stepInput) { i.AddonInstalled = false }), "action", "Install addon", false},
 		{"no game folder", mod(func(i *stepInput) { i.WowFound = false }), "problem", "game folder", false},
+		{"snapshot waiting", mod(func(i *stepInput) { i.Pending = true }), "action", "Simulate now", false},
 		{"paused", mod(func(i *stepInput) { i.Paused = true }), "action", "PAUSED", false},
 	} {
 		kind, text, reload := nextStep(c.in)

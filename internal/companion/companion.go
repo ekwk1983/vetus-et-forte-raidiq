@@ -50,6 +50,9 @@ type Config struct {
 	CrossCheck    bool   `json:"crossCheck"`
 	// Notify shows a Windows notification when results are ready.
 	Notify bool `json:"notify"`
+	// AutoSimulate starts a run by itself when the game saves a new snapshot. Off by default: the user presses
+	// Simulate now.
+	AutoSimulate bool `json:"autoSimulate"`
 	// Badge shows a small progress strip on top of the game while a run is in progress.
 	Badge bool `json:"badge"`
 	// BadgePosition: "top" (default), "top-left", "top-right", "bottom", "bottom-left", "bottom-right".
@@ -125,20 +128,22 @@ type Service struct {
 	Notify func(title, text string)
 	Log    func(string, ...any)
 
-	mu        sync.Mutex
-	paused    bool
-	db        *gamedata.DB
-	ws        *wowsims.Engine
-	ms        *mythicsim.Engine
-	pre       *preset.Preset
-	state     map[string]*charState
-	lastGame  time.Time
-	gameNow   bool
-	seen      map[string]time.Time // SavedVariables file -> modified time already handled
-	guild     guildState
-	guildLine string // for GuildStatus; guarded by mu
-	sims      *simCache
-	watch     []int32 // items the player asked for, of the character being handled
+	mu           sync.Mutex
+	paused       bool
+	db           *gamedata.DB
+	ws           *wowsims.Engine
+	ms           *mythicsim.Engine
+	pre          *preset.Preset
+	state        map[string]*charState
+	lastGame     time.Time
+	gameNow      bool
+	seen         map[string]time.Time // SavedVariables file -> modified time already handled
+	guild        guildState
+	guildLine    string // for GuildStatus; guarded by mu
+	sims         *simCache
+	pending      map[string]pendingSeen
+	pendingDirty bool    // results changed since Pending last looked
+	watch        []int32 // items the player asked for, of the character being handled
 }
 
 func (s *Service) status(f string, a ...any) {
@@ -561,6 +566,7 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 }
 
 func (s *Service) setEntry(key, fp string, e map[string]any) {
+	s.pendingDirty = true
 	// Through JSON, so the saved state and the written file hold the same shapes.
 	b, _ := json.Marshal(e)
 	var norm map[string]any

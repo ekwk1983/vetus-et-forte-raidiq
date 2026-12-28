@@ -68,9 +68,28 @@ func TestSavedSnapshotToResultsFile(t *testing.T) {
 
 	old := time.Now().Add(-time.Minute)
 	_ = os.Chtimes(filepath.Join(sv, "RaidIQ.lua"), old, old)
+	// Nothing runs by itself: the snapshot is reported as waiting, and stays so until a run is asked for.
+	if p := s.Pending(); len(p) != 1 || p[0] != "Waza" {
+		t.Fatalf("waiting before the first run: %v", p)
+	}
+	if _, err := os.Stat(filepath.Join(wow, "Interface", "AddOns", "RaidIQ_Results", "Results.lua")); err == nil {
+		if b, _ := os.ReadFile(filepath.Join(wow, "Interface", "AddOns", "RaidIQ_Results", "Results.lua")); strings.Contains(string(b), "Waza") {
+			t.Fatal("looking for waiting snapshots wrote results")
+		}
+	}
+	// A stopped run keeps the snapshot waiting.
+	stopped, stop := context.WithCancel(context.Background())
+	stop()
+	_, _ = s.Tick(stopped, true)
+	if p := s.Pending(); len(p) != 1 {
+		t.Fatalf("waiting after a stopped run: %v", p)
+	}
 	n, err := s.Tick(context.Background(), true)
 	if err != nil || n != 1 {
 		t.Fatalf("tick: %d simulated, err %v, status %v", n, err, lines)
+	}
+	if p := s.Pending(); len(p) != 0 {
+		t.Fatalf("still waiting after a finished run: %v", p)
 	}
 
 	out, err := os.ReadFile(filepath.Join(wow, "Interface", "AddOns", "RaidIQ_Results", "Results.lua"))

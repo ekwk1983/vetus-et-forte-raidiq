@@ -5,7 +5,7 @@ import "time"
 // stepInput is what decides the "what to do now" banner.
 type stepInput struct {
 	WowFound, AddonInstalled bool
-	Busy, Paused             bool
+	Busy, Paused, Pending    bool
 	GameRunning              bool
 	HasSnapshot, HasResults  bool
 	SnapshotAt, ResultsAt    time.Time // when the game last saved, and when results were last written
@@ -24,15 +24,17 @@ func nextStep(in stepInput) (kind, text string, reload bool) {
 	case !in.WowFound:
 		return "problem", "PROBLEM: game folder not found. Press Settings folder and set wowDir in config.json.", false
 	case !in.AddonInstalled:
-		return "action", "ACTION: press Install or update addon, then restart the game.", false
+		return "action", "ACTION: the addon is missing. Right-click the RaidIQ icon next to the clock, choose Install addon, restart the game.", false
 	case in.Paused:
 		return "action", "PAUSED: press Resume to continue simulating.", false
 	case in.Busy && fresh && in.GameRunning:
 		return "working", "WORKING: first results are ready. Type /reload in game to see them now; more are coming.", false
 	case in.Busy:
-		return "working", "WORKING: simulating. Nothing to do; you can keep playing.", false
+		return "working", "WORKING: simulating. Nothing to do; you can keep playing. The red Stop button ends the run.", false
 	case !in.HasSnapshot:
 		return "action", "ACTION: in game type /raidiq sync, then /reload.", false
+	case in.Pending:
+		return "action", "ACTION: a new snapshot from the game is waiting. Press the green Simulate now button.", false
 	case fresh && in.GameRunning:
 		return "action", "ACTION: type /reload in game to load the new results.", true
 	case fresh:
