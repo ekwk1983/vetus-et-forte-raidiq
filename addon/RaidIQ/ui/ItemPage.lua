@@ -48,7 +48,9 @@ end
 
 function UI.PercentCell(item, engineId)
     local value = ns.Number(ns.List(item.pct)[engineId])
-    return value and ("%+.2f%%"):format(value) or "no figure"
+    if not value then return "no figure" end
+    -- Green for a gain, red for a loss; the sign says the same in words.
+    return UI.Color(value > 0 and UI.GREEN or value < 0 and UI.RED or UI.GREY, ("%+.2f%%"):format(value))
 end
 
 ---Whether the results class the item as Personal BiS. Older files only have the words.
