@@ -1,0 +1,76 @@
+# Loot council (guild results on a private Google Sheet)
+
+When an item drops, officers open `/raidiq loot`, pick the item, and see every raider's simulated result for it side
+by side. RaidIQ only shows numbers. It never rolls, assigns or announces loot.
+
+## How it fits together
+
+```
+raider's companion --upload (raider code)--> Apps Script web app --> private Google Sheet
+officer's companion <--download (officer code)-- Apps Script web app
+officer's companion --> RaidIQ_Results\Results.lua (guild table) --> addon: Loot council page
+```
+
+- The sheet is never shared. Companions talk only to the script in front of it, and the script checks a code.
+- **Raider code**: lets a companion upload its own character's results. It cannot read anything.
+- **Officer code**: uploads, and reads everyone's results.
+- Each raider's percentages are against that raider's own baseline, with the guild preset their companion used.
+
+## What is sent
+
+Per character: name, realm, class, spec, when the results were computed, the preset name, engine names, and per
+simulated item: item id, name, slot, the replaced item's name, percent per engine, verdict, whether it is already
+owned, and the set change. Nothing else: no account name, no e-mail, no gear list, no explanations, no DPS figures.
+Nothing is sent at all unless `guild.url` is set in the companion's settings.
+
+## Set-up by the guild's owner of the sheet (once, about ten minutes)
+
+1. In Google Drive create a new Google Sheet, for example "RaidIQ guild". Do not share it.
+2. In the sheet: Extensions, Apps Script. Delete the sample code, paste all of
+   [`docs/google-sheets/Code.gs`](google-sheets/Code.gs), and save.
+3. In the script editor choose the function `setup` and press Run. Google asks you to authorise the script for
+   this spreadsheet; accept. The sheet gets three tabs: `Config` (with the two codes), `Members`, `Items`.
+4. Deploy, New deployment, type **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy, and copy the
+   **Web app URL** (it ends in `/exec`).
+   "Anyone" is needed because companions do not sign in to Google; the codes are what protect the data.
+5. Give raiders the URL and the raider code. Give officers the URL and the officer code.
+
+To replace the codes (someone left the guild): run `newCodes` in the script editor and hand out the new ones.
+After changing the script, use Deploy, Manage deployments, Edit, Version: New version, so the URL stays the same.
+
+## Set-up in each companion
+
+Open the settings folder (button in the companion window), edit `config.json`, and add:
+
+```json
+"guild": {
+  "url": "https://script.google.com/macros/s/....../exec",
+  "code": "the raider code",
+  "officerCode": ""
+}
+```
+
+Officers put the officer code in `officerCode` (the raider code can then be left empty). Restart the companion.
+
+- Results are uploaded when a simulation finishes, once per result.
+- Officers' companions read the guild's results every 10 minutes and on **Check now**, and write them into the
+  addon's results file. `/reload` in game to see new data.
+- Problems (wrong code, wrong address) are shown on the companion's **Now** line and in `companion.log`.
+
+## Reading the page honestly
+
+- A raider with no result for an item reads **not simulated**. It does not mean the item is no upgrade for them:
+  their companion may not have run, or the item was not among the zones it simulates.
+- Results carry their age. Gear changes after that are not reflected until that raider's companion runs again.
+- A raider marked "partial" has WoWSims figures only; the cross-check had not finished when they uploaded.
+
+## Limits and what is not verified
+
+- The script was written against Google's documented Apps Script services but has **not been run on Google**
+  from this repository; the companion side is tested against a stand-in store that follows the same protocol
+  (`internal/companion/guild_test.go`), including Google's redirect before the answer.
+- Anyone who has the URL and a code can upload under any character name; the codes are shared secrets, not
+  per-person accounts.
+- The whole table is rewritten on each upload, which is fine for a guild (a few thousand rows), not for thousands
+  of raiders.
+- Apps Script has daily quotas on a free Google account; a guild's use is far below them.

@@ -1,0 +1,187 @@
+package companion
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"raidiq/internal/guildsync"
+)
+
+// GuildConfig points the companion at the guild's shared store
+// (docs/loot-council.md). With Code, finished results are uploaded. With
+// OfficerCode, everyone's results are also downloaded for the addon's Loot
+// council page.
+type GuildConfig struct {
+	URL         string `json:"url"`
+	Code        string `json:"code"`
+	OfficerCode string `json:"officerCode"`
+}
+
+func (g GuildConfig) uploadCode() string {
+	if g.Code != "" {
+		return g.Code
+	}
+	return g.OfficerCode
+}
+
+// guildState is kept in guild.json beside state.json.
+type guildState struct {
+	Uploaded  map[string]string  `json:"uploaded"` // character key -> what was last sent
+	Members   []guildsync.Member `json:"members"`
+	FetchedAt string             `json:"fetchedAt"`
+	loaded    bool
+	lastFetch time.Time
+}
+
+// How often an officer's companion reads the guild's results again.
+const guildFetchEvery = 10 * time.Minute
+
+func (s *Service) guildFile() string { return filepath.Join(s.DataDir, "guild.json") }
+
+func (s *Service) loadGuild() {
+	if s.guild.loaded {
+		return
+	}
+	s.guild.loaded = true
+	if b, err := os.ReadFile(s.guildFile()); err == nil {
+		_ = json.Unmarshal(b, &s.guild)
+	}
+	if s.guild.Uploaded == nil {
+		s.guild.Uploaded = map[string]string{}
+	}
+}
+
+func (s *Service) saveGuild() {
+	b, _ := json.Marshal(s.guild)
+	_ = os.MkdirAll(s.DataDir, 0o755)
+	_ = writeAtomic(s.guildFile(), b)
+}
+
+// Fields of a result item that go to the guild store. The explanation,
+// classifications and per-engine DPS stay on the raider's own computer.
+var guildItemFields = []string{"itemId", "name", "slot", "replaces", "pct", "verdict", "verdictText", "direction", "owned", "setChange", "setBreak"}
+
+func guildMember(e map[string]any) (guildsync.Member, bool) {
+	str := func(k string) string { v, _ := e[k].(string); return v }
+	m := guildsync.Member{Name: str("name"), Realm: str("realm"), Class: str("class"), Spec: str("spec"),
+		ComputedAt: str("computedAt"), Status: str("status"), Preset: str("preset"), Items: []map[string]any{}}
+	if m.Name == "" || m.Realm == "" {
+		return m, false
+	}
+	if engines, ok := e["engines"].([]any); ok {
+		for _, x := range engines {
+			if em, ok := x.(map[string]any); ok {
+				m.Engines = append(m.Engines, map[string]any{"id": em["id"], "name": em["name"]})
+			}
+		}
+	}
+	items, _ := e["items"].([]any)
+	for _, x := range items {
+		it, ok := x.(map[string]any)
+		if !ok {
+			continue
+		}
+		out := map[string]any{}
+		for _, k := range guildItemFields {
+			if v, ok := it[k]; ok {
+				out[k] = v
+			}
+		}
+		m.Items = append(m.Items, out)
+	}
+	return m, true
+}
+
+// guildSync uploads finished results that have not been sent yet and, for
+// officers, reads the guild's results. Nothing happens without a guild
+// address in the settings.
+func (s *Service) guildSync(ctx context.Context, force bool) error {
+	g := s.Cfg.Guild
+	if g.URL == "" || (g.Code == "" && g.OfficerCode == "") {
+		return nil
+	}
+	s.loadGuild()
+	var firstErr error
+	for key, st := range s.state {
+		if st.Entry == nil {
+			continue
+		}
+		status, _ := st.Entry["status"].(string)
+		computed, _ := st.Entry["computedAt"].(string)
+		if status != "complete" && status != "partial" {
+			continue
+		}
+		stamp := st.Fingerprint + "|" + status + "|" + computed
+		if s.guild.Uploaded[key] == stamp {
+			continue
+		}
+		m, ok := guildMember(st.Entry)
+		if !ok {
+			continue
+		}
+		if err := guildsync.Upload(ctx, g.URL, g.uploadCode(), m); err != nil {
+			if s.Log != nil {
+				s.Log("guild upload for %s failed: %v", m.Name, err)
+			}
+			if firstErr == nil {
+				firstErr = fmt.Errorf("guild upload: %w", err)
+			}
+			continue
+		}
+		s.guild.Uploaded[key] = stamp
+		s.saveGuild()
+		if s.Log != nil {
+			s.Log("guild: uploaded %s-%s, %d items (%s)", m.Name, m.Realm, len(m.Items), status)
+		}
+	}
+	if g.OfficerCode != "" && (force || time.Since(s.guild.lastFetch) >= guildFetchEvery) {
+		s.guild.lastFetch = time.Now()
+		members, fetchedAt, err := guildsync.Download(ctx, g.URL, g.OfficerCode)
+		if err != nil {
+			if s.Log != nil {
+				s.Log("guild download failed: %v", err)
+			}
+			if firstErr == nil {
+				firstErr = fmt.Errorf("guild download: %w", err)
+			}
+			return firstErr
+		}
+		before, _ := json.Marshal(s.guild.Members)
+		after, _ := json.Marshal(members)
+		s.guild.Members, s.guild.FetchedAt = members, fetchedAt
+		s.saveGuild()
+		if string(before) != string(after) {
+			if s.Log != nil {
+				s.Log("guild: downloaded results of %d raiders", len(members))
+			}
+			if err := s.writeResults(); err != nil && firstErr == nil {
+				firstErr = err
+			}
+		}
+	}
+	return firstErr
+}
+
+// guildTable is the guild part of the results file, or nil when this
+// companion does not read guild results.
+func (s *Service) guildTable() map[string]any {
+	if s.Cfg.Guild.URL == "" || s.Cfg.Guild.OfficerCode == "" {
+		return nil
+	}
+	s.loadGuild()
+	if s.guild.FetchedAt == "" {
+		return nil
+	}
+	// Through JSON, like the characters: plain maps, lists, numbers and strings.
+	b, _ := json.Marshal(s.guild.Members)
+	var members []any
+	_ = json.Unmarshal(b, &members)
+	if members == nil {
+		members = []any{}
+	}
+	return map[string]any{"schema": 1, "fetchedAt": s.guild.FetchedAt, "members": members}
+}

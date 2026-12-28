@@ -49,6 +49,8 @@ type Config struct {
 	CrossCheck    bool   `json:"crossCheck"`
 	// Notify shows a Windows notification when results are ready.
 	Notify bool `json:"notify"`
+	// Guild is the guild's shared store for the loot council; empty means none.
+	Guild GuildConfig `json:"guild"`
 }
 
 func DefaultConfig() Config {
@@ -126,6 +128,7 @@ type Service struct {
 	lastGame time.Time
 	gameNow  bool
 	seen     map[string]time.Time // SavedVariables file -> modified time already handled
+	guild    guildState
 }
 
 func (s *Service) status(f string, a ...any) {
@@ -216,9 +219,13 @@ func (s *Service) writeResults() error {
 			chars[k] = st.Entry
 		}
 	}
-	out, err := luasv.Write("RaidIQ_Results", map[string]any{
+	doc := map[string]any{
 		"schema": 1, "generatedAt": time.Now().UTC().Format(time.RFC3339), "companionVersion": Version, "characters": chars,
-	})
+	}
+	if g := s.guildTable(); g != nil {
+		doc["guild"] = g
+	}
+	out, err := luasv.Write("RaidIQ_Results", doc)
 	if err != nil {
 		return err
 	}
@@ -268,6 +275,9 @@ func (s *Service) Tick(ctx context.Context, force bool) (int, error) {
 			continue // retried on the next tick
 		}
 		s.seen[f] = st.ModTime()
+	}
+	if err := s.guildSync(ctx, force); err != nil && firstErr == nil && ctx.Err() == nil {
+		firstErr = err
 	}
 	return done, firstErr
 }
@@ -435,7 +445,8 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 		return false, nil
 	}
 	prof := snap.ActiveProfile()
-	base := map[string]any{"name": snap.Character.Name, "realm": snap.Character.Realm, "snapshotAt": snap.SnapshotAt, "gearHash": gearHash, "preset": s.pre.Name}
+	base := map[string]any{"name": snap.Character.Name, "realm": snap.Character.Realm, "snapshotAt": snap.SnapshotAt, "gearHash": gearHash, "preset": s.pre.Name,
+		"class": snap.Character.Class.File, "spec": snap.ActiveProfile().Spec}
 	specKey := wowsims.SpecKey(snap.Character.Class.File, prof.Spec)
 	if !s.ws.Supports(specKey) {
 		e := clone(base)
