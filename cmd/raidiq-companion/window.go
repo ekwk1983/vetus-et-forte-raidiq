@@ -90,18 +90,22 @@ type winMsg struct {
 }
 
 type statusWindow struct {
-	hwnd      uintptr
-	hIcon     uintptr
-	noteMu    sync.Mutex
-	noteSeq   int
-	bar       uintptr
-	values    []uintptr
-	badge     *badge
-	badgePos  string
-	pause     uintptr
-	onCommand func(id int)
-	mu        sync.Mutex
-	last      []string
+	hwnd                     uintptr
+	hIcon                    uintptr
+	noteMu                   sync.Mutex
+	noteSeq                  int
+	bar                      uintptr
+	values                   []uintptr
+	badge                    *badge
+	banner                   uintptr
+	bannerBrush, bannerColor map[string]uintptr
+	bannerKind               string
+	bannerText               string
+	badgePos                 string
+	pause                    uintptr
+	onCommand                func(id int)
+	mu                       sync.Mutex
+	last                     []string
 }
 
 var rowNames = []string{"Now:", "Game folder:", "Addon:", "Game:", "Saved snapshot:", "Results:", "Engines:", "Guild:"}
@@ -130,7 +134,7 @@ func showExisting() bool {
 
 // newStatusWindow creates the window on its own thread and returns once it exists.
 func newStatusWindow(onCommand func(id int), badgePos string) *statusWindow {
-	w := &statusWindow{onCommand: onCommand, badgePos: badgePos, last: make([]string, len(rowNames))}
+	w := &statusWindow{onCommand: onCommand, badgePos: badgePos, bannerBrush: map[string]uintptr{}, bannerColor: map[string]uintptr{}, last: make([]string, len(rowNames))}
 	ready := make(chan struct{})
 	go func() {
 		runtime.LockOSThread()
@@ -174,7 +178,7 @@ func (w *statusWindow) create() {
 	wc.Size = uint32(unsafe.Sizeof(wc))
 	pRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc)))
 
-	const clientW, clientH = 800, 375
+	const clientW, clientH = 800, 413
 	style := uintptr(wsOverlapped | wsCaption | wsSysMenu | wsMinimizeBox)
 	rect := [4]int32{0, 0, int32(px(clientW)), int32(px(clientH))}
 	pAdjustWindowRect.Call(uintptr(unsafe.Pointer(&rect)), style, 0, 0)
@@ -194,7 +198,14 @@ func (w *statusWindow) create() {
 	}
 	y := 14
 	child("STATIC", "RaidIQ companion is running.", 0, 16, y, 660, 22, 0, bold)
-	y += 30
+	y += 28
+	// What to do now, in words and in colour. SS_CENTER | SS_CENTERIMAGE.
+	w.banner = child("STATIC", "", 0x1|0x200, 16, y, 768, 30, 0, bold)
+	for kind, c := range map[string]uintptr{"ok": rgb(0, 128, 60), "action": rgb(200, 105, 0), "working": rgb(0, 95, 170), "problem": rgb(190, 40, 40)} {
+		br, _, _ := pCreateSolidBr.Call(c)
+		w.bannerBrush[kind], w.bannerColor[kind] = br, c
+	}
+	y += 40
 	for _, name := range rowNames {
 		child("STATIC", name, 0, 16, y, 120, 22, 0, font)
 		w.values = append(w.values, child("STATIC", "", 0x4000 /* end ellipsis */, 140, y, 644, 22, 0, font))
@@ -224,6 +235,8 @@ func (w *statusWindow) create() {
 	w.badge = newBadge(inst, func(v int) uintptr { return px(v) }, w.badgePos)
 	// Shown without activating: starting the companion must never take the keyboard from a game.
 	pShowWindow.Call(w.hwnd, swShowNoActivate)
+	// A window shown without activation painted only some of its controls; ask for all of them now.
+	pRedrawWindow.Call(w.hwnd, 0, 0, 0x1|0x80|0x100) // invalidate, all children, update now
 }
 
 func (w *statusWindow) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr {
@@ -231,6 +244,17 @@ func (w *statusWindow) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) ui
 	case wmClose:
 		pShowWindow.Call(hwnd, swHide)
 		return 0
+	case 0x0138: // WM_CTLCOLORSTATIC: the banner is drawn in its state's colour, with white text
+		if lparam == w.banner && w.banner != 0 {
+			w.mu.Lock()
+			kind := w.bannerKind
+			w.mu.Unlock()
+			if br := w.bannerBrush[kind]; br != 0 {
+				pSetTextColor.Call(wparam, rgb(255, 255, 255))
+				pSetBkColor.Call(wparam, w.bannerColor[kind])
+				return br
+			}
+		}
 	case wmCommand:
 		if id := int(wparam & 0xffff); id >= cmdCheck && id <= cmdJoin && w.onCommand != nil {
 			go w.onCommand(id)
@@ -370,4 +394,21 @@ func (w *statusWindow) tell(text string, isError bool) {
 		flags = 0x10
 	}
 	pMessageBox.Call(w.hwnd, uintptr(unsafe.Pointer(utf16(text))), uintptr(unsafe.Pointer(utf16(windowTitle))), flags)
+}
+
+var pSetBkColor = gdi32.NewProc("SetBkColor")
+var pRedrawWindow = user32.NewProc("RedrawWindow")
+
+// SetBanner shows what the user should do now. kind is "ok" (green),
+// "action" (amber), "working" (blue) or "problem" (red); the text starts
+// with the same word, so the colour is never the only signal.
+func (w *statusWindow) SetBanner(kind, text string) {
+	w.mu.Lock()
+	changed := w.bannerKind != kind || w.bannerText != text
+	w.bannerKind, w.bannerText = kind, text
+	w.mu.Unlock()
+	if changed {
+		pSetWindowText.Call(w.banner, uintptr(unsafe.Pointer(utf16(text))))
+		pInvalidateRect.Call(w.banner, 0, 1)
+	}
 }

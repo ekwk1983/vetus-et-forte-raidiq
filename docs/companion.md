@@ -87,3 +87,20 @@ The log line "N simulations run, M reused" says what happened.
 `/raidiq added`). After `/reload` the companion simulates it with the rest; it shows on the Upgrades page classed
 "Added by you". An item the game data does not know, or the class cannot use, is reported with the reason and
 never given a figure.
+
+## What to do now (the coloured banner)
+
+The bar under the window's heading always says the next step, in words and in colour:
+
+| Colour | Starts with | Meaning |
+| --- | --- | --- |
+| Amber | ACTION | You need to do something: type `/reload` in game, take the first snapshot, install the addon, resume |
+| Blue | WORKING / WAITING | The companion is simulating or waiting; nothing to do |
+| Green | UP TO DATE / READY | The game has the latest results, or they load at the next start |
+| Red | PROBLEM | Something is wrong, for example the game folder was not found |
+
+The companion knows whether a `/reload` is needed: the game saves its data when it reloads or closes and reads the
+results at the same moment, so results written after the game's last save have not been loaded yet.
+
+When a `/reload` is needed and the game is open, the badge over the game says so in green ("new results are
+ready, type /reload in game to load them") for up to five minutes; the window keeps saying it after that.

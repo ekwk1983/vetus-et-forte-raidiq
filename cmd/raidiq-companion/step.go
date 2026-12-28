@@ -1,0 +1,45 @@
+package main
+
+import "time"
+
+// stepInput is what decides the "what to do now" banner.
+type stepInput struct {
+	WowFound, AddonInstalled bool
+	Busy, Paused             bool
+	GameRunning              bool
+	HasSnapshot, HasResults  bool
+	SnapshotAt, ResultsAt    time.Time // when the game last saved, and when results were last written
+}
+
+// nextStep says what the user should do now. kind is "ok", "action",
+// "working" or "problem"; reload is true when the one thing to do is to
+// type /reload in game.
+//
+// The game saves its data when it reloads or closes, and reads the results
+// file at the same moment. So results written after the game's last save
+// have not been loaded yet.
+func nextStep(in stepInput) (kind, text string, reload bool) {
+	fresh := in.HasResults && in.ResultsAt.After(in.SnapshotAt)
+	switch {
+	case !in.WowFound:
+		return "problem", "PROBLEM: game folder not found. Press Settings folder and set wowDir in config.json.", false
+	case !in.AddonInstalled:
+		return "action", "ACTION: press Install or update addon, then restart the game.", false
+	case in.Paused:
+		return "action", "PAUSED: press Resume to continue simulating.", false
+	case in.Busy && fresh && in.GameRunning:
+		return "working", "WORKING: first results are ready. Type /reload in game to see them now; more are coming.", false
+	case in.Busy:
+		return "working", "WORKING: simulating. Nothing to do; you can keep playing.", false
+	case !in.HasSnapshot:
+		return "action", "ACTION: in game type /raidiq sync, then /reload.", false
+	case fresh && in.GameRunning:
+		return "action", "ACTION: type /reload in game to load the new results.", true
+	case fresh:
+		return "ok", "READY: new results are waiting. They load when you next start the game.", false
+	case !in.HasResults:
+		return "working", "WAITING: no results yet. They start once the game has saved a snapshot (/reload).", false
+	default:
+		return "ok", "UP TO DATE: the game has the latest results. Nothing to do.", false
+	}
+}

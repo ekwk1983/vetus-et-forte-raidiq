@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"fyne.io/systray"
@@ -22,10 +23,11 @@ import (
 )
 
 var (
-	busyMu     sync.Mutex
-	busy       bool
-	busyPct    int
-	lastStatus string
+	busyMu       sync.Mutex
+	busy         bool
+	busyPct      int
+	promptReload atomic.Bool
+	lastStatus   string
 )
 
 func main() {
@@ -231,6 +233,9 @@ func main() {
 			// The badge is for playing: it shows only while a run is in progress and a game is open.
 			if b && s != "" && cfg.Badge && (*badgeTest || companion.GameRunning()) {
 				win.badge.Update(s, p)
+			} else if cfg.Badge && promptReload.Load() {
+				// Results are ready and the game has not loaded them: say so where the player is looking.
+				win.badge.Prompt("RaidIQ · new results are ready", "Type /reload in game to load them")
 			} else {
 				win.badge.Hide()
 			}
@@ -240,13 +245,19 @@ func main() {
 		log.Printf("notification %q shown: %v", title, win.Notify(title, text))
 	}
 	if *badgeTest {
-		for i := 0; i < 20; i++ {
+		win.SetBanner("action", "ACTION: type /reload in game to load the new results.")
+		for i := 0; i < 10; i++ {
 			busyMu.Lock()
 			busy, busyPct = true, 50+i
 			lastStatus = fmt.Sprintf("Waza-Wuwu: pass 2 of 2 (cross-checking), %d%% (item %d of 58), about 4 minutes left", 50+i, 30+i)
 			busyMu.Unlock()
 			time.Sleep(time.Second)
 		}
+		busyMu.Lock()
+		busy = false
+		busyMu.Unlock()
+		promptReload.Store(true)
+		time.Sleep(10 * time.Second)
 		return
 	}
 	if *notifyTest {
@@ -257,6 +268,20 @@ func main() {
 	}
 	if *hidden {
 		win.Hide()
+	}
+	// The facts behind the "what to do now" banner.
+	stepNow := func() stepInput {
+		in := stepInput{WowFound: cfg.WowDir != "", AddonInstalled: svc.AddonInstalled(), Paused: svc.Paused(), GameRunning: companion.GameRunning()}
+		busyMu.Lock()
+		in.Busy = busy
+		busyMu.Unlock()
+		for _, f := range svc.SavedVariablesFiles() {
+			if st, err := os.Stat(f); err == nil && st.ModTime().After(in.SnapshotAt) {
+				in.HasSnapshot, in.SnapshotAt = true, st.ModTime()
+			}
+		}
+		in.ResultsAt, in.HasResults = svc.ResultsWrittenAt()
+		return in
 	}
 	// The rows of the window, kept current.
 	refresh := func() {
@@ -280,16 +305,24 @@ func main() {
 		} else {
 			win.Set(3, fmt.Sprintf("not running, so simulations use %d CPU threads", cfg.ThreadsIdle))
 		}
-		if files := svc.SavedVariablesFiles(); len(files) == 0 {
+		in := stepNow()
+		if !in.HasSnapshot {
 			win.Set(4, "none yet (in game: /raidiq sync, then /reload)")
-		} else if st, err := os.Stat(files[0]); err == nil {
-			win.Set(4, "last saved by the game "+st.ModTime().Format("2 Jan 15:04"))
-		}
-		if t, ok := svc.ResultsWrittenAt(); ok {
-			win.Set(5, "written "+t.Format("2 Jan 15:04")+" (type /reload in game to see them)")
 		} else {
-			win.Set(5, "none written yet")
+			win.Set(4, "last saved by the game "+in.SnapshotAt.Format("2 Jan 15:04:05"))
 		}
+		switch {
+		case !in.HasResults:
+			win.Set(5, "none written yet")
+		case in.ResultsAt.After(in.SnapshotAt):
+			win.Set(5, "written "+in.ResultsAt.Format("2 Jan 15:04:05")+", not loaded by the game yet")
+		default:
+			win.Set(5, "written "+in.ResultsAt.Format("2 Jan 15:04:05")+", loaded by the game")
+		}
+		kind, text, reload := nextStep(in)
+		win.SetBanner(kind, text)
+		// The prompt over the game stays for five minutes at most; the window keeps saying it.
+		promptReload.Store(reload && time.Since(in.ResultsAt) < 5*time.Minute)
 		if svc.MythicSimAvailable() {
 			win.Set(6, "WoWSims and MythicSim")
 		} else {

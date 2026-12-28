@@ -59,6 +59,8 @@ type badge struct {
 	percent           int
 	shown             bool
 	position          string
+	prompt            bool
+	green             uintptr
 }
 
 func rgb(r, g, b uintptr) uintptr { return r | g<<8 | b<<16 }
@@ -77,6 +79,7 @@ func newBadge(inst uintptr, px func(int) uintptr, position string) *badge {
 	b.back, _, _ = pCreateSolidBr.Call(rgb(18, 24, 40))
 	b.track, _, _ = pCreateSolidBr.Call(rgb(52, 60, 82))
 	b.fill, _, _ = pCreateSolidBr.Call(rgb(255, 204, 56))
+	b.green, _, _ = pCreateSolidBr.Call(rgb(60, 200, 110))
 	return b
 }
 
@@ -110,9 +113,16 @@ func (b *badge) Update(status string, percent int) {
 			l2 = rest
 		}
 	}
+	b.show(l1, l2, percent, false)
+}
+
+// Prompt shows a request to the player (for example to type /reload) with a full green bar.
+func (b *badge) Prompt(l1, l2 string) { b.show(l1, l2, 100, true) }
+
+func (b *badge) show(l1, l2 string, percent int, prompt bool) {
 	b.mu.Lock()
-	changed := l1 != b.line1 || l2 != b.line2 || percent != b.percent
-	b.line1, b.line2, b.percent = l1, l2, percent
+	changed := l1 != b.line1 || l2 != b.line2 || percent != b.percent || prompt != b.prompt
+	b.line1, b.line2, b.percent, b.prompt = l1, l2, percent, prompt
 	wasShown := b.shown
 	b.shown = true
 	b.mu.Unlock()
@@ -141,6 +151,10 @@ func (b *badge) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr {
 		dc, _, _ := pBeginPaint.Call(hwnd, uintptr(unsafe.Pointer(&ps)))
 		b.mu.Lock()
 		l1, l2, pct := b.line1, b.line2, b.percent
+		fill, accent := b.fill, rgb(255, 204, 56)
+		if b.prompt {
+			fill, accent = b.green, rgb(110, 235, 150)
+		}
 		b.mu.Unlock()
 		w, h := int32(b.px(badgeW)), int32(b.px(badgeH))
 		all := rect{0, 0, w, h}
@@ -152,12 +166,12 @@ func (b *badge) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr {
 		if pct > 0 {
 			done := bar
 			done.R = bar.L + (bar.R-bar.L)*int32(min(pct, 100))/100
-			pFillRect.Call(dc, uintptr(unsafe.Pointer(&done)), b.fill)
+			pFillRect.Call(dc, uintptr(unsafe.Pointer(&done)), fill)
 		}
 		pSetBkMode.Call(dc, 1)
 		const single, endEllipsis = 0x20, 0x8000
 		pSelectObject.Call(dc, b.bold)
-		pSetTextColor.Call(dc, rgb(255, 204, 56))
+		pSetTextColor.Call(dc, accent)
 		r1 := rect{pad, int32(b.px(3)), w - pad, int32(b.px(19))}
 		pDrawText.Call(dc, uintptr(unsafe.Pointer(utf16(l1))), ^uintptr(0), uintptr(unsafe.Pointer(&r1)), single|endEllipsis)
 		pSelectObject.Call(dc, b.font)
