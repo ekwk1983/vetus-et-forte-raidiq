@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T08:40:26Z",
+  "generatedAt": "2026-12-28T09:22:37Z",
   "character": "Waza-Wuwu",
   "spec": "retribution paladin",
   "snapshotSource": "reconstructed",
@@ -7,7 +7,7 @@
   "preset": {
     "id": "raid-st-4min-external-judgements",
     "name": "Raid boss, single target, 4 minutes, judgements kept up by other paladins",
-    "description": "Level 63 raid target. Judgement of the Crusader and Judgement of Wisdom are on the boss for the whole fight, applied by other paladins, so this character never spends a judgement on them. Raid buffs, consumables and the rotation are the WoWSims site defaults for the spec.",
+    "description": "Level 63 raid target. Judgement of the Crusader and Judgement of Wisdom are on the boss for the whole fight, applied by other paladins, so this character never spends a judgement on them. WoWSims side: raid buffs, consumables and rotation are the WoWSims site defaults for the spec (Unsealed Wrath seal twisting). MythicSim side: its own application assumptions, with its published Seal of Command twisting rotation, because its default Basic Ret rotation does not twist seals and simulates this build about 11% lower.",
     "scope": "guild",
     "encounter": {
       "durationSec": 240,
@@ -21,6 +21,7 @@
     "rotationVariables": {
       "Has assigned judgement": "false"
     },
+    "mythicsimRotation": "command",
     "seed": 20261228,
     "iterations": {
       "screen": 5000,
@@ -49,14 +50,22 @@
       "warnings": [
         "the snapshot lists no professions; simulated with none"
       ],
-      "simulatedAt": "2026-12-28T08:40:28Z"
-    }
-  ],
-  "enginesNotUsed": [
+      "simulatedAt": "2026-12-28T09:22:40Z"
+    },
     {
       "engine": "mythicsim",
-      "status": "unavailable",
-      "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+      "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+      "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+      "dps": 941.4235554314366,
+      "stdDev": 42.99579982042718,
+      "stdErr": 0.27192931450641694,
+      "iterations": 25000,
+      "seed": 20261228,
+      "avgDurationSec": 239.86173837781965,
+      "warnings": [
+        "the snapshot lists no professions; simulated with none"
+      ],
+      "simulatedAt": "2026-12-28T09:22:54Z"
     }
   ],
   "wornSets": [
@@ -101,15 +110,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:29Z"
+          "simulatedAt": "2026-12-28T09:22:58Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 968.396046586527,
+          "deltaDps": 27.217972014223392,
+          "deltaPct": 2.891904598031777,
+          "stdErrDeltaDps": 0.8657109348597689,
+          "stdErrDeltaPct": 0.09198163007071442,
+          "iterations": 5000,
+          "direction": "upgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:01Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_upgrade",
       "direction": "upgrade",
       "classifications": [
         "immediate_upgrade",
@@ -120,7 +140,7 @@
       "limitations": [
         "the item has a proc or on-use effect; the result depends on how each engine models it"
       ],
-      "explanation": "Wyr'raendor, the Rotcleaver in place of The Blackrock Slicer changes your simulated DPS by +3.79% (+35.3 DPS) in WoWSims. It is an upgrade now. Only one engine was available, so this is not cross-checked. It is the best item simulated for this slot. Enchant: carries over Enchant Weapon - Crusader."
+      "explanation": "Wyr'raendor, the Rotcleaver in place of The Blackrock Slicer changes your simulated DPS by +3.79% (+35.3 DPS) in WoWSims and +2.89% (+27.2 DPS) in MythicSim. It is an upgrade now. It is the best item simulated for this slot. Enchant: carries over Enchant Weapon - Crusader."
     },
     {
       "itemId": 278678,
@@ -149,15 +169,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:30Z"
+          "simulatedAt": "2026-12-28T09:23:01Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 964.0909195064437,
+          "deltaDps": 22.91284493414014,
+          "deltaPct": 2.4344856253214724,
+          "stdErrDeltaDps": 0.8897652623983768,
+          "stdErrDeltaPct": 0.09453739801606725,
+          "iterations": 5000,
+          "direction": "upgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:04Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_upgrade",
       "direction": "upgrade",
       "classifications": [
         "immediate_upgrade",
@@ -174,7 +205,7 @@
         "itemId": 278217,
         "name": "Wyr'raendor, the Rotcleaver"
       },
-      "explanation": "Drazhuul, Harvester of Empires in place of The Blackrock Slicer changes your simulated DPS by +3.17% (+29.5 DPS) in WoWSims. It is an upgrade now. Only one engine was available, so this is not cross-checked. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Wyr'raendor, the Rotcleaver simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Weapon - Crusader."
+      "explanation": "Drazhuul, Harvester of Empires in place of The Blackrock Slicer changes your simulated DPS by +3.17% (+29.5 DPS) in WoWSims and +2.43% (+22.9 DPS) in MythicSim. It is an upgrade now. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Wyr'raendor, the Rotcleaver simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Weapon - Crusader."
     },
     {
       "itemId": 278486,
@@ -203,15 +234,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:30Z"
+          "simulatedAt": "2026-12-28T09:23:04Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 955.886129491596,
+          "deltaDps": 14.708054919292408,
+          "deltaPct": 1.5627281719217845,
+          "stdErrDeltaDps": 0.8728852293307142,
+          "stdErrDeltaPct": 0.0927438975591709,
+          "iterations": 5000,
+          "direction": "upgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:07Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_upgrade",
       "direction": "upgrade",
       "classifications": [
         "immediate_upgrade",
@@ -239,77 +281,7 @@
         ]
       },
       "enchantNote": "carries over Arcanum of Rapidity",
-      "explanation": "Mortal King Legguards in place of Soulforge Legplates changes your simulated DPS by +1.82% (+16.9 DPS) in WoWSims. It is an upgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is the best item simulated for this slot. Enchant: carries over Arcanum of Rapidity."
-    },
-    {
-      "itemId": 278488,
-      "name": "Thaloruun, Crown of the Wild King",
-      "itemLevel": 75,
-      "slot": "head",
-      "replaces": {
-        "itemId": 226976,
-        "name": "Soulforge Greathelm"
-      },
-      "sources": [
-        "drop: Valdrus Blackthorne, Hyjal Summit"
-      ],
-      "engines": [
-        {
-          "engine": "wowsims",
-          "status": "ok",
-          "baselineDps": 930.0247920961901,
-          "candidateDps": 942.0793932604624,
-          "deltaDps": 12.054601164272299,
-          "deltaPct": 1.296159120350151,
-          "stdErrDeltaDps": 0.9001574311780093,
-          "stdErrDeltaPct": 0.09678854142685137,
-          "iterations": 5000,
-          "direction": "upgrade",
-          "engineVersion": "3081201d834c",
-          "gameDataVersion": "wowsims-db@3081201d834c",
-          "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:31Z"
-        },
-        {
-          "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
-        }
-      ],
-      "verdict": "single_engine",
-      "direction": "upgrade",
-      "classifications": [
-        "immediate_upgrade",
-        "personal_bis",
-        "published_bis_candidate"
-      ],
-      "publishedIn": [
-        "WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c)",
-        "WoWSims Phase 1 Holy Shock preset (wowsims/forever@3081201d834c)"
-      ],
-      "setChanges": {
-        "changes": [
-          {
-            "setId": 1673,
-            "name": "Soulforge Armor",
-            "piecesBefore": 6,
-            "piecesAfter": 5,
-            "bonusesLost": [
-              6
-            ],
-            "bonusesRetained": [
-              2,
-              3,
-              4
-            ],
-            "nextBonusAt": 6,
-            "piecesToNext": 1,
-            "bonusesKnown": true
-          }
-        ]
-      },
-      "enchantNote": "carries over Arcanum of Rapidity",
-      "explanation": "Thaloruun, Crown of the Wild King in place of Soulforge Greathelm changes your simulated DPS by +1.30% (+12.1 DPS) in WoWSims. It is an upgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot. Enchant: carries over Arcanum of Rapidity."
+      "explanation": "Mortal King Legguards in place of Soulforge Legplates changes your simulated DPS by +1.82% (+16.9 DPS) in WoWSims and +1.56% (+14.7 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is the best item simulated for this slot. Enchant: carries over Arcanum of Rapidity."
     },
     {
       "itemId": 278932,
@@ -338,15 +310,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:31Z"
+          "simulatedAt": "2026-12-28T09:23:08Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 952.2649894571714,
+          "deltaDps": 11.086914884867838,
+          "deltaPct": 1.1779826989601334,
+          "stdErrDeltaDps": 0.8796933102893524,
+          "stdErrDeltaPct": 0.09346725492825665,
+          "iterations": 5000,
+          "direction": "upgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:11Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_upgrade",
       "direction": "upgrade",
       "classifications": [
         "immediate_upgrade",
@@ -383,7 +366,88 @@
         "itemId": 278486,
         "name": "Mortal King Legguards"
       },
-      "explanation": "Undertow Legplates in place of Soulforge Legplates changes your simulated DPS by +1.27% (+11.8 DPS) in WoWSims. It is an upgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Mortal King Legguards simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Arcanum of Rapidity."
+      "explanation": "Undertow Legplates in place of Soulforge Legplates changes your simulated DPS by +1.27% (+11.8 DPS) in WoWSims and +1.18% (+11.1 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Mortal King Legguards simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Arcanum of Rapidity."
+    },
+    {
+      "itemId": 278488,
+      "name": "Thaloruun, Crown of the Wild King",
+      "itemLevel": 75,
+      "slot": "head",
+      "replaces": {
+        "itemId": 226976,
+        "name": "Soulforge Greathelm"
+      },
+      "sources": [
+        "drop: Valdrus Blackthorne, Hyjal Summit"
+      ],
+      "engines": [
+        {
+          "engine": "wowsims",
+          "status": "ok",
+          "baselineDps": 930.0247920961901,
+          "candidateDps": 942.0793932604624,
+          "deltaDps": 12.054601164272299,
+          "deltaPct": 1.296159120350151,
+          "stdErrDeltaDps": 0.9001574311780093,
+          "stdErrDeltaPct": 0.09678854142685137,
+          "iterations": 5000,
+          "direction": "upgrade",
+          "engineVersion": "3081201d834c",
+          "gameDataVersion": "wowsims-db@3081201d834c",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:11Z"
+        },
+        {
+          "engine": "mythicsim",
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 950.4103517521964,
+          "deltaDps": 9.23227717989289,
+          "deltaPct": 0.9809277786340574,
+          "stdErrDeltaDps": 0.8705664391592489,
+          "stdErrDeltaPct": 0.09249752652332636,
+          "iterations": 5000,
+          "direction": "upgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:14Z"
+        }
+      ],
+      "verdict": "confirmed_upgrade",
+      "direction": "upgrade",
+      "classifications": [
+        "immediate_upgrade",
+        "personal_bis",
+        "published_bis_candidate"
+      ],
+      "publishedIn": [
+        "WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c)",
+        "WoWSims Phase 1 Holy Shock preset (wowsims/forever@3081201d834c)"
+      ],
+      "setChanges": {
+        "changes": [
+          {
+            "setId": 1673,
+            "name": "Soulforge Armor",
+            "piecesBefore": 6,
+            "piecesAfter": 5,
+            "bonusesLost": [
+              6
+            ],
+            "bonusesRetained": [
+              2,
+              3,
+              4
+            ],
+            "nextBonusAt": 6,
+            "piecesToNext": 1,
+            "bonusesKnown": true
+          }
+        ]
+      },
+      "enchantNote": "carries over Arcanum of Rapidity",
+      "explanation": "Thaloruun, Crown of the Wild King in place of Soulforge Greathelm changes your simulated DPS by +1.30% (+12.1 DPS) in WoWSims and +0.98% (+9.2 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot. Enchant: carries over Arcanum of Rapidity."
     },
     {
       "itemId": 278459,
@@ -412,15 +476,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:32Z"
+          "simulatedAt": "2026-12-28T09:23:15Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 949.1665687752575,
+          "deltaDps": 7.988494202953916,
+          "deltaPct": 0.8487760625516165,
+          "stdErrDeltaDps": 0.8797107621430166,
+          "stdErrDeltaPct": 0.09346910918454837,
+          "iterations": 5000,
+          "direction": "upgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:18Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_upgrade",
       "direction": "upgrade",
       "classifications": [
         "immediate_upgrade",
@@ -453,7 +528,7 @@
         ]
       },
       "enchantNote": "carries over Enchant Boots - Greater Agility",
-      "explanation": "Direclaw Greaves in place of Soulforge Warboots changes your simulated DPS by +0.93% (+8.6 DPS) in WoWSims. It is an upgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot. Enchant: carries over Enchant Boots - Greater Agility."
+      "explanation": "Direclaw Greaves in place of Soulforge Warboots changes your simulated DPS by +0.93% (+8.6 DPS) in WoWSims and +0.85% (+8.0 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot. Enchant: carries over Enchant Boots - Greater Agility."
     },
     {
       "itemId": 280212,
@@ -482,15 +557,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:33Z"
+          "simulatedAt": "2026-12-28T09:23:22Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 948.1628967472592,
+          "deltaDps": 6.984822174955639,
+          "deltaPct": 0.7421360913161655,
+          "stdErrDeltaDps": 0.8718859278796514,
+          "stdErrDeltaPct": 0.09263772196094343,
+          "iterations": 5000,
+          "direction": "upgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:24Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_upgrade",
       "direction": "upgrade",
       "classifications": [
         "immediate_upgrade",
@@ -502,7 +588,7 @@
         "WoWSims Phase 1 Holy Shock preset (wowsims/forever@3081201d834c)"
       ],
       "setChanges": {},
-      "explanation": "Band of Fallen Ambition in place of Channeler's Ring changes your simulated DPS by +0.86% (+8.0 DPS) in WoWSims. It is an upgrade now. Only one engine was available, so this is not cross-checked. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot."
+      "explanation": "Band of Fallen Ambition in place of Channeler's Ring changes your simulated DPS by +0.86% (+8.0 DPS) in WoWSims and +0.74% (+7.0 DPS) in MythicSim. It is an upgrade now. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot."
     },
     {
       "itemId": 278685,
@@ -531,15 +617,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:34Z"
+          "simulatedAt": "2026-12-28T09:23:25Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 945.4974545424365,
+          "deltaDps": 4.3193799701329,
+          "deltaPct": 0.458933339697245,
+          "stdErrDeltaDps": 0.8700147883371503,
+          "stdErrDeltaPct": 0.09243891372336827,
+          "iterations": 5000,
+          "direction": "upgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:28Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_upgrade",
       "direction": "upgrade",
       "classifications": [
         "immediate_upgrade",
@@ -567,7 +664,7 @@
         ]
       },
       "enchantNote": "carries over Enchant Bracer - Greater Spellpower",
-      "explanation": "Armplates of Dominion in place of Soulforge Bracers changes your simulated DPS by +0.67% (+6.2 DPS) in WoWSims. It is an upgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is the best item simulated for this slot. Enchant: carries over Enchant Bracer - Greater Spellpower."
+      "explanation": "Armplates of Dominion in place of Soulforge Bracers changes your simulated DPS by +0.67% (+6.2 DPS) in WoWSims and +0.46% (+4.3 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is the best item simulated for this slot. Enchant: carries over Enchant Bracer - Greater Spellpower."
     },
     {
       "itemId": 278948,
@@ -596,16 +693,27 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:42Z"
+          "simulatedAt": "2026-12-28T09:23:47Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 938.1794138744474,
+          "deltaDps": -2.9986606978561667,
+          "deltaPct": -0.31860715616636504,
+          "stdErrDeltaDps": 0.8760050732303399,
+          "stdErrDeltaPct": 0.0930753804085821,
+          "iterations": 5000,
+          "direction": "downgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:50Z"
         }
       ],
-      "verdict": "single_engine",
-      "direction": "negligible",
+      "verdict": "insufficient_confidence",
+      "direction": "unclear",
       "classifications": [
         "published_bis_candidate"
       ],
@@ -635,7 +743,7 @@
         ]
       },
       "enchantNote": "carries over Enchant Bracer - Greater Spellpower",
-      "explanation": "Destructive Bindings in place of Soulforge Bracers changes your simulated DPS by -0.00% (-0.0 DPS) in WoWSims. The difference is too small to matter. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Enchant: carries over Enchant Bracer - Greater Spellpower."
+      "explanation": "Destructive Bindings in place of Soulforge Bracers changes your simulated DPS by -0.00% (-0.0 DPS) in WoWSims and -0.32% (-3.0 DPS) in MythicSim. The result is not clear enough to call. The engines do not both give a clear answer. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Enchant: carries over Enchant Bracer - Greater Spellpower."
     },
     {
       "itemId": 278915,
@@ -664,15 +772,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:37Z"
+          "simulatedAt": "2026-12-28T09:23:31Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 933.8295068472314,
+          "deltaDps": -7.348567725072144,
+          "deltaPct": -0.7807839901510167,
+          "stdErrDeltaDps": 0.874612585438144,
+          "stdErrDeltaPct": 0.09292742883280525,
+          "iterations": 5000,
+          "direction": "downgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:34Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_downgrade",
       "direction": "downgrade",
       "classifications": [
         "current_downgrade",
@@ -703,7 +822,7 @@
           }
         ]
       },
-      "explanation": "Pauldrons of Shattered Summits in place of Soulforge Spaulders changes your simulated DPS by -0.18% (-1.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). With your current gear it still simulates lower."
+      "explanation": "Pauldrons of Shattered Summits in place of Soulforge Spaulders changes your simulated DPS by -0.18% (-1.7 DPS) in WoWSims and -0.78% (-7.3 DPS) in MythicSim. It is a downgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). With your current gear it still simulates lower."
     },
     {
       "itemId": 278989,
@@ -732,15 +851,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:43Z"
+          "simulatedAt": "2026-12-28T09:23:51Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 934.3554215156812,
+          "deltaDps": -6.822653056622357,
+          "deltaPct": -0.7249056518579391,
+          "stdErrDeltaDps": 0.8722660625497843,
+          "stdErrDeltaPct": 0.09267811120081237,
+          "iterations": 5000,
+          "direction": "downgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:54Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_downgrade",
       "direction": "downgrade",
       "classifications": [
         "current_downgrade",
@@ -750,7 +880,7 @@
         "WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c)"
       ],
       "setChanges": {},
-      "explanation": "Worldbreaker Belt in place of Girdle of the Drowned changes your simulated DPS by -0.72% (-6.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). With your current gear it still simulates lower."
+      "explanation": "Worldbreaker Belt in place of Girdle of the Drowned changes your simulated DPS by -0.72% (-6.7 DPS) in WoWSims and -0.72% (-6.8 DPS) in MythicSim. It is a downgrade now. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). With your current gear it still simulates lower."
     },
     {
       "itemId": 278946,
@@ -779,15 +909,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:39Z"
+          "simulatedAt": "2026-12-28T09:23:41Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 931.006998477583,
+          "deltaDps": -10.171076094720547,
+          "deltaPct": -1.0806749933419937,
+          "stdErrDeltaDps": 0.8673572728956364,
+          "stdErrDeltaPct": 0.09215655318891557,
+          "iterations": 5000,
+          "direction": "downgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:44Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_downgrade",
       "direction": "downgrade",
       "classifications": [
         "current_downgrade"
@@ -813,7 +954,7 @@
           }
         ]
       },
-      "explanation": "Deepburn Mantle in place of Soulforge Spaulders changes your simulated DPS by -1.16% (-10.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number."
+      "explanation": "Deepburn Mantle in place of Soulforge Spaulders changes your simulated DPS by -1.16% (-10.8 DPS) in WoWSims and -1.08% (-10.2 DPS) in MythicSim. It is a downgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number."
     },
     {
       "itemId": 280929,
@@ -842,15 +983,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:37Z"
+          "simulatedAt": "2026-12-28T09:23:35Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 928.09244926416,
+          "deltaDps": -13.085625308143563,
+          "deltaPct": -1.3903453195177777,
+          "stdErrDeltaDps": 0.8714069932109912,
+          "stdErrDeltaPct": 0.09258683523912112,
+          "iterations": 5000,
+          "direction": "downgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:37Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_downgrade",
       "direction": "downgrade",
       "classifications": [
         "current_downgrade",
@@ -889,7 +1041,7 @@
       "limitations": [
         "adds a piece of Justice Battlegear (1 worn, next bonus at 2); whether the completed bonus makes it an upgrade needs a multi-item simulation, which this report does not run"
       ],
-      "explanation": "Justice Spaulders in place of Soulforge Spaulders changes your simulated DPS by -1.22% (-11.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battlegear goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number."
+      "explanation": "Justice Spaulders in place of Soulforge Spaulders changes your simulated DPS by -1.22% (-11.4 DPS) in WoWSims and -1.39% (-13.1 DPS) in MythicSim. It is a downgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battlegear goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number."
     },
     {
       "itemId": 273910,
@@ -918,15 +1070,26 @@
           "engineVersion": "3081201d834c",
           "gameDataVersion": "wowsims-db@3081201d834c",
           "seed": 20261228,
-          "simulatedAt": "2026-12-28T08:40:38Z"
+          "simulatedAt": "2026-12-28T09:23:38Z"
         },
         {
           "engine": "mythicsim",
-          "status": "unavailable",
-          "detail": "engine not available: MythicSim engine binary not found at engines/mythicsim-engine/target/release/forever-engine.exe (needs the Rust toolchain to build)"
+          "status": "ok",
+          "baselineDps": 941.1780745723036,
+          "candidateDps": 926.4069227233244,
+          "deltaDps": -14.771151848979116,
+          "deltaPct": -1.5694322092757549,
+          "stdErrDeltaDps": 0.8732203429128306,
+          "stdErrDeltaPct": 0.09277950331659024,
+          "iterations": 5000,
+          "direction": "downgrade",
+          "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+          "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+          "seed": 20261228,
+          "simulatedAt": "2026-12-28T09:23:41Z"
         }
       ],
-      "verdict": "single_engine",
+      "verdict": "confirmed_downgrade",
       "direction": "downgrade",
       "classifications": [
         "current_downgrade",
@@ -965,7 +1128,7 @@
       "limitations": [
         "adds a piece of Justice Battlegear (1 worn, next bonus at 2); whether the completed bonus makes it an upgrade needs a multi-item simulation, which this report does not run"
       ],
-      "explanation": "Justice Spaulders in place of Soulforge Spaulders changes your simulated DPS by -1.51% (-14.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battlegear goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number."
+      "explanation": "Justice Spaulders in place of Soulforge Spaulders changes your simulated DPS by -1.51% (-14.0 DPS) in WoWSims and -1.57% (-14.8 DPS) in MythicSim. It is a downgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battlegear goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number."
     }
   ],
   "bestConfigurationEvaluated": {
@@ -1052,10 +1215,26 @@
         "engineVersion": "3081201d834c",
         "gameDataVersion": "wowsims-db@3081201d834c",
         "seed": 20261228,
-        "simulatedAt": "2026-12-28T08:40:45Z"
+        "simulatedAt": "2026-12-28T09:23:56Z"
+      },
+      {
+        "engine": "mythicsim",
+        "status": "ok",
+        "baselineDps": 941.4235554314366,
+        "candidateDps": 1031.5841058109766,
+        "deltaDps": 90.16055037953993,
+        "deltaPct": 9.577044238947373,
+        "stdErrDeltaDps": 0.3957272575909312,
+        "stdErrDeltaPct": 0.04203498577317591,
+        "iterations": 25000,
+        "engineVersion": "forever-rust-prototype-0.1.0 source-a667dce8492bd9fb94269a9f864289cb74006775 git-02a5dd8769c5",
+        "gameDataVersion": "mythicsim-data client 1.60.1.70425",
+        "seed": 20261228,
+        "simulatedAt": "2026-12-28T09:24:09Z"
       }
     ],
     "sumOfSingleItemGainsPct": {
+      "mythicsim": 7.485406042152645,
       "wowsims": 9.353753246051994
     },
     "setChanges": {

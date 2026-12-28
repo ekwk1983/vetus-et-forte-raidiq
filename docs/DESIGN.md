@@ -8,7 +8,7 @@ Other documents: `api.md` (API), `database.md` (schema), `permissions.md` (roles
 | Question | Finding | Evidence |
 |---|---|---|
 | Can WoWSims be hosted natively? | Yes. Go, MIT. Linked as a library; `core.RunRaidSimConcurrent` takes a `RaidSimRequest`. | Built and run here: 25,000 iterations of a 4-minute fight in about 2 s on 6 threads. |
-| Can MythicSim be hosted natively? | Yes in principle. Rust, MIT, CLI `forever-engine sim --request <protojson>`, with a coverage gate and exit codes 3/4/5. | Read from source. Not built: no Rust toolchain on this PC. The public report for Waza names engine build 02a5dd876, the revision cloned. |
+| Can MythicSim be hosted natively? | Yes. Rust, MIT, CLI `forever-engine sim --request <json> --gate`, exit codes 3/4/5 for refusals. | Built and run here; refuses an unknown item with a reason instead of a number. |
 | Are the engines independent? | No. MythicSim's notice says its combat rules and RNG derive from the WoWSims lineage. | `NOTICE.md` in the engine repo. |
 | Item, set and loot data? | The WoWSims database has 7,900 items with set IDs, sources (zone, NPC, vendor, quest, craft), phase and class limits. Set bonus thresholds come from the engine's registered sets. | `assets/database/db.json`, `core.ItemSets()`. |
 | Arbitrary set thresholds? | Needed: Soulforge has bonuses at 2, 3, 4 and 6 pieces. | `sim/common/forever/items_sets.go`. |
@@ -58,7 +58,7 @@ One canonical snapshot in, one adapter per target:
 | WoWSims site import | Addon JSON (17 positions, `id`/`enchant`/`random_suffix`) | Written in Lua and Go; shape tested against the exporter's snapshot |
 | WoWSims engine | `RaidSimRequest`, built from the spec's own default setup with gear, race, talents, professions and preset applied | Working |
 | MythicSim site import | Unknown | Waiting for a real export |
-| MythicSim engine | Its own request schema (`data/proto-schema.json`) | Not written |
+| MythicSim engine | The application's request JSON, built from a request the engine repo ships, with gear, race, talents, professions, rotation, fight length, seed applied | Working |
 
 The WoWSims request starts from a template printed by the engine's own tool
 (`wowsimcli siml parse -json` on the spec's `defaults.siml` and default rotation), so buffs,
@@ -131,7 +131,7 @@ exporter's mock), import tests against the public sites, guild and queue tests.
 
 ## 14. Roadmap
 
-Phase 1 remaining: build MythicSim and write its adapter; test the addon in a client;
+Phase 1 remaining: align the two engines' assumptions; dual-engine raid sweep; test the addon in a client;
 fit the MythicSim export to a real sample; replace the Waza fixture with a real export.
 Phases 2 to 6 as in the brief.
 

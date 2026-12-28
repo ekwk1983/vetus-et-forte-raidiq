@@ -137,7 +137,7 @@ func run(cmd, in, format, presetPath, templates, mythic string, iterations int, 
 		if iterations > 0 {
 			n = int32(iterations)
 		}
-		for _, e := range []engine.Engine{ws, mythicsim.New(mythic)} {
+		for _, e := range []engine.Engine{ws, mythicsim.New(mythic, "presets/mythicsim")} {
 			r, err := e.Simulate(context.Background(), engine.Request{Snapshot: snap, Loadout: prof.Loadout(), Preset: pre, Iterations: n})
 			if err != nil {
 				fmt.Printf("%-10s not run: %v\n", e.ID(), err)
@@ -213,7 +213,7 @@ func run(cmd, in, format, presetPath, templates, mythic string, iterations int, 
 		}
 		rep, err := recommend.Run(context.Background(), recommend.Input{
 			Snapshot: snap, Preset: pre, DB: db, Candidates: ids, Published: pub,
-			Engines: []engine.Engine{ws, mythicsim.New(mythic)},
+			Engines: []engine.Engine{ws, mythicsim.New(mythic, "presets/mythicsim")},
 			Progress: func(done, total int, name string) {
 				fmt.Fprintf(os.Stderr, "\r[%d/%d] %-60s", done, total, name)
 			},

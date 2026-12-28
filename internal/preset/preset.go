@@ -31,6 +31,11 @@ type Preset struct {
 	// rotation, the same way the WoWSims site's simple rotation settings do.
 	RotationVariables map[string]string `json:"rotationVariables,omitempty"`
 
+	// MythicSimRotation names the MythicSim rotation preset: "default" (the
+	// site default), another preset id, or "template" for the rotation of
+	// the request template itself.
+	MythicSimRotation string `json:"mythicsimRotation,omitempty"`
+
 	// Seed is used for the baseline and every candidate alike.
 	Seed int64 `json:"seed"`
 	// Iterations: Screen for the first pass over all candidates, Refine for

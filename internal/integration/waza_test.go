@@ -102,7 +102,7 @@ func TestUndertowReportsSetLossAndSingleEngine(t *testing.T) {
 	}
 	rep, err := recommend.Run(context.Background(), recommend.Input{
 		Snapshot: s, Preset: p, DB: db, Candidates: []int32{undertow.Id, 999999999},
-		Engines: []engine.Engine{e, mythicsim.New("does-not-exist")},
+		Engines: []engine.Engine{e, mythicsim.New("does-not-exist", "../../presets/mythicsim")},
 	})
 	if err != nil {
 		t.Fatal(err)

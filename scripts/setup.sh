@@ -29,3 +29,16 @@ printf 'siml 1\nspec retribution_paladin\nuse "defaults.siml"\nuse "apls/default
 REV=$(git -C engines/wowsims-forever rev-parse --short=12 HEAD)
 go build -tags with_db -ldflags "-X raidiq/internal/engine/wowsims.Version=$REV" -o bin/raidiq ./cmd/raidiq
 echo "built bin/raidiq against wowsims/forever@$REV"
+
+# Optional second engine. Needs rustup with toolchain 1.100.1 (on Windows without
+# Visual Studio: host x86_64-pc-windows-gnu). Skipped when cargo is missing.
+if command -v cargo >/dev/null 2>&1 || [ -x "$HOME/.cargo/bin/cargo" ]; then
+  PATH="$HOME/.cargo/bin:$PATH"
+  (cd engines/mythicsim-engine && cargo build --locked --release -j 4)
+  mkdir -p presets/mythicsim/rotations
+  cp engines/mythicsim-engine/fixtures/paladin/retribution-paladin-unsealed-wrath-command-echoes.request.json presets/mythicsim/retribution_paladin.request.json
+  for r in default command; do cp engines/mythicsim-engine/presets/paladin/retribution/$r.apl.json presets/mythicsim/rotations/retribution_paladin.$r.apl.json; done
+  echo "built the MythicSim engine; set RAIDIQ_MYTHICSIM_REV=$(git -C engines/mythicsim-engine rev-parse --short=12 HEAD) so reports show its revision"
+else
+  echo "cargo not found: MythicSim engine not built; reports will be single-engine"
+fi

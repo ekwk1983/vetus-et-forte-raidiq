@@ -1,41 +1,283 @@
-// Package mythicsim will run the MythicSim Forever engine
+// Package mythicsim runs the MythicSim Forever engine
 // (github.com/sage3648/mythicsim-forever-engine, Rust, MIT) as a subprocess:
 //
-//	forever-engine sim --request <RaidSimRequest protojson> --outfile <result>
+//	forever-engine sim --request <request.json> --gate --outfile <result.json>
 //
-// The engine has a coverage gate: exit status 3 means it refuses a valid input
-// it cannot simulate faithfully, 4 an input that fails validation, 5 a request
-// its Rust preparation does not cover. Those map to engine.UnsupportedError.
-//
-// Status: NOT WIRED. The binary needs the Rust toolchain (1.100.1) to build,
-// which is not installed on the development machine, and the request adapter
-// has not been checked against the engine's own schema (data/proto-schema.json
-// differs from current WoWSims protos, e.g. boolean judgementOfTheCrusader).
-// Until both are done this engine reports itself unavailable; it never
-// returns a number.
+// The request is the MythicSim application's RaidSimRequest, which is not the
+// same schema as current WoWSims protos, so it is built as plain JSON from a
+// request the engine repository itself ships. --gate makes the engine refuse
+// what it cannot simulate faithfully: exit status 3 (refused), 4 (invalid
+// input) and 5 (not prepared) become engine.UnsupportedError, never a number.
 package mythicsim
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
 
 	"raidiq/internal/engine"
+	"raidiq/internal/snapshot"
 )
 
-type Engine struct{ Binary string }
+type Engine struct {
+	Binary      string
+	TemplateDir string
 
-// New looks for the engine binary. A missing binary is not an error here:
-// Simulate reports engine.ErrUnavailable so reports show a single-engine result.
-func New(binary string) *Engine { return &Engine{Binary: binary} }
+	once    sync.Once
+	version string
+}
 
-func (e *Engine) ID() string              { return "mythicsim" }
-func (e *Engine) Version() string         { return "not built" }
-func (e *Engine) GameDataVersion() string { return "not built" }
+func New(binary, templateDir string) *Engine {
+	return &Engine{Binary: binary, TemplateDir: templateDir}
+}
+
+func (e *Engine) ID() string { return "mythicsim" }
+
+// Version is what the binary reports about itself.
+func (e *Engine) Version() string {
+	e.once.Do(func() {
+		e.version = "unknown"
+		out, err := exec.Command(e.Binary, "version").Output()
+		if err == nil {
+			e.version = strings.TrimSpace(string(out))
+		}
+		if rev := os.Getenv("RAIDIQ_MYTHICSIM_REV"); rev != "" {
+			e.version += " git-" + rev
+		}
+	})
+	return e.version
+}
+
+func (e *Engine) GameDataVersion() string {
+	out, err := exec.Command(e.Binary, "capabilities").Output()
+	if err != nil {
+		return "unknown"
+	}
+	var c struct {
+		ClientBuild string `json:"client_build"`
+	}
+	_ = json.Unmarshal(out, &c)
+	return "mythicsim-data client " + c.ClientBuild
+}
+
+// DefaultRotation is the rotation used when the preset names none: the one
+// MythicSim's catalog marks as the spec default.
+const DefaultRotation = "default"
+
+func specKey(classFile, spec string) string {
+	return strings.ToLower(spec) + "_" + strings.ToLower(classFile)
+}
+
+// BuildRequest returns the request JSON for a loadout.
+func (e *Engine) BuildRequest(req engine.Request) ([]byte, []string, error) {
+	s := req.Snapshot
+	prof := s.ActiveProfile()
+	key := specKey(s.Character.Class.File, prof.Spec)
+	data, err := os.ReadFile(filepath.Join(e.TemplateDir, key+".request.json"))
+	if err != nil {
+		return nil, nil, &engine.UnsupportedError{Reason: "no MythicSim request template for " + key}
+	}
+	var root map[string]any
+	if err := json.Unmarshal(data, &root); err != nil {
+		return nil, nil, fmt.Errorf("mythicsim template %s: %w", key, err)
+	}
+	var warnings []string
+	player, err := firstPlayer(root)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	player["race"] = "Race" + strings.ReplaceAll(s.Character.Race.Name, " ", "")
+	player["name"] = s.Character.Name
+	player["talentsString"] = prof.Talents.String
+	items := make([]any, len(snapshot.Slots))
+	for i, slot := range snapshot.Slots {
+		m := map[string]any{}
+		if it, ok := req.Loadout[slot]; ok {
+			m["id"] = it.ItemID
+			if it.EnchantID != 0 {
+				m["enchant"] = it.EnchantID
+			}
+			if it.SuffixID != 0 {
+				m["randomSuffix"] = it.SuffixID
+			}
+		}
+		items[i] = m
+	}
+	player["equipment"] = map[string]any{"items": items}
+	player["enableItemSwap"] = false
+	delete(player, "itemSwap")
+	delete(player, "profession1")
+	delete(player, "profession2")
+	for i, p := range s.Professions {
+		if i < 2 {
+			player["profession"+strconv.Itoa(i+1)] = p.Name
+		}
+	}
+	if len(s.Professions) == 0 {
+		warnings = append(warnings, "the snapshot lists no professions; simulated with none")
+	}
+
+	rot := req.Preset.MythicSimRotation
+	if rot == "" {
+		rot = DefaultRotation
+	}
+	if rot != "template" {
+		rdata, err := os.ReadFile(filepath.Join(e.TemplateDir, "rotations", key+"."+rot+".apl.json"))
+		if err != nil {
+			return nil, nil, &engine.UnsupportedError{Reason: fmt.Sprintf("no MythicSim rotation %q for %s", rot, key)}
+		}
+		var rotation map[string]any
+		if err := json.Unmarshal(rdata, &rotation); err != nil {
+			return nil, nil, fmt.Errorf("mythicsim rotation %s: %w", rot, err)
+		}
+		rotation["type"] = "TypeAPL"
+		player["rotation"] = rotation
+	}
+
+	enc, _ := root["encounter"].(map[string]any)
+	if enc == nil {
+		return nil, nil, errors.New("mythicsim template has no encounter")
+	}
+	enc["duration"] = req.Preset.Encounter.DurationSec
+	enc["durationVariation"] = req.Preset.Encounter.DurationVariationSec
+
+	// Boss debuffs are booleans in this schema. A preset value of true or a
+	// tristate name turns the debuff on; false turns it off.
+	if raid, _ := root["raid"].(map[string]any); raid != nil {
+		debuffs, _ := raid["debuffs"].(map[string]any)
+		if debuffs == nil {
+			debuffs = map[string]any{}
+			raid["debuffs"] = debuffs
+		}
+		for k, v := range req.Preset.Debuffs {
+			on := true
+			if b, ok := v.(bool); ok {
+				on = b
+			} else if str, ok := v.(string); ok && str == "TristateEffectMissing" {
+				on = false
+			}
+			if on {
+				debuffs[k] = true
+			} else {
+				delete(debuffs, k)
+			}
+		}
+	}
+
+	root["simOptions"] = map[string]any{"iterations": req.Iterations, "randomSeed": strconv.FormatInt(req.Preset.Seed, 10)}
+	out, err := json.Marshal(root)
+	return out, warnings, err
+}
+
+func firstPlayer(root map[string]any) (map[string]any, error) {
+	raid, _ := root["raid"].(map[string]any)
+	parties, _ := raid["parties"].([]any)
+	if len(parties) == 0 {
+		return nil, errors.New("mythicsim template has no party")
+	}
+	party, _ := parties[0].(map[string]any)
+	players, _ := party["players"].([]any)
+	if len(players) == 0 {
+		return nil, errors.New("mythicsim template has no player")
+	}
+	p, _ := players[0].(map[string]any)
+	if p == nil {
+		return nil, errors.New("mythicsim template player is malformed")
+	}
+	return p, nil
+}
 
 func (e *Engine) Simulate(ctx context.Context, req engine.Request) (*engine.Result, error) {
 	if _, err := os.Stat(e.Binary); err != nil {
-		return nil, fmt.Errorf("%w: MythicSim engine binary not found at %s (needs the Rust toolchain to build)", engine.ErrUnavailable, e.Binary)
+		return nil, fmt.Errorf("%w: MythicSim engine binary not found at %s (build it with cargo; needs Rust 1.100.1)", engine.ErrUnavailable, e.Binary)
 	}
-	return nil, fmt.Errorf("%w: MythicSim binary found, but the RaidIQ request adapter for it is not verified yet", engine.ErrUnavailable)
+	body, warnings, err := e.BuildRequest(req)
+	if err != nil {
+		return nil, err
+	}
+	dir, err := os.MkdirTemp("", "raidiq-mythicsim-")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(dir)
+	in, out := filepath.Join(dir, "request.json"), filepath.Join(dir, "result.json")
+	if err := os.WriteFile(in, body, 0o600); err != nil {
+		return nil, err
+	}
+	cmd := exec.CommandContext(ctx, e.Binary, "sim", "--request", in, "--gate", "--outfile", out)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		var ee *exec.ExitError
+		if errors.As(err, &ee) {
+			detail := strings.TrimSpace(stdout.String() + " " + stderr.String())
+			if len(detail) > 600 {
+				detail = detail[:600] + "..."
+			}
+			switch ee.ExitCode() {
+			case 3:
+				return nil, &engine.UnsupportedError{Reason: "MythicSim coverage gate refused the input: " + detail}
+			case 4:
+				return nil, &engine.UnsupportedError{Reason: "MythicSim rejected the input as invalid: " + detail}
+			case 5:
+				return nil, &engine.UnsupportedError{Reason: "MythicSim could not prepare the request: " + detail}
+			}
+			return nil, fmt.Errorf("mythicsim exit %d: %s", ee.ExitCode(), detail)
+		}
+		return nil, err
+	}
+	raw, err := os.ReadFile(out)
+	if err != nil {
+		return nil, err
+	}
+	var doc struct {
+		SourceRevision string `json:"source_revision"`
+		Result         struct {
+			AvgIterationDuration float64 `json:"avgIterationDuration"`
+			IterationsDone       int32   `json:"iterationsDone"`
+			Error                *struct {
+				Message string `json:"message"`
+			} `json:"error"`
+			RaidMetrics struct {
+				Parties []struct {
+					Players []struct {
+						Dps struct {
+							Avg   float64 `json:"avg"`
+							Stdev float64 `json:"stdev"`
+						} `json:"dps"`
+					} `json:"players"`
+				} `json:"parties"`
+			} `json:"raidMetrics"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return nil, fmt.Errorf("mythicsim result: %w", err)
+	}
+	if doc.Result.Error != nil && doc.Result.Error.Message != "" {
+		return nil, fmt.Errorf("mythicsim: %s", doc.Result.Error.Message)
+	}
+	ps := doc.Result.RaidMetrics.Parties
+	if len(ps) == 0 || len(ps[0].Players) == 0 || doc.Result.IterationsDone <= 0 {
+		return nil, errors.New("mythicsim: the result holds no player or no iterations")
+	}
+	dps := ps[0].Players[0].Dps
+	if dps.Avg <= 0 {
+		return nil, errors.New("mythicsim: the result reports zero DPS")
+	}
+	return &engine.Result{
+		Engine: e.ID(), EngineVersion: e.Version(), GameDataVersion: e.GameDataVersion(),
+		DPS: dps.Avg, StdDev: dps.Stdev, StdErr: engine.StdErrOf(dps.Stdev, doc.Result.IterationsDone),
+		Iterations: doc.Result.IterationsDone, Seed: req.Preset.Seed, AvgDurationSec: doc.Result.AvgIterationDuration,
+		Warnings: warnings, SimulatedAt: time.Now().UTC().Format(time.RFC3339),
+	}, nil
 }
