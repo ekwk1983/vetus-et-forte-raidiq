@@ -19,6 +19,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"raidiq/internal/engine"
@@ -141,8 +142,9 @@ type Service struct {
 	guild        guildState
 	guildLine    string // for GuildStatus; guarded by mu
 	sims         *simCache
-	holdSims     bool   // Refresh is running: update markers, simulate nothing
-	snapHash     string // the addon's hash of the snapshot being handled
+	guildNow     atomic.Bool // an invite was just accepted: sync at the next chance
+	holdSims     bool        // Refresh is running: update markers, simulate nothing
+	snapHash     string      // the addon's hash of the snapshot being handled
 	pending      map[string]pendingSeen
 	pendingDirty bool    // results changed since Pending last looked
 	watch        []int32 // items the player asked for, of the character being handled
@@ -506,6 +508,11 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 		rep, err := recommend.Run(ctx, recommend.Input{Snapshot: snap, Preset: s.pre, DB: s.db, Candidates: cands, Published: pub, Engines: engines,
 			Progress: func(done, total int, name string) {
 				s.throttle(ctx)
+				// A long run must not hold up the guild: a fresh invite is acted on at the next item, and the
+				// officer download keeps its ten-minute rhythm.
+				if err := s.guildSync(ctx, s.guildNow.Swap(false)); err != nil && s.Log != nil && ctx.Err() == nil {
+					s.Log("guild: %v", err)
+				}
 				if time.Since(last) > time.Second {
 					last = time.Now()
 					if s.Status != nil {

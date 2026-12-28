@@ -228,6 +228,7 @@ func (s *Service) JoinGuild(ctx context.Context, text string) (GuildConfig, erro
 	s.Cfg.Guild = g
 	s.guildLine = ""
 	s.mu.Unlock()
+	s.guildNow.Store(true)
 	return g, nil
 }
 
