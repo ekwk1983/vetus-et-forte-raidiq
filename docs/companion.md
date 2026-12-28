@@ -25,8 +25,8 @@ feeds the addon. Nothing is uploaded anywhere; there is no server yet.
 ## Being a good guest on a gaming PC
 
 - Runs at below-normal priority, engines included.
-- Uses `threadsIdle` CPU threads (default half the cores) when no game runs and `threadsWhileGameRuns`
-  (default a quarter, at most 4) while one does. `"whileGameRuns": "wait"` holds all simulation until the game closes.
+- Uses `threadsIdle` CPU threads (default three quarters of the cores) when no game runs and `threadsWhileGameRuns`
+  (default half the cores) while one does. `"whileGameRuns": "wait"` holds all simulation until the game closes.
 - "Is a game running" is answered from the process list by name. The companion never opens the game process, reads
   its memory or sends it input.
 - **Pause simulations** in the tray menu stops work until unticked.

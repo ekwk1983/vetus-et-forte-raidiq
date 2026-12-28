@@ -53,8 +53,8 @@ func DefaultConfig() Config {
 	return Config{
 		Zones:         []string{"Hyjal Summit", "The Barrow Deeps"},
 		Preset:        "presets/encounters/raid-st-4min-external-judgements.json",
-		ThreadsIdle:   max(1, n/2),
-		ThreadsGame:   max(1, min(4, n/4)),
+		ThreadsIdle:   max(1, n*3/4),
+		ThreadsGame:   max(1, n/2),
 		WhileGameRuns: "slow",
 		CrossCheck:    true,
 	}
@@ -663,13 +663,16 @@ func (s *Service) entry(base map[string]any, rep1, rep2 *recommend.Report, owned
 		for _, c := range b.Changes {
 			ch = append(ch, map[string]any{"slot": c.Slot, "from": c.From.Name, "to": c.To.Name, "toId": c.To.ItemID})
 		}
+		note := b.Note
 		pct := map[string]any{}
 		for _, o := range b.Engines {
 			if o.Status == "ok" {
 				pct[o.Engine] = round(o.DeltaPct, 2)
+			} else {
+				note += " " + engineNames[o.Engine] + " gave no figure for this combination (" + o.Status + ": " + o.Detail + ")."
 			}
 		}
-		e["best"] = map[string]any{"changes": ch, "pct": pct, "note": b.Note}
+		e["best"] = map[string]any{"changes": ch, "pct": pct, "note": note}
 	}
 	e["skippedCount"] = len(rep1.Skipped)
 	e["notes"] = []any{
