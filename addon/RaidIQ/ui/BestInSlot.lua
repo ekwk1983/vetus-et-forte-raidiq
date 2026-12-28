@@ -31,7 +31,8 @@ end
 local function BestText(entry, engines)
     local best = entry.best
     local lines = {
-        "The figures per slot are net: where an item breaks a set bonus, the loss (Set cost) is already deducted.",
+        "Get: the order to chase these items, #1 is the biggest gain. The figures are net: where an item breaks "
+            .. "a set bonus, the loss (Set cost) is already deducted.",
         UI.Color(UI.GOLD, "Best configuration evaluated (not a proven optimum)"),
     }
     if type(best) ~= "table" then
@@ -80,7 +81,10 @@ UI.pages.bis = function(page)
     local function BuildColumns()
         local columns = {
             { key = "slot", label = "Slot", width = 66, text = function(row) return ns.SlotLabel(row.slot) end },
-            { key = "worn", label = "Worn now", width = 138, text = function(row) return row.label end },
+            -- Which slot to fill first: 1 is the biggest net gain (a broken set bonus already deducted).
+            { key = "priority", label = "Get", width = 30, right = true,
+                text = function(row) return row.priority and UI.Color(row.priority == 1 and UI.GREEN or UI.GOLD, "#" .. row.priority) or "" end },
+            { key = "worn", label = "Worn now", width = 124, text = function(row) return row.label end },
             { key = "best", label = "Best simulated", width = 150,
                 text = function(row) return row.item and ns.ItemLabel(row.item) or row.none end },
         }
@@ -130,6 +134,17 @@ UI.pages.bis = function(page)
             end
             rows[i] = row
         end
+        -- Priority: the slots with a better item, biggest average net gain first.
+        local ranked = {}
+        for _, row in ipairs(rows) do
+            if row.item then ranked[#ranked + 1] = row end
+        end
+        table.sort(ranked, function(a, b)
+            local ma, mb = UI.MeanPercent(a.item, engines) or 0, UI.MeanPercent(b.item, engines) or 0
+            if ma ~= mb then return ma > mb end
+            return a.slot < b.slot
+        end)
+        for index, row in ipairs(ranked) do row.priority = index end
         grid:SetList(rows)
         best:SetText(BestText(entry, engines), true)
     end

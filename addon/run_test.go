@@ -171,7 +171,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 			"Test Armor: 6 pieces", "5. Results shown [done]", "Take snapshot", "Reload UI", "Bank: not read yet"},
 		"upgrades": {"Showing 3 of 49", "best average percent first", "Test Blade", "+4.00%", "71", "Main hand", "Confirmed upgrade",
 			"no figure", "Item alone", "Set cost", "Set bonus", "LOSES 6-piece", "+1.80%", "-0.80%", "Click an item", "Status sentence", "Computed 2026-12-28 10:59 UTC (1 hour ago)"},
-		"bis": {"Worn Helm", "Test Crown", "Personal BiS", "Set cost", "already deducted", "Keep what you wear", "Compared in Finger 2 only", "Nothing simulated for this slot",
+		"bis": {"Worn Helm", "Test Crown", "Personal BiS", "Set cost", "already deducted", "Get", "#1", "#1 is the biggest gain", "Keep what you wear", "Compared in Finger 2 only", "Nothing simulated for this slot",
 			"not a proven optimum", "WoWSims +6.75%", "MythicSim no figure", "Verbatim note about the best configuration.",
 			"Head: Worn Helm -> Test Crown", "Neck: empty slot -> Test Amulet"},
 		"owned": {"2 simulated, 1 is an upgrade now", "Test Helm", "Test Ring", "!Test Blade", "opened your bank once"},
