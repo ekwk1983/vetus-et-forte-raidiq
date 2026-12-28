@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -18,6 +19,12 @@ import (
 	"golang.org/x/sys/windows"
 
 	"raidiq/internal/companion"
+)
+
+var (
+	busyMu     sync.Mutex
+	busy       bool
+	lastStatus string
 )
 
 func main() {
@@ -201,7 +208,24 @@ func main() {
 		}
 	}
 	win = newStatusWindow(command)
-	svc.Progress = win.SetProgress
+	// While a pass runs, the Now line gains a moving row of dots each second, so a slow item never looks like a hang.
+	svc.Progress = func(p int) {
+		busyMu.Lock()
+		busy = p >= 0
+		busyMu.Unlock()
+		win.SetProgress(p)
+	}
+	go func() {
+		for n := 0; ; n++ {
+			time.Sleep(time.Second)
+			busyMu.Lock()
+			b, s := busy, lastStatus
+			busyMu.Unlock()
+			if b && s != "" {
+				win.Set(0, s+" "+strings.Repeat(".", n%4))
+			}
+		}
+	}()
 	svc.Notify = func(title, text string) {
 		log.Printf("notification %q shown: %v", title, win.Notify(title, text))
 	}
@@ -269,6 +293,9 @@ func main() {
 		mQuit := systray.AddMenuItem("Quit", "")
 		mu.Lock()
 		onStatus = func(s string) {
+			busyMu.Lock()
+			lastStatus = s
+			busyMu.Unlock()
 			win.Set(0, s)
 			if len(s) > 100 {
 				s = s[:100]

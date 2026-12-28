@@ -505,7 +505,7 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 						if total > 0 {
 							pct = (done - 1) * 100 / total
 						}
-						s.Status(fmt.Sprintf("%s: %s, %d%% (item %d of %d)", who, label, pct, done, total))
+						s.Status(fmt.Sprintf("%s: %s, %d%% (item %d of %d)%s", who, label, pct, done, total, timeLeft(time.Since(start), done-1, total)))
 						if s.Progress != nil {
 							s.Progress(pct)
 						}
@@ -807,5 +807,23 @@ func passLabel(n int, two bool, what string) string {
 func (s *Service) notify(title, text string) {
 	if s.Notify != nil && s.Cfg.Notify {
 		s.Notify(title, text)
+	}
+}
+
+// timeLeft estimates the rest of a pass from its pace so far. It says
+// nothing until a few items are done, because the first ones include the
+// baselines and would give a wild figure.
+func timeLeft(elapsed time.Duration, finished, total int) string {
+	if finished < 3 || total <= finished {
+		return ""
+	}
+	left := time.Duration(float64(elapsed) / float64(finished) * float64(total-finished))
+	switch {
+	case left < 50*time.Second:
+		return ", under a minute left"
+	case left < 90*time.Second:
+		return ", about 1 minute left"
+	default:
+		return fmt.Sprintf(", about %d minutes left", int(left.Minutes()+0.5))
 	}
 }
