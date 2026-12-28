@@ -1,5 +1,10 @@
 # RaidIQ
 
+> **Branch `vetus-et-forte`: this build auto-joins.** An installer built from this branch, with the guild's raider
+> invite in `guild-invite.local.txt` (kept out of git), joins everyone who installs it to the Vetus et Forte results
+> sheet as a Raider, with nothing to paste. Officers paste their officer invite once. Share that installer only inside
+> the guild. The `main` branch has no auto-join. See [docs/loot-council.md](docs/loot-council.md).
+
 Personal gear and raid loot intelligence for World of Warcraft: Forever, built on real
 character simulations rather than static best-in-slot lists.
 

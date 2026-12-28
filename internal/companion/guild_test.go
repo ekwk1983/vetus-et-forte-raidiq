@@ -270,3 +270,31 @@ func TestRaiderReadsGuildResults(t *testing.T) {
 		t.Errorf("status line: %s", line)
 	}
 }
+
+func TestBuiltInInvite(t *testing.T) {
+	defer func() { BuiltInInvite = "" }()
+	const url = "https://script.google.com/macros/s/abc/exec"
+	saved := GuildConfig{URL: url, Code: "old"}
+	if got := saved.WithBuiltInInvite(); got != saved {
+		t.Errorf("a plain build changed the settings: %+v", got)
+	}
+	BuiltInInvite = guildsync.MakeInvite(guildsync.Invite{URL: url, Code: "r-code"})
+	if got := (GuildConfig{}).WithBuiltInInvite(); got.URL != url || got.Code != "r-code" || got.OfficerCode != "" {
+		t.Errorf("a fresh install is not a raider: %+v", got)
+	}
+	if got := saved.WithBuiltInInvite(); got.Code != "r-code" {
+		t.Errorf("a replaced raider code was not taken from the build: %+v", got)
+	}
+	officer := GuildConfig{URL: url, OfficerCode: "o-code"}
+	if got := officer.WithBuiltInInvite(); got != officer {
+		t.Errorf("an officer was demoted: %+v", got)
+	}
+	BuiltInInvite = guildsync.MakeInvite(guildsync.Invite{URL: url, Code: "o-code", Officer: true})
+	if got := (GuildConfig{}).WithBuiltInInvite(); got != (GuildConfig{}) {
+		t.Errorf("an officer invite was accepted as the built-in one: %+v", got)
+	}
+	BuiltInInvite = "RIQ1-broken"
+	if got := saved.WithBuiltInInvite(); got != saved {
+		t.Errorf("a damaged built-in invite changed the settings: %+v", got)
+	}
+}

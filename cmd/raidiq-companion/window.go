@@ -10,6 +10,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"raidiq/internal/companion"
 )
 
 // A small native status window, so it is obvious that the companion is
@@ -239,7 +241,7 @@ func (w *statusWindow) create() {
 	child("BUTTON", "Join guild", wsTabStop, 688, y-2, 96, 30, cmdJoin, font)
 	y += 36
 	// The hint is its own line: the grey text Windows would draw inside the field is too faint on a dark field.
-	w.dim[child("STATIC", "Paste the invite line you were sent (it starts with RIQ1-), then press Join guild.", 0, 140, y-6, 644, 20, 0, font)] = true
+	w.dim[child("STATIC", inviteHint(), 0, 140, y-6, 644, 20, 0, font)] = true
 	y += 18
 	y += 6
 	w.dim[child("STATIC", "Closing this window keeps RaidIQ running in the system tray, next to the clock. Use Quit to stop it.", 0, 16, y, 770, 22, 0, font)] = true
@@ -493,4 +495,12 @@ func (w *statusWindow) SetBanner(kind, text string) {
 		pSetWindowText.Call(w.banner, uintptr(unsafe.Pointer(utf16(text))))
 		pInvalidateRect.Call(w.banner, 0, 1)
 	}
+}
+
+// inviteHint is the line under the Guild invite field.
+func inviteHint() string {
+	if companion.BuiltInInvite != "" {
+		return "You are already in as a Raider. Officers: paste your officer invite (RIQ1-...), then press Join guild."
+	}
+	return "Paste the invite line you were sent (it starts with RIQ1-), then press Join guild."
 }

@@ -22,6 +22,30 @@ type GuildConfig struct {
 	OfficerCode string `json:"officerCode"`
 }
 
+// BuiltInInvite is the guild's raider invite line, put in by the installer
+// build (-ldflags -X) from a file that is kept out of the repository. Empty
+// in a plain build: members then paste their invite.
+var BuiltInInvite string
+
+// WithBuiltInInvite returns the guild settings this build starts with. With a
+// raider invite built in, everyone is a raider of that sheet without pasting
+// anything; it also replaces a saved raider code, so a new installer after
+// the codes were replaced just works. A saved officer code for the same sheet
+// is kept. An officer invite is never accepted as the built-in one.
+func (g GuildConfig) WithBuiltInInvite() GuildConfig {
+	if BuiltInInvite == "" {
+		return g
+	}
+	in, err := guildsync.ParseInvite(BuiltInInvite)
+	if err != nil || in.Officer {
+		return g
+	}
+	if g.OfficerCode != "" && g.URL == in.URL {
+		return g
+	}
+	return GuildConfig{URL: in.URL, Code: in.Code}
+}
+
 // readCode is the code used to read the guild's results: either one works.
 func (g GuildConfig) readCode() string {
 	if g.OfficerCode != "" {

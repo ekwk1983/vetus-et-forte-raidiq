@@ -17,7 +17,23 @@ if command -v windres >/dev/null; then
              && windres -O coff -i setup.rc -o ../cmd/raidiq-setup/rsrc_windows_amd64.syso)
 fi
 
-go build -tags with_db -ldflags "-H windowsgui -s -w -X raidiq/internal/engine/wowsims.Version=$WS_REV -X raidiq/internal/engine/mythicsim.Rev=$MS_REV" -o "$P/raidiq-companion.exe" ./cmd/raidiq-companion
+# The guild's raider invite, when guild-invite.local.txt holds one, is built in so
+# that installing is joining. The file is never committed. An officer invite is refused.
+INVITE_FLAG=""
+if [ -f guild-invite.local.txt ]; then
+  INVITE=$(grep -o 'RIQ1-[A-Za-z0-9_-]*' guild-invite.local.txt | head -1)
+  B=$(printf '%s' "${INVITE#RIQ1-}" | tr '_-' '/+'); while [ $(( ${#B} % 4 )) -ne 0 ]; do B="$B="; done
+  if [ -z "$INVITE" ]; then echo "error: guild-invite.local.txt holds no invite line" >&2; exit 1; fi
+  if printf '%s' "$B" | base64 -d 2>/dev/null | grep -q '"o":true'; then
+    echo "error: guild-invite.local.txt holds an OFFICER invite; put the raider invite there" >&2; exit 1
+  fi
+  INVITE_FLAG="-X raidiq/internal/companion.BuiltInInvite=$INVITE"
+  echo "guild: raider invite built in"
+else
+  echo "guild: no guild-invite.local.txt, members paste their invite"
+fi
+
+go build -tags with_db -ldflags "-H windowsgui -s -w $INVITE_FLAG -X raidiq/internal/engine/wowsims.Version=$WS_REV -X raidiq/internal/engine/mythicsim.Rev=$MS_REV" -o "$P/raidiq-companion.exe" ./cmd/raidiq-companion
 ENGINE=engines/mythicsim-engine/target/release/forever-engine.exe
 if [ -f "$ENGINE" ]; then cp "$ENGINE" "$P/"; else echo "warning: no MythicSim engine; the installed companion will use WoWSims only" >&2; fi
 {

@@ -81,6 +81,7 @@ func main() {
 	if *wow != "" {
 		cfg.WowDir = *wow
 	}
+	cfg.Guild = cfg.Guild.WithBuiltInInvite()
 	presetRoot := *root
 	if presetRoot == "" {
 		if err := companion.ExtractPresets(*data); err != nil {

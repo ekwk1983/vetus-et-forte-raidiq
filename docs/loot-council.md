@@ -43,6 +43,15 @@ After changing the script, use Deploy, Manage deployments, Edit, Version: New ve
 
 ## Set-up in each companion
 
+**Built-in raider invite.** Put the raider invite line in a file named `guild-invite.local.txt` at the top of the
+repository (it is ignored by git; never commit it) and run `scripts/build-installer.sh`. The installer made that way
+joins everyone as a Raider with nothing to paste; officers paste their officer invite once. Anyone who has that
+installer can read and upload guild results, so share it only inside the guild. After `newCodes`, put the new raider
+invite in the file and build a new installer: it replaces the old raider code on each PC by itself. The build refuses
+an officer invite in that file.
+
+Without that file:
+
 Paste the invite line into the **Guild invite** field of the companion window and press **Join guild**. The companion shows the address and the
 role (raider or officer), asks for a yes, checks the invite with the sheet, and saves it. Nothing else to do.
 
