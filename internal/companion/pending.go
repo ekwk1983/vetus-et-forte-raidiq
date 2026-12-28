@@ -3,6 +3,8 @@ package companion
 import (
 	"context"
 	"os"
+	"strconv"
+	"strings"
 	"time"
 
 	"raidiq/internal/luasv"
@@ -63,3 +65,23 @@ func (s *Service) Pending() []string {
 
 // SyncGuild uploads and downloads guild results outside a simulation run.
 func (s *Service) SyncGuild(ctx context.Context, force bool) error { return s.guildSync(ctx, force) }
+
+// watchKey is the signature of the items the player added by hand; the
+// addon builds the same text to tell whether a snapshot was simulated.
+func (s *Service) watchKey() string {
+	parts := make([]string, len(s.watch))
+	for i, id := range s.watch {
+		parts[i] = strconv.Itoa(int(id))
+	}
+	return strings.Join(parts, ",")
+}
+
+// Refresh reads the saved files that changed and brings the results file's
+// markers (which snapshot the results stand for) up to date. It never
+// simulates. It must not be called while Tick is running.
+func (s *Service) Refresh(ctx context.Context) error {
+	s.holdSims = true
+	defer func() { s.holdSims = false }()
+	_, err := s.Tick(ctx, false)
+	return err
+}

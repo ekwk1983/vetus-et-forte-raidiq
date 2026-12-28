@@ -141,6 +141,8 @@ type Service struct {
 	guild        guildState
 	guildLine    string // for GuildStatus; guarded by mu
 	sims         *simCache
+	holdSims     bool   // Refresh is running: update markers, simulate nothing
+	snapHash     string // the addon's hash of the snapshot being handled
 	pending      map[string]pendingSeen
 	pendingDirty bool    // results changed since Pending last looked
 	watch        []int32 // items the player asked for, of the character being handled
@@ -320,6 +322,7 @@ func (s *Service) handleFile(ctx context.Context, path string) (int, error) {
 			continue
 		}
 		s.watch = watchIDs(luasv.Get(rec, "watch"))
+		s.snapHash = luasv.Str(rec, "contentHash")
 		ran, err := s.handleCharacter(ctx, key, js, luasv.Str(rec, "gearHash"))
 		if ran {
 			done++
@@ -457,15 +460,25 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 	who := snap.Character.Name + "-" + snap.Character.Realm
 	fp := s.fingerprint(snap)
 	if st := s.state[key]; st != nil && st.Fingerprint == fp && st.Entry != nil && st.Entry["status"] != "partial" {
-		if st.Entry["gearHash"] != gearHash && gearHash != "" {
-			st.Entry["gearHash"] = gearHash
+		// Same simulation inputs: only tell the addon which snapshot these results now stand for.
+		same := func(k, v string) bool { cur, _ := st.Entry[k].(string); return cur == v }
+		if (gearHash != "" && !same("gearHash", gearHash)) || (s.snapHash != "" && (!same("snapshotHash", s.snapHash) || !same("watchKey", s.watchKey()))) {
+			if gearHash != "" {
+				st.Entry["gearHash"] = gearHash
+			}
+			if s.snapHash != "" {
+				st.Entry["snapshotHash"], st.Entry["watchKey"] = s.snapHash, s.watchKey()
+			}
 			s.saveState()
 			return false, s.writeResults()
 		}
 		return false, nil
 	}
+	if s.holdSims {
+		return false, nil // only looking; a run starts when the user asks
+	}
 	prof := snap.ActiveProfile()
-	base := map[string]any{"name": snap.Character.Name, "realm": snap.Character.Realm, "snapshotAt": snap.SnapshotAt, "gearHash": gearHash, "preset": s.pre.Name,
+	base := map[string]any{"name": snap.Character.Name, "realm": snap.Character.Realm, "snapshotAt": snap.SnapshotAt, "gearHash": gearHash, "snapshotHash": s.snapHash, "watchKey": s.watchKey(), "preset": s.pre.Name,
 		"class": snap.Character.Class.File, "spec": snap.ActiveProfile().Spec}
 	specKey := wowsims.SpecKey(snap.Character.Class.File, prof.Spec)
 	if !s.ws.Supports(specKey) {

@@ -159,6 +159,7 @@ func main() {
 			busyMu.Unlock()
 			want := cfg.AutoSimulate && len(names) > 0
 			if !want {
+				_ = svc.Refresh(ctx)
 				if err := svc.SyncGuild(ctx, false); err != nil && ctx.Err() == nil {
 					svc.Status("Guild sheet: " + err.Error())
 				}

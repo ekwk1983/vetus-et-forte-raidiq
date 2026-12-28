@@ -101,3 +101,10 @@ item's copy gives exactly the baseline figure).
 - `custom = true` on an item the player added with `/raidiq add`; its `classes` also holds "Added by you".
 - `customNotSimulated` (entry level, optional): a list of `{ itemId, name, reason }` for added items that were
   skipped, for example "not in the game data".
+
+## Which snapshot the results stand for
+
+Each character entry carries `snapshotHash` (the addon's `contentHash` of the snapshot that was simulated) and
+`watchKey` (the ids of the items the player added, sorted, joined with commas). The addon compares both with what
+it holds now: equal means "this snapshot has already been simulated", different means "not simulated yet". Entries
+written by older companions have neither field, and the addon then says nothing about it.

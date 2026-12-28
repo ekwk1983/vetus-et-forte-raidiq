@@ -172,7 +172,7 @@ func TestSavedSnapshotToResultsFile(t *testing.T) {
 
 	// The player adds two items by hand: one real (no longer in the bags), one the game data does not know.
 	file, _ = luasv.Write("RaidIQDB", map[string]any{"version": 1, "characters": map[string]any{
-		key: map[string]any{"json": string(js), "gearHash": "abcd1234", "snapshotAt": "2026-12-28T11:00:00Z",
+		key: map[string]any{"json": string(js), "gearHash": "abcd1234", "snapshotAt": "2026-12-28T11:00:00Z", "contentHash": "abcd0001",
 			"watch": []any{float64(ids["Worldbreaker Belt"]), float64(9999998)}}}})
 	if err := os.WriteFile(filepath.Join(sv, "RaidIQ.lua"), file, 0o644); err != nil {
 		t.Fatal(err)
@@ -192,6 +192,9 @@ func TestSavedSnapshotToResultsFile(t *testing.T) {
 	}
 	if !custom {
 		t.Error("the added item is not in the results as added by the player")
+	}
+	if luasv.Str(e, "snapshotHash") != "abcd0001" || luasv.Str(e, "watchKey") != fmt.Sprintf("%d,9999998", ids["Worldbreaker Belt"]) {
+		t.Errorf("results do not name the snapshot they stand for: %q %q", luasv.Str(e, "snapshotHash"), luasv.Str(e, "watchKey"))
 	}
 	if luasv.Str(e, "customNotSimulated", "1", "reason") != "not in the game data" {
 		t.Errorf("unknown added item: %v", luasv.Get(e, "customNotSimulated"))

@@ -429,7 +429,7 @@ func TestStates(t *testing.T) {
 		{"snapshot not on disk", "", wearing, "",
 			[]string{"not saved to disk yet", "MISSING", "Next: Type /reload so the companion can read your snapshot."}, "There are no results", false},
 		{"companion at work", "", onDisk, `RaidIQDB.characters["Player-9999-0TEST001"].gearHash = NS.WornGearHash()`,
-			[]string{"Snapshot: 3 hours ago", "MISSING", "Next: Keep the RaidIQ companion running"}, "There are no results", false},
+			[]string{"Snapshot: 3 hours ago", "MISSING", "Next: In the RaidIQ companion press Simulate now"}, "There are no results", false},
 		{"damaged file", "", `RaidIQ_Results = 5`, "", []string{"UNREADABLE", "damaged"}, "damaged", false},
 		{"newer format", synthetic, `RaidIQ_Results.schema = 2`, "", []string{"UNREADABLE", "needs updating"}, "needs updating", false},
 		{"unsupported", synthetic, `ENTRY.status, ENTRY.items, ENTRY.statusText = "unsupported", {}, "No settings for Holy."`, "",
@@ -442,6 +442,12 @@ func TestStates(t *testing.T) {
 		{"stale and partial", synthetic, `ENTRY.status, ENTRY.gearHash = "partial", "old"`, "", []string{"STALE and PARTIAL"}, "old gear", true},
 		{"gear unreadable", synthetic, wearing, `issecretvalue = function(v) return type(v) == "string" and v:find("Hitem", 1, true) ~= nil end`,
 			[]string{"NOT CHECKED"}, "could not be compared", true},
+		{"already simulated", synthetic, "", `local r = NS.CharacterRecord(); r.contentHash = r.contentHash or "abcd0001"; ENTRY.snapshotHash = r.contentHash`,
+			[]string{"FRESH", "Next: Nothing. This snapshot has already been simulated"}, "This snapshot has already been simulated.", true},
+		{"snapshot not simulated", synthetic, "", `NS.CharacterRecord().contentHash = "abcd0001"; ENTRY.snapshotHash = "abcd0002"`,
+			[]string{"NEW SNAPSHOT"}, "has not been simulated yet", true},
+		{"added item not simulated", synthetic, "", `local r = NS.CharacterRecord(); r.contentHash = "abcd0001"; r.watch = { 1234 }; ENTRY.snapshotHash = "abcd0001"`,
+			[]string{"NEW SNAPSHOT"}, "has not been simulated yet", true},
 		{"complete but empty", synthetic, `ENTRY.items, ENTRY.best = {}, nil`, "", []string{"FRESH"}, "Status sentence", true},
 	} {
 		t.Run(s.name, func(t *testing.T) {

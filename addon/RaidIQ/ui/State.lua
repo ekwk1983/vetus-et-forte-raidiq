@@ -74,7 +74,7 @@ local function WaitingStep(state)
     elseif state.unsaved then
         return 2, "Type /reload so the companion can read your snapshot."
     end
-    return 3, "Keep the RaidIQ companion running. When it says results are ready, type /reload."
+    return 3, "In the RaidIQ companion press Simulate now. When it says results are ready, type /reload."
 end
 
 ---@return table state
@@ -109,6 +109,7 @@ function UI.ReadState()
     local statusText = ns.Text(entry.statusText)
     local newer = state.unsaved and state.snapshotAt > (ns.String(entry.snapshotAt) or "")
     state.stale = ns.ResultsStale(entry)
+    state.simulated = ns.SnapshotSimulated(entry)
 
     if entry.status == "unsupported" or entry.status == "error" then
         state.color = UI.ORANGE
@@ -135,6 +136,11 @@ function UI.ReadState()
         state.word, state.color = partial and "STALE and PARTIAL" or "STALE", UI.ORANGE
         state.sentence = "Your gear changed since these results were computed. The figures below are for your old gear."
         state.step, state.next = WaitingStep(state)
+    elseif state.simulated == false then
+        state.word, state.color = partial and "NEW SNAPSHOT and PARTIAL" or "NEW SNAPSHOT", UI.ORANGE
+        state.sentence = "Your snapshot changed since these results (bags, talents or added items) and has not been simulated yet. "
+            .. "The figures below are from the earlier snapshot."
+        state.step, state.next = WaitingStep(state)
     elseif partial then
         state.word, state.color = "PARTIAL", UI.ORANGE
         state.step = 3
@@ -148,7 +154,10 @@ function UI.ReadState()
         state.word, state.color = "FRESH", UI.GREEN
         state.step = 6
         state.next = "Nothing. The results match the gear you wear."
-        if newer then
+        if state.simulated then
+            state.sentence = "This snapshot has already been simulated. " .. state.sentence
+            state.next = "Nothing. This snapshot has already been simulated; running it again would give the same results."
+        elseif newer then
             state.next = "Optional: your bags or talents may have changed. Type /reload to have the new snapshot simulated."
         end
     end
@@ -171,6 +180,11 @@ function UI.BannerText(state)
     if state.usable then
         text = text .. "\n" .. UI.Color(UI.GREY, "Computed " .. UI.When(state.entry.computedAt)
             .. ns.DOT .. "Preset: " .. (ns.Text(state.entry.preset) or "unknown"))
+        if state.simulated == true then
+            text = text .. ns.DOT .. UI.Color(UI.GREEN, "Snapshot: already simulated")
+        elseif state.simulated == false then
+            text = text .. ns.DOT .. UI.Color(UI.ORANGE, "Snapshot: not simulated yet")
+        end
     end
     return text
 end

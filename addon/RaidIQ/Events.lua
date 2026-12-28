@@ -63,8 +63,14 @@ function ns.Sync()
     end
     ns.TrackEquipment()
     ns.StoreSnapshot("sync")
-    ns.Print("Snapshot stored. Now reload (the Reload UI button or /reload) so the companion can pick it up. "
-        .. "Reload again when the companion says results are ready.")
+    local entry = ns.Results()
+    if entry and entry.status == "complete" and ns.SnapshotSimulated(entry) and ns.ResultsStale(entry) == false then
+        ns.Print("Nothing changed: this snapshot has already been simulated. No reload or new run is needed.")
+        ns.OpenWindow("overview")
+        return
+    end
+    ns.Print("Snapshot stored. Now reload (the Reload UI button or /reload) so the companion can pick it up, "
+        .. "then press Simulate now in the companion. Reload again when it says results are ready.")
     ns.OpenWindow("overview")
 end
 

@@ -89,6 +89,25 @@ function ns.ResultsStale(entry)
     return entry.gearHash ~= hash
 end
 
+---Signature of the items the player added by hand, the same way the companion writes it.
+function ns.WatchKey()
+    local ids = {}
+    for _, id in ipairs(ns.Watchlist and ns.Watchlist() or {}) do
+        if type(id) == "number" then ids[#ids + 1] = id end
+    end
+    table.sort(ids)
+    return table.concat(ids, ",")
+end
+
+---Whether the stored snapshot is the one these results were simulated from.
+---@return boolean|nil simulated nil when the results do not say (written by an older companion) or no snapshot exists
+function ns.SnapshotSimulated(entry)
+    local record = ns.CharacterRecord()
+    local have, used = ns.String(record.contentHash), ns.String(entry.snapshotHash)
+    if not have or not used then return nil end
+    return have == used and ns.WatchKey() == (ns.String(entry.watchKey) or "")
+end
+
 ---The usable item entries, in file order.
 function ns.ResultItems(entry)
     local items = {}
