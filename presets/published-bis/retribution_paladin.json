@@ -1,13 +1,247 @@
 {
-  "note": "Gear sets published in the WoWSims Forever repository (ui/specs/paladin/retribution/gear_sets). Read with `wowsimcli siml parse -json`. They are guide lists, not results for any one character.",
-  "sourceRevision": "wowsims/forever@3081201d834c",
+  "note": "Best-in-slot lists as published by WoWSims Forever (gear sets in its repository, main branch) and by MythicSim (its best-in-slot pages). Read by the companion itself. They are guide lists, not results for any one character.",
+  "sourceRevision": "wowsims/forever@f9b04ca8d953; mythicsim.com best-in-slot pages, sim of 2026-12-27T10:54:22Z, engine 6015392c959a",
   "readOn": "2026-12-28",
   "lists": [
-    { "id": "wowsims:p1_unsealed_wrath", "label": "WoWSims Phase 1 Unsealed Wrath preset", "talentsPrefix": "050050002-503-05233011201301351",
-      "items": [278488, 279498, 278915, 278446, 278452, 278948, 279503, 278989, 278932, 278459, 278921, 280212, 11815, 22321, 278678, 23203] },
-    { "id": "wowsims:p1_holy_shock", "label": "WoWSims Phase 1 Holy Shock preset",
-      "items": [278488, 279498, 278915, 278412, 278500, 278948, 279503, 278308, 278932, 278459, 278921, 280212, 22321, 270275, 278678, 23203] },
-    { "id": "wowsims:default", "label": "WoWSims pre-raid Unsealed Wrath preset",
-      "items": [12640, 15411, 226969, 272411, 226973, 226970, 226975, 226971, 252606, 226974, 19325, 272406, 22321, 272437, 647, 23203] }
+    {
+      "id": "wowsims:retribution/default",
+      "label": "WoWSims gear set: default",
+      "source": "ui/specs/paladin/retribution/gear_sets/default.gear.siml",
+      "items": [
+        12640,
+        15411,
+        226969,
+        272411,
+        226973,
+        226970,
+        226975,
+        226971,
+        252606,
+        226974,
+        19325,
+        272406,
+        22321,
+        272437,
+        647,
+        23203
+      ]
+    },
+    {
+      "id": "wowsims:retribution/holy_shock",
+      "label": "WoWSims gear set: holy shock",
+      "source": "ui/specs/paladin/retribution/gear_sets/holy_shock.gear.siml",
+      "items": [
+        250599,
+        22403,
+        226969,
+        272411,
+        226973,
+        226970,
+        226975,
+        226971,
+        252606,
+        226974,
+        272406,
+        19325,
+        13213,
+        22321,
+        647,
+        23203
+      ]
+    },
+    {
+      "id": "wowsims:retribution/holy_shock_item_swap",
+      "label": "WoWSims gear set: holy shock item swap",
+      "source": "ui/specs/paladin/retribution/gear_sets/holy_shock_item_swap.gear.siml",
+      "items": [
+        9449
+      ]
+    },
+    {
+      "id": "wowsims:retribution/p1_holy_shock",
+      "label": "WoWSims gear set: p1 holy shock",
+      "source": "ui/specs/paladin/retribution/gear_sets/p1_holy_shock.gear.siml",
+      "items": [
+        278488,
+        279498,
+        278915,
+        278412,
+        278500,
+        278948,
+        279503,
+        278308,
+        278932,
+        278459,
+        278921,
+        280212,
+        22321,
+        270275,
+        278678,
+        23203
+      ]
+    },
+    {
+      "id": "wowsims:retribution/p1_unsealed_wrath",
+      "label": "WoWSims gear set: p1 unsealed wrath",
+      "source": "ui/specs/paladin/retribution/gear_sets/p1_unsealed_wrath.gear.siml",
+      "items": [
+        278488,
+        279498,
+        278915,
+        278446,
+        278452,
+        278948,
+        279503,
+        278989,
+        278932,
+        278459,
+        278921,
+        280212,
+        11815,
+        22321,
+        278678,
+        23203
+      ]
+    },
+    {
+      "id": "mythicsim:ret-protection-paladin:1",
+      "label": "MythicSim: Ret-prot Paladin Tier 1 raid best in slot",
+      "source": "mythicsim.com/wow-forever/bis/ret-protection-paladin",
+      "items": [
+        250599,
+        279498,
+        278526,
+        278539,
+        278500,
+        278685,
+        278277,
+        278393,
+        278932,
+        278459,
+        278921,
+        278981,
+        13965,
+        20512,
+        2243,
+        278658,
+        272434
+      ]
+    },
+    {
+      "id": "mythicsim:ret-protection-paladin:2",
+      "label": "MythicSim: Ret-prot Paladin pre-raid best in slot",
+      "source": "mythicsim.com/wow-forever/bis/ret-protection-paladin",
+      "items": [
+        250599,
+        22403,
+        226969,
+        272411,
+        226973,
+        226970,
+        226975,
+        16723,
+        250598,
+        226974,
+        19325,
+        272406,
+        272437,
+        22321,
+        2243,
+        13205,
+        272434
+      ]
+    },
+    {
+      "id": "mythicsim:retribution-paladin:1",
+      "label": "MythicSim: Retribution Paladin Tier 1 raid best in slot",
+      "source": "mythicsim.com/wow-forever/bis/retribution-paladin",
+      "items": [
+        278488,
+        279498,
+        278915,
+        278917,
+        278500,
+        278948,
+        279503,
+        278308,
+        278932,
+        278459,
+        280212,
+        278921,
+        19289,
+        22321,
+        278217,
+        272435
+      ]
+    },
+    {
+      "id": "mythicsim:retribution-paladin:2",
+      "label": "MythicSim: Retribution Paladin pre-raid best in slot",
+      "source": "mythicsim.com/wow-forever/bis/retribution-paladin",
+      "items": [
+        250599,
+        22403,
+        226969,
+        272411,
+        226973,
+        226970,
+        226975,
+        226971,
+        252486,
+        226974,
+        22433,
+        12543,
+        22321,
+        19289,
+        647,
+        272435
+      ]
+    },
+    {
+      "id": "mythicsim:shockadin-paladin:1",
+      "label": "MythicSim: Shockadin Paladin Tier 1 raid best in slot",
+      "source": "mythicsim.com/wow-forever/bis/shockadin-paladin",
+      "items": [
+        250599,
+        278495,
+        278946,
+        278539,
+        278500,
+        279494,
+        278971,
+        278308,
+        278414,
+        278459,
+        280212,
+        278921,
+        13965,
+        20512,
+        2801,
+        272435
+      ]
+    },
+    {
+      "id": "mythicsim:shockadin-paladin:2",
+      "label": "MythicSim: Shockadin Paladin pre-raid best in slot",
+      "source": "mythicsim.com/wow-forever/bis/shockadin-paladin",
+      "items": [
+        250599,
+        22403,
+        226969,
+        272411,
+        252483,
+        12936,
+        226975,
+        226971,
+        252486,
+        226974,
+        19325,
+        12543,
+        13965,
+        20512,
+        2801,
+        272435
+      ]
+    }
   ]
 }

@@ -509,13 +509,7 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 	if err != nil {
 		return false, err
 	}
-	var pub *recommend.Published
-	if b, err := os.ReadFile(filepath.Join(s.Root, "presets", "published-bis", specKey+".json")); err == nil {
-		pub = &recommend.Published{}
-		if json.Unmarshal(b, pub) != nil {
-			pub = nil
-		}
-	}
+	pub := s.publishedLists(ctx, snap.Character.Class.File, prof.Spec, specKey)
 	owned := ownedIDs(snap)
 	run := func(label string, engines []engine.Engine, cands []int32) (*recommend.Report, error) {
 		start := time.Now()

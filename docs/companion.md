@@ -153,3 +153,21 @@ receives a plain request for a public page.
 2. Raise `Version` in `internal/companion/companion.go` and `cmd/raidiq-setup/main.go`.
 3. Run `bash scripts/build-installer.sh` and post `bin/RaidIQ-Setup.exe` to the guild.
 4. Type the new version into "Newest RaidIQ version" in the sheet's `Config` tab.
+
+## Published best-in-slot lists
+
+The lists that mark an item as a "published BiS candidate" are not built into the program. The companion reads
+them itself, for the class and spec of the character it is simulating:
+
+- **WoWSims Forever**: the gear sets of the spec in its repository, main branch only
+  (`ui/specs/<class>/<spec>/gear_sets`).
+- **MythicSim**: its public best-in-slot pages (`mythicsim.com/wow-forever/bis/...`), raid and pre-raid lists.
+
+They are read the first time a character of that spec is simulated, kept in `%APPDATA%\RaidIQ\published\`, and
+read again once a day. A new list on either side therefore reaches everyone without a new installer. The requests
+name a class and a spec, nothing else. With no connection, a Retribution Paladin falls back to the copy built in;
+other specs simply carry no published mark until the lists can be read.
+
+A changed list changes the "published BiS candidate" mark at the next simulation; it does not by itself start one.
+
+`go run -tags with_db ./tools/bischeck` reads the lists for every class and spec and prints what each source gives.

@@ -169,6 +169,7 @@ func main() {
 			case <-time.After(20 * time.Second):
 			}
 			svc.CheckUpdates(ctx, force)
+			svc.RefreshPublished(ctx)
 			err := svc.SyncGuild(ctx, force)
 			switch {
 			case ctx.Err() != nil:
