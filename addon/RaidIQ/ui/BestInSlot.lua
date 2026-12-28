@@ -30,9 +30,12 @@ end
 
 local function BestText(entry, engines)
     local best = entry.best
-    local lines = { UI.Color(UI.GOLD, "Best configuration evaluated (not a proven optimum)") }
+    local lines = {
+        "The figures per slot are net: where an item breaks a set bonus, the loss (Set cost) is already deducted.",
+        UI.Color(UI.GOLD, "Best configuration evaluated (not a proven optimum)"),
+    }
     if type(best) ~= "table" then
-        lines[2] = "The results hold no combined configuration."
+        lines[#lines + 1] = "The results hold no combined configuration."
         return table.concat(lines, "\n")
     end
     local figures = {}
@@ -77,8 +80,8 @@ UI.pages.bis = function(page)
     local function BuildColumns()
         local columns = {
             { key = "slot", label = "Slot", width = 66, text = function(row) return ns.SlotLabel(row.slot) end },
-            { key = "worn", label = "Worn now", width = 158, text = function(row) return row.label end },
-            { key = "best", label = "Best simulated", width = 178,
+            { key = "worn", label = "Worn now", width = 138, text = function(row) return row.label end },
+            { key = "best", label = "Best simulated", width = 150,
                 text = function(row) return row.item and ns.ItemLabel(row.item) or row.none end },
         }
         for i = 1, math.min(#engines, 3) do
@@ -86,6 +89,10 @@ UI.pages.bis = function(page)
             columns[#columns + 1] = { key = id, label = engines[i].name, width = 74, right = true,
                 text = function(row) return row.item and UI.PercentCell(row.item, id) or "-" end }
         end
+        -- The engine figures are net: the whole loadout was simulated, so a broken set bonus is already taken off.
+        -- This column says how much of the figure that deduction is; the item alone is in the line under the table.
+        columns[#columns + 1] = { key = "setCost", label = "Set cost", width = 58, right = true,
+            text = function(row) return row.item and UI.SetBreakCell(row.item, "costPct") or "-" end }
         local used = 30 + 78
         for _, column in ipairs(columns) do used = used + column.width end
         columns[#columns + 1] = { key = "verdict", label = "Verdict", width = UI.PAGE_WIDTH - used,
