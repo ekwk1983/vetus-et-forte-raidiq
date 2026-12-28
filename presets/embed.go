@@ -3,5 +3,5 @@ package presets
 
 import "embed"
 
-//go:embed encounters mythicsim published-bis wowsims
+//go:embed encounters mythicsim published-bis wowsims playstyles.json
 var Files embed.FS

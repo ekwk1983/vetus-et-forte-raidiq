@@ -27,13 +27,14 @@ import (
 	"raidiq/internal/gamedata"
 	"raidiq/internal/gamedir"
 	"raidiq/internal/luasv"
+	"raidiq/internal/playstyle"
 	"raidiq/internal/preset"
 	"raidiq/internal/recommend"
 	"raidiq/internal/snapshot"
 	"raidiq/presets"
 )
 
-const Version = "0.2.0"
+const Version = "0.3.0"
 
 type Config struct {
 	// WowDir is the game flavour folder, for example D:\Games\World of Warcraft\_forever_.
@@ -187,6 +188,10 @@ func (s *Service) Init() error {
 	ws, err := wowsims.New(filepath.Join(s.Root, "presets", "wowsims"))
 	if err != nil {
 		return err
+	}
+	// Without the list a chosen playstyle would silently run as the standard one.
+	if _, err := playstyle.Load(filepath.Join(s.Root, "presets", "playstyles.json")); err != nil {
+		return fmt.Errorf("the playstyle list is missing or broken: %w", err)
 	}
 	s.ws = ws
 	s.ms = mythicsim.New(s.mythicBinary(), filepath.Join(s.Root, "presets", "mythicsim"))
@@ -360,7 +365,13 @@ func (s *Service) fingerprint(snap *snapshot.Snapshot) string {
 		owned = append(owned, fmt.Sprint(id))
 	}
 	sort.Strings(owned)
-	parts := []string{Version, "setbreak1", fmt.Sprint(s.watch), prof.Loadout().Hash(), prof.Spec, prof.Talents.String, strings.Join(owned, ","),
+	// The playstyle and pet change the simulation, so they are part of what a result stands for. Left out when
+	// nothing is chosen, so results from before the picker stay valid.
+	prefs := ""
+	if p := snap.Prefs(); p != (snapshot.Preferences{}) {
+		prefs = fmt.Sprintf("prefs:%s:%s:%v", p.Playstyle, p.Pet, p.PetSacrificed)
+	}
+	parts := []string{Version, "setbreak1", fmt.Sprint(s.watch), prof.Loadout().Hash(), prof.Spec, prof.Talents.String + prefs, strings.Join(owned, ","),
 		s.ws.Version(), pre.ID, fmt.Sprint(pre.Seed, pre.Iterations, s.Cfg.MinIlvl, s.Cfg.CrossCheck), strings.Join(s.Cfg.Zones, ";")}
 	if s.crossCheck() {
 		parts = append(parts, s.ms.Version())
@@ -502,6 +513,20 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 	base := map[string]any{"name": snap.Character.Name, "realm": snap.Character.Realm, "snapshotAt": snap.SnapshotAt, "gearHash": gearHash, "snapshotHash": s.snapHash, "watchKey": s.watchKey(), "preset": s.presetFor(wowsims.SpecKey(snap.Character.Class.File, snap.ActiveProfile().Spec)).Name,
 		"class": snap.Character.Class.File, "spec": snap.ActiveProfile().Spec}
 	specKey := wowsims.SpecKey(snap.Character.Class.File, prof.Spec)
+	// What the player chose, in words, so the results say how they were simulated.
+	if style, _ := s.ws.Playstyles.Resolve(specKey, snap.Prefs().Playstyle); style.Label != "" {
+		base["playstyle"] = style.Label
+	}
+	if p := snap.Prefs(); p.Pet != "" {
+		pet := p.Pet
+		if known, ok := s.ws.Playstyles.Pet(snap.Character.Class.File, p.Pet); ok {
+			pet = known.Label
+		}
+		if p.PetSacrificed {
+			pet += " (sacrificed)"
+		}
+		base["pet"] = pet
+	}
 	if !s.ws.Supports(specKey) {
 		e := clone(base)
 		e["status"], e["computedAt"], e["items"] = "unsupported", now(), []any{}

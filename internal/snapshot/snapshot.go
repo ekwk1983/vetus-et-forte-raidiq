@@ -46,6 +46,26 @@ type Snapshot struct {
 	Stats         map[string]float64 `json:"stats,omitempty"`
 	KnownSpells   []int32            `json:"knownSpells,omitempty"`
 	Professions   []Profession       `json:"professions,omitempty"`
+	Preferences   *Preferences       `json:"preferences,omitempty"`
+}
+
+// Preferences are what the player chose in the addon for the simulation: things the game does not tell the addon.
+// Empty values mean "the spec's standard".
+type Preferences struct {
+	// Playstyle is an id from presets/playstyles.json for the character's spec, e.g. "weave".
+	Playstyle string `json:"playstyle,omitempty"`
+	// Pet is the hunter pet or warlock demon to simulate, as the engines name it ("Cat", "Imp"); "none" for no pet.
+	Pet string `json:"pet,omitempty"`
+	// PetSacrificed: a warlock's demon is sacrificed before the pull (Demonic Sacrifice).
+	PetSacrificed bool `json:"petSacrificed,omitempty"`
+}
+
+// Prefs never returns nil.
+func (s *Snapshot) Prefs() Preferences {
+	if s == nil || s.Preferences == nil {
+		return Preferences{}
+	}
+	return *s.Preferences
 }
 
 type Client struct {

@@ -114,6 +114,11 @@ UI.pages.overview = function(page)
         if state.usable then
             lines[#lines + 1] = "Computed: " .. UI.When(entry.computedAt)
             lines[#lines + 1] = "Preset: " .. (ns.Text(entry.preset) or "unknown")
+            if ns.Text(entry.playstyle) then
+                local how = "Simulated as: " .. ns.Text(entry.playstyle)
+                if ns.Text(entry.pet) then how = how .. ", pet: " .. ns.Text(entry.pet) end
+                lines[#lines + 1] = how .. " (change it on the Settings page)"
+            end
             lines[#lines + 1] = ""
             lines[#lines + 1] = UI.Color(UI.GOLD, state.stale and "Baseline of your OLD gear, per engine" or "Baseline of your gear, per engine")
             for _, line in ipairs(UI.BaselineLines(entry)) do lines[#lines + 1] = line end

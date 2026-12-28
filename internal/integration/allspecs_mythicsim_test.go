@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"raidiq/internal/engine"
+	"raidiq/internal/engine/mythicsim"
 	"raidiq/internal/gamedata"
 	"raidiq/internal/preset"
 	"raidiq/internal/snapshot"
@@ -188,4 +189,175 @@ func TestMythicSimEveryRotation(t *testing.T) {
 		}
 	}
 	t.Logf("every rotation, 100 iterations:\n%s", strings.Join(table, "\n"))
+}
+
+const mythicPresets = "../../presets/mythicsim/"
+
+type mythicVariant struct {
+	ID, Template, Rotation, Label, Talents, Pet string
+	Default                                     bool
+}
+
+func mythicVariants(t *testing.T) map[string][]mythicVariant {
+	t.Helper()
+	data, err := os.ReadFile(mythicPresets + "variants.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct{ Specs map[string][]mythicVariant }
+	if err := json.Unmarshal(data, &v); err != nil {
+		t.Fatal(err)
+	}
+	return v.Specs
+}
+
+// asTemplate is an engine whose template for key is the given request. The
+// engine looks a template up by spec key, so it gets a folder of its own.
+func asTemplate(t *testing.T, m *mythicsim.Engine, key, rotation string, request []byte) *mythicsim.Engine {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "rotations"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	name := "rotations/" + key + "." + rotation + ".apl.json"
+	apl, err := os.ReadFile(mythicPresets + name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for file, data := range map[string][]byte{name: apl, key + ".request.json": request} {
+		if err := os.WriteFile(filepath.Join(dir, file), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return mythicsim.New(m.Binary, dir)
+}
+
+// Every playstyle must run on its own template, rotation and talents. The gear
+// stays the default playstyle's, so the DPS says nothing about how good it is.
+func TestMythicSimEveryVariant(t *testing.T) {
+	m := mythic(t)
+	db := gamedata.Load()
+	all := mythicVariants(t)
+	if len(all) != len(mythicSpecs) {
+		t.Errorf("variants.json has %d specs, want %d", len(all), len(mythicSpecs))
+	}
+	var table []string
+	for _, spec := range mythicSpecs {
+		key := mythicKey(spec)
+		if len(all[key]) == 0 || !all[key][0].Default || all[key][0].Template != key {
+			t.Errorf("%s: the first playstyle must be the default template", key)
+		}
+		for _, v := range all[key] {
+			t.Run(key+"/"+v.ID, func(t *testing.T) {
+				request, err := os.ReadFile(mythicPresets + v.Template + ".request.json")
+				if err != nil {
+					t.Fatal(err)
+				}
+				s, _ := specSnapshot(t, spec, db)
+				talents := v.Talents
+				if talents == "" { // none published that the engine still takes
+					talents = s.ActiveProfile().Talents.String
+				}
+				for strings.Count(talents, "-") < 2 {
+					talents += "-"
+				}
+				s.ActiveProfile().Talents.String = talents
+				p := genericPreset(t)
+				p.MythicSimRotation = v.Rotation
+				e := asTemplate(t, m, key, v.Rotation, request)
+				req := engine.Request{Snapshot: s, Loadout: s.ActiveProfile().Loadout(), Preset: p, Iterations: 500}
+				a, err := e.Simulate(context.Background(), req)
+				if err != nil {
+					table = append(table, fmt.Sprintf("%-22s %-24s %v", key, v.ID, err))
+					t.Fatal(err)
+				}
+				b, err := e.Simulate(context.Background(), req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if a.DPS <= 0 || a.Iterations != 500 || a.DPS != b.DPS || a.StdDev != b.StdDev {
+					t.Errorf("not real or not repeatable: %+v vs %+v", a, b)
+				}
+				table = append(table, fmt.Sprintf("%-22s %-24s %-24s %8.1f DPS", key, v.ID, v.Rotation, a.DPS))
+			})
+		}
+	}
+	t.Logf("every playstyle, 240 s single target, 500 iterations, default gear:\n%s", strings.Join(table, "\n"))
+}
+
+// The pet the player chose must reach the engine and change the result.
+func TestMythicSimApplyPet(t *testing.T) {
+	m := mythic(t)
+	db := gamedata.Load()
+	type pick struct {
+		pet        string
+		sacrificed bool
+	}
+	run := func(spec [2]string, c pick) float64 {
+		t.Helper()
+		key := mythicKey(spec)
+		data, err := os.ReadFile(mythicPresets + key + ".request.json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var root map[string]any
+		if err := json.Unmarshal(data, &root); err != nil {
+			t.Fatal(err)
+		}
+		player := root["raid"].(map[string]any)["parties"].([]any)[0].(map[string]any)["players"].([]any)[0].(map[string]any)
+		warning, err := mythicsim.ApplyPet(player, c.pet, c.sacrificed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if data, err = json.Marshal(root); err != nil {
+			t.Fatal(err)
+		}
+		s, _ := specSnapshot(t, spec, db)
+		res, err := asTemplate(t, m, key, "default", data).Simulate(context.Background(),
+			engine.Request{Snapshot: s, Loadout: s.ActiveProfile().Loadout(), Preset: genericPreset(t), Iterations: 500})
+		if err != nil {
+			t.Fatalf("%s %+v: %v", key, c, err)
+		}
+		t.Logf("%-22s %-12q sacrificed=%-5v %8.1f DPS  %s", key, c.pet, c.sacrificed, res.DPS, warning)
+		return res.DPS
+	}
+
+	bm := [2]string{"beast_mastery", "HUNTER"}
+	cat, none := run(bm, pick{"", false}), run(bm, pick{"none", false})
+	if run(bm, pick{"cat", false}) != cat {
+		t.Error("the template's own pet by name must give the template's result")
+	}
+	if none >= cat {
+		t.Errorf("no pet: %.1f DPS, Cat: %.1f", none, cat)
+	}
+	for _, pet := range mythicsim.HunterPets[2:] {
+		if dps := run(bm, pick{pet, false}); dps <= none || dps == cat {
+			t.Errorf("%s: %.1f DPS, no pet %.1f, Cat %.1f", pet, dps, none, cat)
+		}
+	}
+
+	affliction := [2]string{"affliction", "WARLOCK"}
+	seen := map[float64]string{}
+	for _, c := range []pick{{"none", false}, {"Imp", false}, {"Voidwalker", false}, {"Succubus", false}, {"Felhunter", false}} {
+		dps := run(affliction, c)
+		if other, ok := seen[dps]; ok {
+			t.Errorf("%s and %s give the same %.1f DPS", c.pet, other, dps)
+		}
+		seen[dps] = c.pet
+	}
+	// Demonology has Demonic Pact; sacrificing instead takes the demon away.
+	demonology := [2]string{"demonology", "WARLOCK"}
+	if out, gone := run(demonology, pick{"Succubus", false}), run(demonology, pick{"Succubus", true}); out == gone {
+		t.Error("sacrificing the demon changes nothing")
+	}
+	run(demonology, pick{"Imp", false})
+
+	for _, pet := range []string{"Felguard", "Cat"} {
+		if _, err := mythicsim.ApplyPet(map[string]any{"warlock": map[string]any{"options": map[string]any{"classOptions": map[string]any{}}}}, pet, false); err == nil {
+			t.Errorf("a warlock's %s must be refused", pet)
+		}
+	}
+	if _, err := mythicsim.ApplyPet(map[string]any{}, "Cat", false); err == nil {
+		t.Error("a class without a pet must be refused")
+	}
 }

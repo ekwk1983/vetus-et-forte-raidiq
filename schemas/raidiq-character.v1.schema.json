@@ -72,6 +72,15 @@
     },
     "stats": { "type": "object", "description": "Character sheet numbers as the client reports them, for checking a sim's own stat calculation. Keys are free-form.", "additionalProperties": { "type": "number" } },
     "knownSpells": { "type": "array", "items": { "type": "integer" } },
+    "preferences": {
+      "type": "object",
+      "description": "Simulation choices the player made in the addon, for things the game does not report. Absent values mean the spec's standard.",
+      "properties": {
+        "playstyle": { "type": "string", "description": "Playstyle id for the character's spec, from the RaidIQ playstyle list." },
+        "pet": { "type": "string", "description": "Hunter pet or warlock demon to simulate, as the engines name it; \"none\" for no pet." },
+        "petSacrificed": { "type": "boolean", "description": "Warlock: the demon is sacrificed before the pull." }
+      }
+    },
     "professions": {
       "type": "array",
       "items": {

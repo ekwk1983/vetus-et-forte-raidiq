@@ -81,12 +81,11 @@ function ns.WornGearHash()
     return ns.GearHash(ns.CollectEquipment())
 end
 
----Whether the results were computed for other gear than the character wears now.
----@return boolean|nil stale nil when the client can't tell the worn gear yet, or the results name no gear
-function ns.ResultsStale(entry)
-    local hash = ns.WornGearHash()
-    if not hash or not ns.String(entry.gearHash) then return nil end
-    return entry.gearHash ~= hash
+---Results are no longer marked stale when the worn gear differs from the simulated gear: players swap gear all
+---the time, and a changed snapshot already shows as NEW SNAPSHOT until it is simulated. Kept so callers stay simple.
+---@return boolean stale always false
+function ns.ResultsStale()
+    return false
 end
 
 ---Signature of the items the player added by hand, the same way the companion writes it.

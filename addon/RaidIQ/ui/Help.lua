@@ -29,7 +29,7 @@ local function HelpText()
         "The strip at the bottom of this window always says what to do next. The Overview page has the same steps "
         .. "as a checklist.")
     Section("When to do it again",
-        "After you change gear or talents, the results are marked STALE. Take a new snapshot and reload, as above. "
+        "After you change gear or talents, take a new snapshot and reload, as above; the Overview says NEW SNAPSHOT until it is simulated. "
         .. "With automatic snapshots on (Settings), only the reload is needed.")
     Section("Reading a result",
         "Each percentage is the change in simulated damage against what you wear now, in that engine.",
@@ -53,8 +53,9 @@ local function HelpText()
         "Check that the companion is running and that its tray menu does not show a problem.",
         "Check that you reloaded after the snapshot, and again after the companion finished.",
         "Every damage spec is simulated. Healers and tanks are not yet and get a NOT SUPPORTED message.",
-        "Each spec is simulated with one standard playstyle (for example weaving for Survival, Sinister Strike for Combat). "
-            .. "If you play another one, treat the results with care.")
+        "Each spec is simulated with its standard playstyle unless you pick another on the Settings page "
+            .. "(for example turret or melee for Survival, Backstab for Combat). Hunters and warlocks can pick their pet there too. "
+            .. "After a change press Sync and reload. A playstyle marked WoWSims only is simulated by that engine alone.")
     return table.concat(lines, "\n")
 end
 

@@ -459,6 +459,7 @@ function ns.BuildSnapshot()
         },
         inventory = inventory,
         professions = CollectProfessions(),
+        preferences = ns.SnapshotPreferences(character.class.file, spec),
         knownSpells = ns.Try(CollectSpells),
         stats = CollectStats(),
     }
@@ -491,6 +492,7 @@ function ns.StoreSnapshot(reason)
     record.name = snapshot.character.name
     record.realm = snapshot.character.realm
     record.class = snapshot.character.class.file
+    record.spec = ns.ActiveProfile(snapshot).spec
     record.snapshotAt = at
     record.gearHash = gearHash
     record.contentHash = contentHash

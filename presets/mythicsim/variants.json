@@ -1,0 +1,976 @@
+{
+  "about": "Written by tools/mkmythicsim. The playstyles MythicSim offers per spec, and the pet names mythicsim.ApplyPet takes besides none.",
+  "pets": {
+    "HUNTER": [
+      "PetNone",
+      "Cat",
+      "WindSerpent",
+      "Wolf",
+      "Bat",
+      "Bear",
+      "Owl",
+      "Boar",
+      "CarrionBird",
+      "Crab",
+      "Crocolisk",
+      "Gorilla",
+      "Hyena",
+      "Raptor",
+      "Scorpid",
+      "Spider",
+      "Tallstrider",
+      "Turtle"
+    ],
+    "WARLOCK": [
+      "NoSummon",
+      "Imp",
+      "Voidwalker",
+      "Succubus",
+      "Felhunter"
+    ]
+  },
+  "specs": {
+    "affliction_warlock": [
+      {
+        "id": "default",
+        "template": "affliction_warlock",
+        "rotation": "default",
+        "label": "Affliction",
+        "talents": "25500020135201351-0050203001-05",
+        "pet": "Imp",
+        "petSacrificed": true,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "demonic_pact",
+        "template": "affliction_warlock",
+        "rotation": "demonic_pact",
+        "label": "Demonic Pact",
+        "talents": "25500020135201351-0050203001-05",
+        "pet": "Imp",
+        "petSacrificed": true,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "ds_ruin",
+        "template": "affliction_warlock",
+        "rotation": "ds_ruin",
+        "label": "DS/Ruin",
+        "talents": "25500020135201351-0050203001-05",
+        "pet": "Imp",
+        "petSacrificed": true,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "shadow_and_flame",
+        "template": "affliction_warlock",
+        "rotation": "destruction_conflag",
+        "label": "Shadow and Flame",
+        "talents": "25500020135201351-0050203001-05",
+        "pet": "Imp",
+        "petSacrificed": true,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      }
+    ],
+    "arcane_mage": [
+      {
+        "id": "default",
+        "template": "arcane_mage",
+        "rotation": "default",
+        "label": "Arcane",
+        "talents": "050205203100311531-525000012001-003",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "fire",
+        "template": "arcane_mage",
+        "rotation": "fire",
+        "label": "Fire",
+        "talents": "050205203100311531-525000012001-003",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "fire_lowrank",
+        "template": "arcane_mage",
+        "rotation": "fire_lowrank",
+        "label": "Fire (low rank)",
+        "talents": "050205203100311531-525000012001-003",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "frost",
+        "template": "arcane_mage",
+        "rotation": "frost",
+        "label": "Frost",
+        "talents": "050205203100311531-525000012001-003",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "frostfire",
+        "template": "arcane_mage",
+        "rotation": "frostfire",
+        "label": "Frostfire hybrid (experimental)",
+        "talents": "050205203100311531-525000012001-003",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      }
+    ],
+    "arms_warrior": [
+      {
+        "id": "default",
+        "template": "arms_warrior",
+        "rotation": "arms",
+        "label": "Arms",
+        "talents": "30303213132215201-55050000011-2",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "automatic",
+        "template": "arms_warrior",
+        "rotation": "default",
+        "label": "Automatic (Arms or Fury)",
+        "talents": "30303213132215201-55050000011-2",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "In practice a Fury rotation: it never casts Mortal Strike."
+      },
+      {
+        "id": "no_reck",
+        "template": "arms_warrior",
+        "rotation": "dps_no_reck",
+        "label": "DPS (No Reck)",
+        "talents": "30303213132215201-55050000011-2",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "In practice a Fury rotation: it never casts Mortal Strike."
+      }
+    ],
+    "assassination_rogue": [
+      {
+        "id": "default",
+        "template": "assassination_rogue",
+        "rotation": "default",
+        "label": "Mutilate",
+        "talents": "00530311251051031-30230302020113",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "hemorrhage",
+        "template": "assassination_rogue",
+        "rotation": "forever_hemorrhage",
+        "label": "Hemorrhage",
+        "talents": "00530311251051031-30230302020113",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "sinister_strike",
+        "template": "assassination_rogue",
+        "rotation": "combat_sinister_strike",
+        "label": "Sinister Strike",
+        "talents": "00530311251051031-30230302020113",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "backstab",
+        "template": "assassination_rogue",
+        "rotation": "combat_backstab",
+        "label": "Backstab",
+        "talents": "00530311251051031-30230302020113",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "venom",
+        "template": "assassination_rogue",
+        "rotation": "venom",
+        "label": "Venom (Ambiwar)",
+        "talents": "",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "The Venom request differs from the Mutilate request of the same day only in talents and rotation. The checkout's only talents for it are of October 2026's trees and the engine refuses them, so none are listed."
+      }
+    ],
+    "balance_druid": [
+      {
+        "id": "default",
+        "template": "balance_druid",
+        "rotation": "default",
+        "label": "Launch",
+        "talents": "5532220115501351--055",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "starfire_no_eclipse",
+        "template": "balance_druid",
+        "rotation": "starfire_no_eclipse",
+        "label": "Starfire (no Eclipse)",
+        "talents": "5532220115501351--055",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      }
+    ],
+    "beast_mastery_hunter": [
+      {
+        "id": "default",
+        "template": "beast_mastery_hunter",
+        "rotation": "default",
+        "label": "Beast Mastery",
+        "talents": "5320001505101251-00530520014",
+        "pet": "Cat",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "mm",
+        "template": "beast_mastery_hunter",
+        "rotation": "mm",
+        "label": "Marksmanship",
+        "talents": "5320001505101251-00530520014",
+        "pet": "Cat",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "sv",
+        "template": "beast_mastery_hunter",
+        "rotation": "sv",
+        "label": "Survival",
+        "talents": "5320001505101251-00530520014",
+        "pet": "Cat",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "melee_weave",
+        "template": "beast_mastery_hunter",
+        "rotation": "melee_weave",
+        "label": "Melee weave (Experimental)",
+        "talents": "5320001505101251-00530520014",
+        "pet": "Cat",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "survival_weave",
+        "template": "beast_mastery_hunter",
+        "rotation": "survival_weave",
+        "label": "Survival weave, Sanctum (Experimental)",
+        "talents": "5320001505101251-00530520014",
+        "pet": "Cat",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "light_weave",
+        "template": "beast_mastery_hunter",
+        "rotation": "survival_light_weave",
+        "label": "Survival light weave, Arc (Experimental)",
+        "talents": "5320001505101251-00530520014",
+        "pet": "Cat",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "melee",
+        "template": "beast_mastery_hunter@melee",
+        "rotation": "sv_melee",
+        "label": "Survival (melee)",
+        "talents": "5320001505101251-00503520014",
+        "pet": "Cat",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Melee at 5 yards with the Cat. The request is the application's of October 2026: older consumables and party buffs than the default's, and it keeps the 1% hit suppression the default's turns off. Its DPS is not comparable with the default's to within a few percent."
+      }
+    ],
+    "combat_rogue": [
+      {
+        "id": "default",
+        "template": "combat_rogue",
+        "rotation": "default",
+        "label": "Sinister Strike",
+        "talents": "00530320250001-320013220201232115-",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "sinister_strike_sweaty",
+        "template": "combat_rogue",
+        "rotation": "combat_sinister_strike_sweaty",
+        "label": "Sinister Strike (Sweaty)",
+        "talents": "00530320250001-320013220201232115-",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "expose_armor",
+        "template": "combat_rogue@expose_armor",
+        "rotation": "combat_sinister_strike_iea",
+        "label": "Improved Expose Armor (SS)",
+        "talents": "",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "The rogue keeps Expose Armor up, so this request has no Sunder Armor from the raid. The checkout's only talents for it are of October 2026's trees and the engine refuses them, so none are listed. The request is the application's of October 2026: older consumables and party buffs than the default's, and it keeps the 1% hit suppression the default's turns off. Its DPS is not comparable with the default's to within a few percent."
+      },
+      {
+        "id": "backstab",
+        "template": "combat_rogue",
+        "rotation": "combat_backstab",
+        "label": "Backstab",
+        "talents": "00530320250001-320013220201232115-",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Needs a dagger in the main hand."
+      },
+      {
+        "id": "backstab_sweaty",
+        "template": "combat_rogue",
+        "rotation": "combat_backstab_sweaty",
+        "label": "Backstab (Sweaty)",
+        "talents": "00530320250001-320013220201232115-",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Needs a dagger in the main hand."
+      },
+      {
+        "id": "mutilate",
+        "template": "combat_rogue",
+        "rotation": "forever_mutilate",
+        "label": "Mutilate",
+        "talents": "00530320250001-320013220201232115-",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "hemorrhage",
+        "template": "combat_rogue",
+        "rotation": "forever_hemorrhage",
+        "label": "Hemorrhage",
+        "talents": "00530320250001-320013220201232115-",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      }
+    ],
+    "demonology_warlock": [
+      {
+        "id": "default",
+        "template": "demonology_warlock",
+        "rotation": "default",
+        "label": "Demonic Pact",
+        "talents": "02-0025003231020301351-0550005003",
+        "pet": "Succubus",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "affliction",
+        "template": "demonology_warlock",
+        "rotation": "affliction",
+        "label": "Affliction",
+        "talents": "02-0025003231020301351-0550005003",
+        "pet": "Succubus",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "ds_ruin",
+        "template": "demonology_warlock",
+        "rotation": "ds_ruin",
+        "label": "DS/Ruin",
+        "talents": "02-0025003231020301351-0550005003",
+        "pet": "Succubus",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "shadow_and_flame",
+        "template": "demonology_warlock",
+        "rotation": "destruction_conflag",
+        "label": "Shadow and Flame",
+        "talents": "02-0025003231020301351-0550005003",
+        "pet": "Succubus",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "fire",
+        "template": "demonology_warlock@fire",
+        "rotation": "demonic_pact_fire",
+        "label": "Fire Demonology (Imp)",
+        "talents": "02-0025003231020301351-0550005003",
+        "pet": "Imp",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Imp out, Voidwalker sacrificed by Demonic Pact. The application's later fire board sacrifices the Succubus (fire damage) and uses a Firestone, but the checkout has it only against five targets, so this is probably low."
+      }
+    ],
+    "destruction_warlock": [
+      {
+        "id": "default",
+        "template": "destruction_warlock",
+        "rotation": "default",
+        "label": "Shadow and Flame",
+        "talents": "2522-0050203001-155030510310005",
+        "pet": "Imp",
+        "petSacrificed": true,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "ds_ruin",
+        "template": "destruction_warlock",
+        "rotation": "ds_ruin",
+        "label": "DS/Ruin",
+        "talents": "2522-0050203001-155030510310005",
+        "pet": "Imp",
+        "petSacrificed": true,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "affliction",
+        "template": "destruction_warlock",
+        "rotation": "affliction",
+        "label": "Affliction",
+        "talents": "2522-0050203001-155030510310005",
+        "pet": "Imp",
+        "petSacrificed": true,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "demonic_pact",
+        "template": "destruction_warlock",
+        "rotation": "demonic_pact",
+        "label": "Demonic Pact",
+        "talents": "2522-0050203001-155030510310005",
+        "pet": "Imp",
+        "petSacrificed": true,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "fire",
+        "template": "destruction_warlock@fire",
+        "rotation": "destruction_fire",
+        "label": "Fire (Incinerate)",
+        "talents": "2522-0050203001-155030510310005",
+        "pet": "Succubus",
+        "petSacrificed": true,
+        "default": false,
+        "note": "Succubus sacrificed (fire damage) and a fire elixir. The checkout has no fire talents: with the default build's, listed here, it is low."
+      }
+    ],
+    "elemental_shaman": [
+      {
+        "id": "default",
+        "template": "elemental_shaman",
+        "rotation": "default",
+        "label": "Default",
+        "talents": "5501331020011351-05500001-05301",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      }
+    ],
+    "enhancement_shaman": [
+      {
+        "id": "default",
+        "template": "enhancement_shaman",
+        "rotation": "default",
+        "label": "Default",
+        "talents": "053303102-053030310051002251-03",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      }
+    ],
+    "feral_druid": [
+      {
+        "id": "default",
+        "template": "feral_druid",
+        "rotation": "default",
+        "label": "Feral",
+        "talents": "050022-55000032023012125001-055",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "simple_vael",
+        "template": "feral_druid",
+        "rotation": "simple_vael",
+        "label": "Simple Vaelastrasz",
+        "talents": "050022-55000032023012125001-055",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Made for the Vaelastrasz fight."
+      }
+    ],
+    "fire_mage": [
+      {
+        "id": "default",
+        "template": "fire_mage",
+        "rotation": "default",
+        "label": "Fire",
+        "talents": "0502052001001-55500001230133031-003",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "fire_lowrank",
+        "template": "fire_mage",
+        "rotation": "fire_lowrank",
+        "label": "Fire (low rank)",
+        "talents": "0502052001001-55500001230133031-003",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "arcane",
+        "template": "fire_mage",
+        "rotation": "arcane",
+        "label": "Arcane",
+        "talents": "0502052001001-55500001230133031-003",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "frost",
+        "template": "fire_mage",
+        "rotation": "frost",
+        "label": "Frost",
+        "talents": "0502052001001-55500001230133031-003",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "frostfire",
+        "template": "fire_mage",
+        "rotation": "frostfire",
+        "label": "Frostfire hybrid (experimental)",
+        "talents": "",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "The application's Frostfire request differs from its Fire request of the same day only in talents and rotation. The checkout's only talents for it are of October 2026's trees and the engine refuses them, so none are listed."
+      }
+    ],
+    "frost_mage": [
+      {
+        "id": "default",
+        "template": "frost_mage",
+        "rotation": "default",
+        "label": "Frost",
+        "talents": "0502052-5-053500030100331251",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "arcane",
+        "template": "frost_mage",
+        "rotation": "arcane",
+        "label": "Arcane",
+        "talents": "0502052-5-053500030100331251",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "fire",
+        "template": "frost_mage",
+        "rotation": "fire",
+        "label": "Fire",
+        "talents": "0502052-5-053500030100331251",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "fire_lowrank",
+        "template": "frost_mage",
+        "rotation": "fire_lowrank",
+        "label": "Fire (low rank)",
+        "talents": "0502052-5-053500030100331251",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "frostfire",
+        "template": "frost_mage",
+        "rotation": "frostfire",
+        "label": "Frostfire hybrid (experimental)",
+        "talents": "0502052-5-053500030100331251",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "The Frostfire build itself has most of its points in Fire; see fire_mage."
+      }
+    ],
+    "fury_warrior": [
+      {
+        "id": "default",
+        "template": "fury_warrior",
+        "rotation": "default",
+        "label": "Automatic (Arms or Fury)",
+        "talents": "30303213102-050530035120100231-2",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "no_reck",
+        "template": "fury_warrior",
+        "rotation": "dps_no_reck",
+        "label": "DPS (No Reck)",
+        "talents": "30303213102-050530035120100231-2",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "arms",
+        "template": "fury_warrior",
+        "rotation": "arms",
+        "label": "Arms",
+        "talents": "30303213102-050530035120100231-2",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      }
+    ],
+    "marksman_hunter": [
+      {
+        "id": "default",
+        "template": "marksman_hunter",
+        "rotation": "default",
+        "label": "Marksmanship",
+        "talents": "5-0053252011501051-50320023",
+        "pet": "PetNone",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "bm",
+        "template": "marksman_hunter",
+        "rotation": "bm",
+        "label": "Beast Mastery",
+        "talents": "5-0053252011501051-50320023",
+        "pet": "PetNone",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "sv",
+        "template": "marksman_hunter",
+        "rotation": "sv",
+        "label": "Survival",
+        "talents": "5-0053252011501051-50320023",
+        "pet": "PetNone",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      },
+      {
+        "id": "melee_weave",
+        "template": "marksman_hunter",
+        "rotation": "melee_weave",
+        "label": "Melee weave (Experimental)",
+        "talents": "5-0053252011501051-50320023",
+        "pet": "PetNone",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "survival_weave",
+        "template": "marksman_hunter",
+        "rotation": "survival_weave",
+        "label": "Survival weave, Sanctum (Experimental)",
+        "talents": "5-0053252011501051-50320023",
+        "pet": "PetNone",
+        "petSacrificed": false,
+        "default": false,
+        "note": "The rotation the default template's own request carries."
+      },
+      {
+        "id": "light_weave",
+        "template": "marksman_hunter",
+        "rotation": "survival_light_weave",
+        "label": "Survival light weave, Arc (Experimental)",
+        "talents": "5-0053252011501051-50320023",
+        "pet": "PetNone",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "melee",
+        "template": "marksman_hunter@melee",
+        "rotation": "sv_melee",
+        "label": "Survival (melee)",
+        "talents": "50032005021-0050552011503051-",
+        "pet": "PetNone",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Melee at 5 yards, no pet. The request is the application's of October 2026: older consumables and party buffs than the default's, and it keeps the 1% hit suppression the default's turns off. Its DPS is not comparable with the default's to within a few percent."
+      }
+    ],
+    "retribution_paladin": [
+      {
+        "id": "default",
+        "template": "retribution_paladin",
+        "rotation": "command",
+        "label": "Seal of Command (slow two-hander)",
+        "talents": "050050002-503-05233301001301351",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "basic",
+        "template": "retribution_paladin",
+        "rotation": "default",
+        "label": "Basic Ret",
+        "talents": "050050002-503-05233301001301351",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "shockadin",
+        "template": "retribution_paladin",
+        "rotation": "shockadin",
+        "label": "Shockadin hybrid (Experimental)",
+        "talents": "05025210221021--0523330110130033",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "The application's Shockadin request differs from the default template only in talents, potion, gear and rotation. Its opener swaps out Manual Crowd Pummeler; RaidIQ simulates no item swap."
+      }
+    ],
+    "shadow_priest": [
+      {
+        "id": "default",
+        "template": "shadow_priest",
+        "rotation": "default",
+        "label": "Shadow",
+        "talents": "00530500103--50042201241302251",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "smite",
+        "template": "shadow_priest",
+        "rotation": "smite",
+        "label": "Smite",
+        "talents": "505030031030001-305051130020003-50002",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "The application's Smite build has most of its points in Discipline, so a priest playing it may not be recognised as Shadow. It differs from the Shadow build of the same day only in talents, rotation and Judgement of the Crusader."
+      }
+    ],
+    "subtlety_rogue": [
+      {
+        "id": "default",
+        "template": "subtlety_rogue",
+        "rotation": "default",
+        "label": "Hemorrhage",
+        "talents": "00530301-320003-005203131321021151",
+        "pet": "",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "backstab",
+        "template": "subtlety_rogue",
+        "rotation": "combat_backstab",
+        "label": "Backstab",
+        "talents": "00530301-320003-005203131321021151",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Needs a dagger in the main hand."
+      },
+      {
+        "id": "backstab_sweaty",
+        "template": "subtlety_rogue",
+        "rotation": "combat_backstab_sweaty",
+        "label": "Backstab (Sweaty)",
+        "talents": "00530301-320003-005203131321021151",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Needs a dagger in the main hand."
+      },
+      {
+        "id": "mutilate",
+        "template": "subtlety_rogue",
+        "rotation": "forever_mutilate",
+        "label": "Mutilate",
+        "talents": "00530301-320003-005203131321021151",
+        "pet": "",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Another spec's rotation, offered by the application for this one; expect it to be low."
+      }
+    ],
+    "survival_hunter": [
+      {
+        "id": "default",
+        "template": "survival_hunter",
+        "rotation": "survival_light_weave",
+        "label": "Survival light weave, Arc (Experimental)",
+        "talents": "-00531500114-530200230050022151",
+        "pet": "PetNone",
+        "petSacrificed": false,
+        "default": true,
+        "note": ""
+      },
+      {
+        "id": "turret",
+        "template": "survival_hunter@turret",
+        "rotation": "sv",
+        "label": "Survival",
+        "talents": "5-005005001-503200230250222151",
+        "pet": "PetNone",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Ranged at 12 yards, no pet. The catalog lists this rotation under the other hunter specs. The request is the application's of October 2026: older consumables and party buffs than the default's, and it keeps the 1% hit suppression the default's turns off. Its DPS is not comparable with the default's to within a few percent."
+      },
+      {
+        "id": "melee",
+        "template": "survival_hunter@melee",
+        "rotation": "default",
+        "label": "Survival (melee)",
+        "talents": "53200005001-005005-5002302300500221",
+        "pet": "Raptor",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Dual wield at 5 yards with a Raptor."
+      },
+      {
+        "id": "melee_first_weave",
+        "template": "survival_hunter@melee",
+        "rotation": "sv_melee_weave",
+        "label": "Melee-first weave (Experimental)",
+        "talents": "53200005001-005005-5002302300500221",
+        "pet": "Raptor",
+        "petSacrificed": false,
+        "default": false,
+        "note": "Run on the melee playstyle's request. The checkout has no talents for it: with the melee build's, listed here, it is very low."
+      },
+      {
+        "id": "melee_weave",
+        "template": "survival_hunter",
+        "rotation": "melee_weave",
+        "label": "Melee weave (Experimental)",
+        "talents": "-00531500114-530200230050022151",
+        "pet": "PetNone",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      },
+      {
+        "id": "survival_weave",
+        "template": "survival_hunter",
+        "rotation": "survival_weave",
+        "label": "Survival weave, Sanctum (Experimental)",
+        "talents": "-00531500114-530200230050022151",
+        "pet": "PetNone",
+        "petSacrificed": false,
+        "default": false,
+        "note": ""
+      }
+    ]
+  }
+}

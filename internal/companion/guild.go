@@ -6,19 +6,35 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"raidiq/internal/guildsync"
 )
 
 // GuildConfig points the companion at the guild's shared store
-// (docs/loot-council.md). With Code, finished results are uploaded. With
-// OfficerCode, everyone's results are also downloaded for the addon's Loot
-// council page.
+// (docs/loot-council.md). Finished results are uploaded and everyone's results
+// are downloaded for the addon's Loot council page, with either code. The
+// officer code only adds the officers' engine update check.
 type GuildConfig struct {
 	URL         string `json:"url"`
 	Code        string `json:"code"`
 	OfficerCode string `json:"officerCode"`
+}
+
+// readCode is the code used to read the guild's results: either one works.
+func (g GuildConfig) readCode() string {
+	if g.OfficerCode != "" {
+		return g.OfficerCode
+	}
+	return g.Code
+}
+
+func (g GuildConfig) role() string {
+	if g.OfficerCode != "" {
+		return "Officer"
+	}
+	return "Raider"
 }
 
 func (g GuildConfig) uploadCode() string {
@@ -132,7 +148,7 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 			uploads = append(uploads, upload{key, stamp, status, m})
 		}
 	}
-	due := g.OfficerCode != "" && (force || time.Since(s.guild.lastFetch) >= guildFetchEvery)
+	due := g.readCode() != "" && (force || time.Since(s.guild.lastFetch) >= guildFetchEvery)
 	if due {
 		s.guild.lastFetch = time.Now()
 	}
@@ -159,7 +175,15 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 		}
 	}
 	if due {
-		members, fetchedAt, err := guildsync.Download(ctx, g.URL, g.OfficerCode)
+		members, fetchedAt, err := guildsync.Download(ctx, g.URL, g.readCode())
+		if err != nil && g.OfficerCode == "" && strings.Contains(err.Error(), "officer code is needed") {
+			// The guild's sheet still runs the earlier script, which lets only officers read. Not a fault of
+			// this raider: uploads work, and the list arrives once the sheet's script is updated.
+			if s.Log != nil {
+				s.Log("guild: the sheet's script does not let raiders read the guild results yet")
+			}
+			return firstErr
+		}
 		if err != nil {
 			if s.Log != nil {
 				s.Log("guild download failed: %v", err)
@@ -170,7 +194,7 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 			return firstErr
 		}
 		s.mu.Lock()
-		s.guildLine = fmt.Sprintf("%s: Officer (results of %d raiders, read %s)", GuildName, len(members), time.Now().Format("15:04"))
+		s.guildLine = fmt.Sprintf("%s: %s (results of %d raiders, read %s)", GuildName, g.role(), len(members), time.Now().Format("15:04"))
 		s.mu.Unlock()
 		s.dataMu.Lock()
 		defer s.dataMu.Unlock()
@@ -182,9 +206,15 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 			if s.Log != nil {
 				s.Log("guild: downloaded results of %d raiders", len(members))
 			}
+			// The file's time says when the player's own results last changed: the window and the on-screen
+			// badge ask for a reload from it. Guild results arriving are not that, so the time is kept.
+			own, had := s.ResultsWrittenAt()
 			if err := s.writeResultsLocked(); err != nil && firstErr == nil {
 				firstErr = err
+			} else if had {
+				_ = os.Chtimes(filepath.Join(s.addonsDir(), "RaidIQ_Results", "Results.lua"), own, own)
 			}
+			s.guildLine += ". New guild results load at your next /reload"
 		}
 	}
 	return firstErr
@@ -193,7 +223,7 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 // guildTable is the guild part of the results file, or nil when this
 // companion does not read guild results.
 func (s *Service) guildTable() map[string]any {
-	if g := s.guildCfg(); g.URL == "" || g.OfficerCode == "" {
+	if g := s.guildCfg(); g.URL == "" || g.readCode() == "" {
 		return nil
 	}
 	s.loadGuild()
@@ -221,13 +251,10 @@ func (s *Service) GuildStatus() string {
 	if g.URL == "" || (g.Code == "" && g.OfficerCode == "") {
 		return "not joined yet: paste your invite below and press Join guild"
 	}
-	if g.OfficerCode == "" {
-		return GuildName + ": Raider (your results are uploaded)"
-	}
 	if s.guildLine != "" {
 		return s.guildLine
 	}
-	return GuildName + ": Officer (guild results not downloaded yet)"
+	return GuildName + ": " + g.role() + " (your results are uploaded; guild results not downloaded yet)"
 }
 
 // JoinGuild applies an invite line: it checks the address and code with the

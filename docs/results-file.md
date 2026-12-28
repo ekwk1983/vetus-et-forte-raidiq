@@ -38,7 +38,7 @@ RaidIQ_Results = {
 | `statusText` | string | One plain sentence to show under the header |
 | `computedAt` | string | UTC time the results were written |
 | `snapshotAt` | string | `snapshotAt` of the snapshot the results belong to |
-| `gearHash` | string | Copied from `RaidIQDB.characters[key].gearHash`; differs from the current hash when results are stale |
+| `gearHash` | string | Copied from `RaidIQDB.characters[key].gearHash`; the gear the results were simulated for (the addon no longer marks results stale from it) |
 | `preset` | string | Name of the simulation preset |
 | `engines` | list | `{ id, name, version, baselineDps, stdErr, iterations }`, one per engine that produced a baseline |
 | `sets` | list of string | Worn sets, ready to show |

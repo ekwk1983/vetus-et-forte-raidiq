@@ -28,6 +28,7 @@ type fakeStore struct {
 	members         map[string]guildsync.Member
 	uploads         int
 	latest          string
+	raidersRead     bool // the current sheet script: either code reads the guild results
 }
 
 func (f *fakeStore) handler(w http.ResponseWriter, r *http.Request) {
@@ -62,7 +63,7 @@ func (f *fakeStore) handler(w http.ResponseWriter, r *http.Request) {
 		f.members[strings.ToLower(req.Member.Name+"-"+req.Member.Realm)] = req.Member
 		answer(map[string]any{"ok": true})
 	case "download":
-		if !officer {
+		if !officer && !f.raidersRead {
 			answer(map[string]any{"ok": false, "error": "the officer code is needed to read the guild results"})
 			return
 		}
@@ -135,8 +136,21 @@ func TestGuildUploadAndOfficerDownload(t *testing.T) {
 
 	// An officer uploads and gets everyone.
 	o := guildService(t, GuildConfig{URL: srv.URL, OfficerCode: "officer-code"})
+	// Guild results arriving are not new results of the player's own: the reload prompt goes by the time of
+	// the results file, so the download keeps it.
+	results := filepath.Join(gamedir.AddOns(o.Cfg.WowDir), "RaidIQ_Results", "Results.lua")
+	if err := o.writeResults(); err != nil {
+		t.Fatal(err)
+	}
+	earlier := time.Now().Add(-time.Hour).Truncate(time.Second)
+	if err := os.Chtimes(results, earlier, earlier); err != nil {
+		t.Fatal(err)
+	}
 	if err := o.guildSync(context.Background(), true); err != nil {
 		t.Fatal(err)
+	}
+	if at, _ := o.ResultsWrittenAt(); !at.Equal(earlier) {
+		t.Errorf("the guild download moved the results file's time from %v to %v", earlier, at)
 	}
 	out, err := os.ReadFile(filepath.Join(gamedir.AddOns(o.Cfg.WowDir), "RaidIQ_Results", "Results.lua"))
 	if err != nil {
@@ -234,4 +248,25 @@ func TestGuildSyncBesideResultWrites(t *testing.T) {
 		_ = s.writeResults()
 	}
 	<-done
+}
+
+// With the current sheet script a raider's code reads the guild results too, so every member gets the Loot
+// council page. (Against the earlier script a raider just gets no list: TestGuildUploadAndOfficerDownload.)
+func TestRaiderReadsGuildResults(t *testing.T) {
+	store := &fakeStore{raider: "raider-code", officer: "officer-code", raidersRead: true, members: map[string]guildsync.Member{
+		"other-wuwu": {Name: "Other", Realm: "Wuwu", Class: "MAGE", Status: "complete"},
+	}}
+	srv := httptest.NewServer(http.HandlerFunc(store.handler))
+	defer srv.Close()
+	s := guildService(t, GuildConfig{URL: srv.URL, Code: "raider-code"})
+	if err := s.guildSync(context.Background(), true); err != nil {
+		t.Fatal(err)
+	}
+	g := s.guildTable()
+	if g == nil || len(g["members"].([]any)) != 2 {
+		t.Fatalf("a raider's results file holds no guild table: %v", g)
+	}
+	if line := s.GuildStatus(); !strings.Contains(line, "Raider (results of 2 raiders") {
+		t.Errorf("status line: %s", line)
+	}
 }

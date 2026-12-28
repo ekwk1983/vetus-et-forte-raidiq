@@ -36,8 +36,8 @@ function setup() {
   if (!/\/exec$/.test(url)) url = 'Paste the Web app URL here after deploying (it ends in /exec), then run invites()';
   cfg.clear();
   cfg.getRange(1, 1, 5, 2).setValues([
-    ['Raider code (give to every raider: lets a companion upload)', props.getProperty('RAIDER_CODE')],
-    ['Officer code (give to officers only: upload and read everyone)', props.getProperty('OFFICER_CODE')],
+    ['Raider code (give to every raider: upload, and read the guild results)', props.getProperty('RAIDER_CODE')],
+    ['Officer code (officers: also get the engine update check)', props.getProperty('OFFICER_CODE')],
     ['Web app URL', url],
     ['To change the codes', 'Run newCodes() from the script editor, then hand out the new ones'],
     ['Privacy', 'Keep this sheet unshared. Companions never see it; they only talk to the script.']
@@ -101,10 +101,8 @@ function doPost(e) {
     var isOfficer = same_(code, officer);
     if (!isOfficer && !same_(code, raider)) return json_({ ok: false, error: 'wrong guild code' });
     if (req.action === 'upload') return json_(upload_(req.member));
-    if (req.action === 'download') {
-      if (!isOfficer) return json_({ ok: false, error: 'the officer code is needed to read the guild results' });
-      return json_(download_());
-    }
+    // Either code reads the guild's results: every member sees the Loot council page.
+    if (req.action === 'download') return json_(download_());
     if (req.action === 'ping') return json_({ ok: true, officer: isOfficer, latest: newest_() });
     return json_({ ok: false, error: 'unknown action' });
   } catch (err) {

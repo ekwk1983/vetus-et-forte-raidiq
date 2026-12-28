@@ -41,6 +41,38 @@ UI.pages.settings = function(page)
         y = y - 30
     end
 
+    -- How the character is simulated. Shown for the class and spec of the last snapshot.
+    Heading("Simulation")
+    local classFile = ns.String(select(2, UnitClass("player")))
+    local function SpecKey() return ns.SpecKey(classFile, ns.String(ns.CharacterRecord().spec)) end
+    local function Changed()
+        ns.Print("Saved. Press Sync, then reload, so the companion simulates you this way.")
+    end
+    local playstyle = UI.CreateDropdown(page, 470, "Playstyle", function() return ns.PlaystyleOptions(SpecKey()) end, function(value)
+        ns.SetPlaystyle(SpecKey(), value)
+        Changed()
+    end)
+    playstyle:SetPoint("TOPLEFT", 0, y)
+    y = y - 30
+    local pet, sacrificed
+    if ns.PetList(classFile) then
+        pet = UI.CreateDropdown(page, 300, classFile == "WARLOCK" and "Demon" or "Pet", function() return ns.PetOptions(classFile) end, function(value)
+            ns.Preferences().pet = value ~= "" and value or nil
+            Changed()
+        end)
+        pet:SetPoint("TOPLEFT", 0, y)
+        y = y - 30
+        if classFile == "WARLOCK" then
+            sacrificed = UI.CreateToggle(page, "I sacrifice my demon before the pull", 470, function(on)
+                ns.Preferences().petSacrificed = on or nil
+                Changed()
+            end)
+            sacrificed:SetPoint("TOPLEFT", 0, y)
+            y = y - 30
+        end
+    end
+    y = y - 10
+
     Heading("Snapshots")
     Toggle("autoSnapshot", "Take a snapshot automatically when gear, talents or bags change")
     Toggle("scanBags", "Include gear from your bags in snapshots and exports")
@@ -86,6 +118,10 @@ UI.pages.settings = function(page)
 
     function page:Refresh()
         for key, toggle in pairs(toggles) do toggle:SetOn(settings[key]) end
+        local entry = ns.ChosenPlaystyle(SpecKey())
+        playstyle:SetValue((entry and not entry.default) and entry.id or "")
+        if pet then pet:SetValue(ns.String(ns.Preferences().pet) or "") end
+        if sacrificed then sacrificed:SetOn(ns.Preferences().petSacrificed and true or false) end
         filter:SetValue(UI.VerdictFilter(settings.upgradesFilter))
         local scale = UI.Scale(settings.windowScale)
         local limit = ""

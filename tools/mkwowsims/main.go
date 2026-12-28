@@ -5,8 +5,10 @@
 //
 //	go run -tags with_db ./tools/mkwowsims        (from the repo root)
 //
-// It writes presets/wowsims/<key>.settings.json, presets/wowsims/SOURCES.md and
-// the synthetic fixtures testdata/specs/<key>.raidiq.json. Nothing in a
+// It writes presets/wowsims/<key>.settings.json for each spec's standard build,
+// presets/wowsims/<key>@<id>.settings.json for every other one, the list
+// presets/wowsims/builds.json, presets/wowsims/SOURCES.md and the synthetic
+// fixtures testdata/specs/<key>.raidiq.json. Nothing in a
 // template is typed in here: this file only says which published build stands
 // for which spec, and repeats how the site applies a build. Where a rule of
 // the site lives in TypeScript, `guard` checks that the line it was taken from
@@ -29,6 +31,7 @@ import (
 	"github.com/wowsims/forever/sim/core/stats"
 	"github.com/wowsims/forever/sim/rogue"
 	"github.com/wowsims/forever/sim/siml"
+	warlocksim "github.com/wowsims/forever/sim/warlock"
 	"google.golang.org/protobuf/encoding/protojson"
 	googleProto "google.golang.org/protobuf/proto"
 
@@ -48,12 +51,22 @@ const (
 // source says where one spec's template comes from.
 type source struct {
 	class, spec string // as the addon reports them: MAGE, fire
-	build       string // the project's own name of the chosen build
+	id          string // "default", or the id after the @ in the template's name
+	label       string // the project's own name of the build, as presets.ts writes it
+	build       string // the same, with the gear tier where the project has several
 	choice      string // why that build
 	make        func(*maker) (*proto.IndividualSimSettings, error)
 }
 
 func (s source) key() string { return wowsims.SpecKey(s.class, s.spec) }
+
+// template is the name of the settings file, without its extension.
+func (s source) template() string {
+	if s.id == "default" {
+		return s.key()
+	}
+	return s.key() + "@" + s.id
+}
 
 // maker collects the provenance while a template is made.
 type maker struct {
@@ -75,26 +88,125 @@ func (m *maker) note(format string, args ...any) {
 }
 
 var sources = []source{
-	{"DRUID", "balance", "Default", "The spec has one build, `DefaultBuild`, which is defaults.siml.", fromSiml("druid/balance/defaults.siml")},
-	{"DRUID", "feral", "Cat", "The defaults of the feralcat page. The project publishes no build object for it.", feralCat},
-	{"HUNTER", "beast_mastery", "BM", "The project's only Beast Mastery build (turret with hawks). presets.ts says Beast Mastery deals more damage shooting from range.", hunter("bm.siml")},
-	{"HUNTER", "marksman", "MM", "The project's only Marksmanship build (turret).", hunter("mm.siml")},
-	{"HUNTER", "survival", "SV Weave", "First of `Builds`, and the hunter page's own default (same talents, gear and playstyle in defaults.siml). SV (turret) and SV Melee also exist.", hunter("sv_weave.siml")},
-	{"MAGE", "arcane", "Arcane", "The mage page's default talents and rotation. `ArcaneFireBuild` also exists.", tsBuild("mage/dps", "mage", "ArcaneBuild", nil)},
-	{"MAGE", "fire", "Fire", "The build named Fire. `FFBBuild` (Frostfire Bolt) is a separate build.", tsBuild("mage/dps", "mage", "FireBuild", nil)},
-	{"MAGE", "frost", "Frost Incin", "First of the two Frost builds; the Go test suite's FrostTalents are close to it. `FrostMedBuild` differs in talents only. The project marks neither as the default.", tsBuild("mage/dps", "mage", "FrostIncinBuild", nil)},
-	{"PALADIN", "retribution", "Unsealed Wrath", "defaults.siml (which uses builds/unsealed_wrath.siml) with apls/default.apl.siml.", retribution},
-	{"PRIEST", "shadow", "Shadow", "The spec has one build, `ShadowBuild`, which is defaults.siml.", fromSiml("priest/dps/defaults.siml")},
-	{"ROGUE", "assassination", "Mutilate, Pre-raid", "The project's only Mutilate talents. Pre-raid tier, as the page's default gear is.", tsBuild("rogue/dps", "rogue", "PRESET_BUILD_MUTILATE_ASN", rogueRotation)},
-	{"ROGUE", "combat", "Combat Sinister Strike, Pre-raid", "The rogue page's default talents and gear. Combat Backstab and Combat Venom also exist.", tsBuild("rogue/dps", "rogue", "PRESET_BUILD_COMBAT_SS", rogueRotation)},
-	{"ROGUE", "subtlety", "Subtlety Death Mark, Pre-raid", "The project's only Subtlety build group (Hemorrhage, no Slice and Dice). Hemo Seal Fate has most points in Assassination.", tsBuild("rogue/dps", "rogue", "PRESET_BUILD_SUB_HEMO", rogueRotation)},
-	{"SHAMAN", "elemental", "Default", "The spec has one build, `DefaultBuild`, which is defaults.siml.", fromSiml("shaman/elemental/defaults.siml")},
-	{"SHAMAN", "enhancement", "Default", "The spec has one build, `DefaultBuild`, which is defaults.siml.", fromSiml("shaman/enhancement/defaults.siml")},
-	{"WARLOCK", "affliction", "Aff (Wrack)", "The project's only Affliction build.", warlock("aff_wrack")},
-	{"WARLOCK", "demonology", "Demo (Fire Brand)", "The warlock page's default (`DefaultSimpleRotation`). Demo (Shadow Brand) also exists.", warlock("demo_fire_brand")},
-	{"WARLOCK", "destruction", "Destro", "The project's only Destruction build.", warlock("destro")},
-	{"WARRIOR", "arms", "Arms, BiS", "The page's default gear is the BiS tier; this is its Arms build.", tsBuild("warrior/dps", "dpsWarrior", "BiSArmsBuild", warriorRotation)},
-	{"WARRIOR", "fury", "Fury, BiS", "The page's default gear and talents. Fury 2H is commented out in the project.", tsBuild("warrior/dps", "dpsWarrior", "BiSFuryBuild", warriorRotation)},
+	{"DRUID", "balance", "default", "Default", "Default", "The spec has one build, `DefaultBuild`, which is defaults.siml.", fromSiml("druid/balance/defaults.siml")},
+	{"DRUID", "feral", "default", "Cat", "Cat", "The defaults of the feralcat page. The project publishes no build object for it.", feralCat},
+	{"HUNTER", "beast_mastery", "default", "BM", "BM", "The project's only Beast Mastery build (turret with hawks). presets.ts says Beast Mastery deals more damage shooting from range.", hunter("bm.siml", "")},
+	{"HUNTER", "marksman", "default", "MM", "MM", "The project's only Marksmanship build (turret).", hunter("mm.siml", "")},
+	{"HUNTER", "survival", "default", "SV Weave", "SV Weave", "First of `Builds`, and the hunter page's own default (same talents, gear and playstyle in defaults.siml). SV (turret) and SV Melee also exist.", hunter("sv_weave.siml", "")},
+	{"MAGE", "arcane", "default", "Arcane", "Arcane", "The mage page's default talents and rotation. `ArcaneFireBuild` also exists.", tsBuild("mage/dps", "mage", "ArcaneBuild", nil)},
+	{"MAGE", "fire", "default", "Fire", "Fire", "The build named Fire. `FFBBuild` (Frostfire Bolt) is a separate build.", tsBuild("mage/dps", "mage", "FireBuild", nil)},
+	{"MAGE", "frost", "default", "Frost Incin", "Frost Incin", "First of the two Frost builds; the Go test suite's FrostTalents are close to it. `FrostMedBuild` differs in talents only. The project marks neither as the default.", tsBuild("mage/dps", "mage", "FrostIncinBuild", nil)},
+	{"PALADIN", "retribution", "default", "Unsealed Wrath", "Unsealed Wrath", "defaults.siml (which uses builds/unsealed_wrath.siml) with apls/default.apl.siml.", retribution},
+	{"PRIEST", "shadow", "default", "Shadow", "Shadow", "The spec has one build, `ShadowBuild`, which is defaults.siml.", fromSiml("priest/dps/defaults.siml")},
+	{"ROGUE", "assassination", "default", "Mutilate", "Mutilate, Pre-raid", "The project's only Mutilate talents. Pre-raid tier, as the page's default gear is.", tsBuild("rogue/dps", "rogue", "PRESET_BUILD_MUTILATE_ASN", rogueRotation)},
+	{"ROGUE", "combat", "default", "Combat Sinister Strike", "Combat Sinister Strike, Pre-raid", "The rogue page's default talents and gear. Combat Backstab and Combat Venom also exist.", tsBuild("rogue/dps", "rogue", "PRESET_BUILD_COMBAT_SS", rogueRotation)},
+	{"ROGUE", "subtlety", "default", "Subtlety Death Mark", "Subtlety Death Mark, Pre-raid", "The project's only Subtlety build group (Hemorrhage, no Slice and Dice). Hemo Seal Fate has most points in Assassination.", tsBuild("rogue/dps", "rogue", "PRESET_BUILD_SUB_HEMO", rogueRotation)},
+	{"SHAMAN", "elemental", "default", "Default", "Default", "The spec has one build, `DefaultBuild`, which is defaults.siml.", fromSiml("shaman/elemental/defaults.siml")},
+	{"SHAMAN", "enhancement", "default", "Default", "Default", "The spec has one build, `DefaultBuild`, which is defaults.siml.", fromSiml("shaman/enhancement/defaults.siml")},
+	{"WARLOCK", "affliction", "default", "Aff (Wrack)", "Aff (Wrack)", "The project's only Affliction build.", warlock("aff_wrack")},
+	{"WARLOCK", "demonology", "default", "Demo (Fire Brand)", "Demo (Fire Brand)", "The warlock page's default (`DefaultSimpleRotation`). Demo (Shadow Brand) also exists.", warlock("demo_fire_brand")},
+	{"WARLOCK", "destruction", "default", "Destro", "Destro", "The project's only Destruction build.", warlock("destro")},
+	{"WARRIOR", "arms", "default", "Arms", "Arms, BiS", "The page's default gear is the BiS tier; this is its Arms build.", tsBuild("warrior/dps", "dpsWarrior", "BiSArmsBuild", warriorRotation)},
+	{"WARRIOR", "fury", "default", "Fury", "Fury, BiS", "The page's default gear and talents. Fury 2H is commented out in the project.", tsBuild("warrior/dps", "dpsWarrior", "BiSFuryBuild", warriorRotation)},
+
+	// Every other build the project publishes. Gear tiers of one build are not listed: the player's own gear is used.
+	{"HUNTER", "beast_mastery", "turret", "Turret", "BM with the Turret rotation", rotationPreset, hunter("bm.siml", "turret")},
+	{"HUNTER", "beast_mastery", "turret_multi", "Turret (Multi-Shot)", "BM with the Turret (Multi-Shot) rotation", rotationPreset, hunter("bm.siml", "turret_multi")},
+	{"HUNTER", "marksman", "turret_multi", "Turret (Multi-Shot)", "MM with the Turret (Multi-Shot) rotation", rotationPreset, hunter("mm.siml", "turret_multi")},
+	{"HUNTER", "survival", "turret", "SV", "SV", "A build of `Builds`: Survival at range.", hunter("sv.siml", "")},
+	{"HUNTER", "survival", "turret_multi", "Turret (Multi-Shot)", "SV with the Turret (Multi-Shot) rotation", rotationPreset, hunter("sv.siml", "turret_multi")},
+	{"HUNTER", "survival", "melee", "SV Melee", "SV Melee", "A build of `Builds`: dual wield in melee range, with a pet.", hunter("sv_melee.siml", "")},
+	{"HUNTER", "survival", "normal_weave", "Melee Weave (Normal)", "SV Weave with the Melee Weave (Normal) rotation", rotationPreset, hunter("sv_weave.siml", "normal_weave")},
+	{"HUNTER", "survival", "clean_weave", "Clean Weave", "SV Weave with the Clean Weave rotation", rotationPreset, hunter("sv_weave.siml", "clean_weave")},
+	{"MAGE", "arcane", "arcane_fire", "Arcane Fire", "Arcane Fire", "A build of the mage page.", tsBuild("mage/dps", "mage", "ArcaneFireBuild", nil)},
+	{"MAGE", "fire", "frostfire", "FFB", "FFB", "A build of the mage page (Frostfire Bolt).", tsBuild("mage/dps", "mage", "FFBBuild", nil)},
+	{"MAGE", "frost", "frost_med", "Frost Med", "Frost Med", "The second Frost build of the mage page.", tsBuild("mage/dps", "mage", "FrostMedBuild", nil)},
+	{"PALADIN", "retribution", "holy_shock", "Holy Shock", "Holy Shock", "The page's second build, with the rotation the site picks for Holy Shock talents.", retributionBuild("holy_shock.siml", "holy_shock")},
+	{"PALADIN", "retribution", "sor_sof", "Unsealed Wrath SoR/SoF", "Unsealed Wrath with the Unsealed Wrath SoR/SoF rotation", rotationPreset, retributionBuild("unsealed_wrath.siml", "uw_sor_sof")},
+	{"ROGUE", "assassination", "hemo_seal_fate", "Hemo Seal Fate", "Hemo Seal Fate, Pre-raid", "A build group of the rogue page. Most of its points are in Assassination.", tsBuild("rogue/dps", "rogue", "PRESET_BUILD_HEMO_SF", rogueRotation)},
+	{"ROGUE", "combat", "backstab", "Combat Backstab", "Combat Backstab, Pre-raid", "A build group of the rogue page.", tsBuild("rogue/dps", "rogue", "PRESET_BUILD_COMBAT_BS", rogueRotation)},
+	{"ROGUE", "combat", "venom", "Combat Venom", "Combat Venom, Pre-raid", "A build group of the rogue page.", tsBuild("rogue/dps", "rogue", "PRESET_BUILD_COM_VEN", rogueRotation)},
+	{"ROGUE", "subtlety", "slice", "Death Mark with Slice", "Subtlety Death Mark, Pre-raid, with the Death Mark with Slice talents", "The page publishes these talents without a build of their own, and turns Slice and Dice on for them.", rogueSlice},
+	{"WARLOCK", "demonology", "shadow_brand", "Demo (Shadow Brand)", "Demo (Shadow Brand)", "A build of the warlock page.", warlock("demo_shadow_brand")},
+}
+
+const rotationPreset = "A rotation the page offers as a preset of its own. The project publishes it apart from the build it is laid on here."
+
+// The presets.ts of a source, which holds its label.
+func (s source) presets() string {
+	dir := map[string]string{"DRUID": "druid/balance", "HUNTER": "hunter/dps", "MAGE": "mage/dps", "PALADIN": "paladin/retribution", "PRIEST": "priest/dps",
+		"ROGUE": "rogue/dps", "SHAMAN": "shaman/" + s.spec, "WARLOCK": "warlock/dps", "WARRIOR": "warrior/dps"}[s.class]
+	if s.spec == "feral" {
+		dir = "druid/feralcat"
+	}
+	return specsDir + "/" + dir + "/presets.ts"
+}
+
+// buildEntry is one line of builds.json.
+type buildEntry struct {
+	ID       string `json:"id"`
+	Template string `json:"template"`
+	Label    string `json:"label"`
+	Talents  string `json:"talents"`
+	// Pet is the demon or pet that counts once the engine has settled a
+	// sacrifice: the one out, or the one sacrificed when none is out.
+	Pet           string `json:"pet"`
+	PetSacrificed bool   `json:"petSacrificed"`
+	Default       bool   `json:"default"`
+	// SameAsDefault: the build differs from the default in talents and gear
+	// only, which RaidIQ takes from the player, so picking it changes nothing.
+	SameAsDefault bool   `json:"sameAsDefault"`
+	Note          string `json:"note"`
+}
+
+// petOf reads the pet of a template, by the rules of resolveSacrifice in sim/warlock/warlock.go.
+func petOf(p *proto.Player) (pet string, sacrificed bool, note string) {
+	if h := p.GetHunter().GetOptions().GetClassOptions(); h != nil {
+		if h.PetType == proto.HunterOptions_PetNone || h.PetUptime <= 0 {
+			return "", false, "No pet."
+		}
+		return h.PetType.String(), false, ""
+	}
+	w := p.GetWarlock().GetOptions().GetClassOptions()
+	if w == nil {
+		return "", false, ""
+	}
+	t := &proto.WarlockTalents{}
+	(&core.Character{}).FillTalentsProto(t.ProtoReflect(), p.TalentsString, warlocksim.TalentTreeSizes)
+	out, gone := w.Summon, w.SacrificedDemon
+	switch {
+	case !t.DemonicSacrifice:
+		gone = proto.WarlockOptions_NoSummon
+	case gone != proto.WarlockOptions_NoSummon && !t.DemonicPact:
+		return gone.String(), true, fmt.Sprintf("%s is sacrificed and no demon is out.", gone)
+	}
+	if out == proto.WarlockOptions_NoSummon {
+		return "", false, "No demon."
+	}
+	if gone != proto.WarlockOptions_NoSummon && gone != out {
+		note = fmt.Sprintf("%s is out and %s is sacrificed (Demonic Pact).", out, gone)
+	}
+	return out.String(), false, note
+}
+
+// petNames lists the values of a proto enum except its zero value, no pet.
+func petNames(names map[int32]string) []string {
+	var out []string
+	for i := int32(1); names[i] != ""; i++ {
+		out = append(out, names[i])
+	}
+	if len(out) != len(names)-1 {
+		log.Fatalf("the pet enum has gaps: %v", names)
+	}
+	return out
+}
+
+// bare is a template without what RaidIQ replaces with the player's own.
+func bare(settings *proto.IndividualSimSettings) *proto.IndividualSimSettings {
+	c := googleProto.Clone(settings).(*proto.IndividualSimSettings)
+	p := c.Player
+	p.TalentsString, p.Equipment, p.Race, p.Profession1, p.Profession2 = "", nil, 0, 0, 0
+	return c
 }
 
 func main() {
@@ -110,19 +222,38 @@ func main() {
 		"`engines/wowsims-forever`. Every value is read from those files when the generator runs.\n" +
 		"RaidIQ replaces race, name, talents, gear and professions with the player's own, and the\n" +
 		"fight length with the preset's. Everything else below is what the player is simulated with.\n")
+	defaults := map[string]*proto.IndividualSimSettings{}
+	builds := map[string][]buildEntry{}
 	for _, s := range sources {
 		m := &maker{ts: reader}
 		settings, err := s.make(m)
 		if err != nil {
-			log.Fatalf("%s: %v", s.key(), err)
+			log.Fatalf("%s: %v", s.template(), err)
 		}
 		check(verify(s, settings))
-		check(os.WriteFile(templateDir+"/"+s.key()+".settings.json", indented(settings), 0o644))
-		fixture, err := makeFixture(db, s, settings)
-		if err != nil {
-			log.Fatalf("%s: fixture: %v", s.key(), err)
+		check(guard(s.presets(), "'"+s.label+"'"))
+		_, _, spec := talentPoints(s.class, settings.Player.TalentsString)
+		if spec != s.spec {
+			log.Fatalf("%s: the talents make the addon report %s", s.template(), spec)
 		}
-		check(os.WriteFile(fixtureDir+"/"+s.key()+".raidiq.json", fixture, 0o644))
+		check(os.WriteFile(templateDir+"/"+s.template()+".settings.json", indented(settings), 0o644))
+		if s.id == "default" {
+			defaults[s.key()] = settings
+			fixture, err := makeFixture(db, s, settings)
+			if err != nil {
+				log.Fatalf("%s: fixture: %v", s.key(), err)
+			}
+			check(os.WriteFile(fixtureDir+"/"+s.key()+".raidiq.json", fixture, 0o644))
+		}
+		pet, sacrificed, note := petOf(settings.Player)
+		e := buildEntry{ID: s.id, Template: s.template(), Label: s.label, Talents: settings.Player.TalentsString, Pet: pet, PetSacrificed: sacrificed,
+			Default: s.id == "default", SameAsDefault: s.id != "default" && googleProto.Equal(bare(settings), bare(defaults[s.key()]))}
+		e.Note = strings.TrimSpace(strings.ReplaceAll(s.choice, "`", "") + " " + note)
+		if e.SameAsDefault {
+			e.Note += " Differs from the default in talents and gear only, which come from the player, so the result is the same."
+			m.note("Differs from the default template in talents and gear only, so it simulates a player the same way.")
+		}
+		builds[s.key()] = append(builds[s.key()], e)
 
 		p := settings.Player
 		if mob := settings.Encounter.Targets[0].MobType; mob != 0 {
@@ -131,16 +262,23 @@ func main() {
 		if slices.ContainsFunc(p.GetItemSwap().GetItems(), func(it *proto.ItemSpec) bool { return it.GetId() != 0 }) {
 			m.note("The file holds a weapon swap set, which has no effect: RaidIQ turns item swapping off for every spec.")
 		}
-		fmt.Fprintf(&doc, "\n## %s\n\n- Build: %s\n- Why: %s\n- Talents: `%s`\n- Race and professions of the fixture: %s, %s, %s\n- Files:\n",
-			s.key(), s.build, s.choice, p.TalentsString, raceName(p.Race), p.Profession1, p.Profession2)
+		fmt.Fprintf(&doc, "\n## %s\n\n- Build: %s\n- Why: %s\n- Talents: `%s`\n- Race and professions: %s, %s, %s\n- Files:\n",
+			s.template(), s.build, s.choice, p.TalentsString, raceName(p.Race), p.Profession1, p.Profession2)
 		for _, f := range m.files {
 			fmt.Fprintf(&doc, "  - `%s`\n", f)
 		}
 		for _, n := range m.notes {
 			fmt.Fprintf(&doc, "- Note: %s\n", n)
 		}
-		fmt.Printf("%-24s %s\n", s.key(), s.build)
+		fmt.Printf("%-36s %s\n", s.template(), s.build)
 	}
+	list, err := json.MarshalIndent(map[string]any{
+		"about":  "Written by tools/mkwowsims. Every build of the WoWSims project per spec, and the pet names wowsims.ApplyPet takes besides none.",
+		"builds": builds,
+		"pets":   map[string][]string{"HUNTER": petNames(proto.HunterOptions_PetType_name), "WARLOCK": petNames(proto.WarlockOptions_Summon_name)},
+	}, "", "  ")
+	check(err)
+	check(os.WriteFile(templateDir+"/builds.json", append(list, '\n'), 0o644))
 	check(os.WriteFile(templateDir+"/SOURCES.md", []byte(doc.String()), 0o644))
 }
 
@@ -257,7 +395,9 @@ func retribution(m *maker) (*proto.IndividualSimSettings, error) {
 	return f.Settings, errors.Join(m.usedFiles(dir+"defaults.siml"), m.usedFiles(dir+"apls/default.apl.siml"))
 }
 
-func hunter(build string) func(*maker) (*proto.IndividualSimSettings, error) {
+// hunter lays a build over the page's defaults. apl names a rotation preset to
+// run in place of the build's own.
+func hunter(build, apl string) func(*maker) (*proto.IndividualSimSettings, error) {
 	return func(m *maker) (*proto.IndividualSimSettings, error) {
 		dir := specsDir + "/hunter/dps/"
 		base, err := fromSiml("hunter/dps/defaults.siml")(m)
@@ -268,8 +408,45 @@ func hunter(build string) func(*maker) (*proto.IndividualSimSettings, error) {
 		if err != nil {
 			return nil, err
 		}
+		if apl != "" {
+			if b.Player.Rotation, err = m.aplFile(dir + "apls/" + apl + ".apl.siml"); err != nil {
+				return nil, err
+			}
+		}
 		m.used(dir + "presets.ts")
 		m.note("The build is laid over defaults.siml, which gives race, professions, buffs, debuffs and encounter.")
+		return base, applyBuild(base, b)
+	}
+}
+
+// aplFile reads the rotation of an .apl.siml file.
+func (m *maker) aplFile(path string) (*proto.APLRotation, error) {
+	f, err := m.siml(path)
+	if err != nil {
+		return nil, err
+	}
+	return f.Rotation(), m.usedFiles(path)
+}
+
+// retributionBuild lays a build and a rotation over the page's defaults. The
+// site sets the rotation's variables from the simple rotation of defaults.siml,
+// whose values the rotation files hold already.
+func retributionBuild(build, apl string) func(*maker) (*proto.IndividualSimSettings, error) {
+	return func(m *maker) (*proto.IndividualSimSettings, error) {
+		dir := specsDir + "/paladin/retribution/"
+		base, err := fromSiml("paladin/retribution/defaults.siml")(m)
+		if err != nil {
+			return nil, err
+		}
+		b, err := fromSiml("paladin/retribution/builds/" + build)(m)
+		if err != nil {
+			return nil, err
+		}
+		if b.Player.Rotation, err = m.aplFile(dir + "apls/" + apl + ".apl.siml"); err != nil {
+			return nil, err
+		}
+		m.used(dir + "presets.ts")
+		m.note("The rotation's variables keep the values of apls/%s.apl.siml; the preset overrides `Has assigned judgement`.", apl)
 		return base, applyBuild(base, b)
 	}
 }
@@ -658,6 +835,33 @@ func rogueRotation(m *maker, dir string, simple map[string]any, talents string) 
 	return rot, nil
 }
 
+// rogueSlice is the Subtlety build with the talents preset that takes Improved
+// Slice and Dice, for which the page turns Slice and Dice on (derivedSettings).
+func rogueSlice(m *maker) (*proto.IndividualSimSettings, error) {
+	const dir = "rogue/dps"
+	settings, err := tsBuild(dir, "rogue", "PRESET_BUILD_SUB_HEMO", rogueRotation)(m)
+	if err != nil {
+		return nil, err
+	}
+	presets, err := m.ts.file(specsDir + "/" + dir + "/presets.ts")
+	if err != nil {
+		return nil, err
+	}
+	v, err := presets.constant("TALENTS_SUB_WITH_SLICE")
+	if err != nil {
+		return nil, err
+	}
+	talents, err := member(v, []string{"data"})
+	if err != nil {
+		return nil, err
+	}
+	m.notes = m.notes[:len(m.notes)-1] // the rotation is made again with the page's Slice and Dice rule
+	m.note("Talents are `TALENTS_SUB_WITH_SLICE` of presets.ts.")
+	settings.Player.TalentsString = talents.(string)
+	settings.Player.Rotation, err = rogueRotation(m, dir, map[string]any{"useSliceAndDice": true}, talents.(string))
+	return settings, err
+}
+
 // warriorRotation is `simpleRotation` of warrior/dps/spec.ts.
 func warriorRotation(m *maker, dir string, simple map[string]any, _ string) (*proto.APLRotation, error) {
 	sunder, _ := simple["sunderArmor"].(enumValue)
@@ -776,6 +980,21 @@ var factions = map[proto.Race]string{
 	proto.Race_RaceTroll: "Horde", proto.Race_RaceWindshaperSkyborne: "Horde",
 }
 
+// talentPoints gives a talents string with all three trees, the points in each,
+// and the spec the addon would report: the first tree with the most points.
+func talentPoints(class, talents string) (string, []int, string) {
+	points := []int{0, 0, 0}
+	for i, tree := range strings.Split(talents, "-") {
+		for _, c := range tree {
+			points[i] += int(c - '0')
+		}
+	}
+	for strings.Count(talents, "-") < 2 { // the project drops empty trees at the end; the snapshot format wants all three
+		talents += "-"
+	}
+	return talents, points, specTrees[class][slices.Index(points, slices.Max(points))]
+}
+
 // makeFixture writes a template's own gear, talents, race and professions as a
 // character snapshot. Names come from the game data.
 func makeFixture(db *gamedata.DB, s source, settings *proto.IndividualSimSettings) ([]byte, error) {
@@ -795,16 +1014,7 @@ func makeFixture(db *gamedata.DB, s source, settings *proto.IndividualSimSetting
 		}
 		gear[snapshot.Slots[i]] = e
 	}
-	points := []int{0, 0, 0}
-	for i, tree := range strings.Split(p.TalentsString, "-") {
-		for _, c := range tree {
-			points[i] += int(c - '0')
-		}
-	}
-	talents := p.TalentsString
-	for strings.Count(talents, "-") < 2 { // the project drops empty trees at the end; the snapshot format wants all three
-		talents += "-"
-	}
+	talents, points, _ := talentPoints(s.class, p.TalentsString)
 	snap := &snapshot.Snapshot{
 		Schema: snapshot.SchemaName, SchemaVersion: snapshot.SchemaVersion, SnapshotAt: "2026-12-28T00:00:00Z",
 		AddonVersion: "synthetic-fixture", Source: "manual", Client: snapshot.Client{Flavor: "forever"},
@@ -821,11 +1031,6 @@ func makeFixture(db *gamedata.DB, s source, settings *proto.IndividualSimSetting
 	}
 	if err := snap.Validate(); err != nil {
 		return nil, err
-	}
-	// The spec the addon would report is the tree with the most points.
-	most := slices.Index(points, slices.Max(points))
-	if want := specTrees[s.class][most]; want != s.spec {
-		return nil, fmt.Errorf("the talents %s (%v) make the addon report %s", talents, points, want)
 	}
 	data, err := json.MarshalIndent(snap, "", "  ")
 	return append(data, '\n'), err

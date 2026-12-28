@@ -18,8 +18,8 @@ local HAS_FIGURES, NO_FIGURES, NOT_SIMULATED = 1, 2, 3
 
 local NOT_SET_UP = UI.Color(UI.GOLD, "No guild results yet")
     .. "\n\nPick an item here and see every raider's own simulated result for it side by side."
-    .. "\n\nGuild results appear here once you have joined as an officer in the RaidIQ companion (paste the "
-    .. "officer invite into its Guild invite field, press Join guild, then Sync guild now). Then press Reload guild results."
+    .. "\n\nGuild results appear here once you have joined the guild in the RaidIQ companion (paste your "
+    .. "invite into its Guild invite field, press Join guild, then Sync guild now). Then press Reload guild results."
     .. "\n\nYour own figures for an item are on the Upgrades page and in its tooltip."
 
 --------------------------------------------------------------------------------

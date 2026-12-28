@@ -16,11 +16,13 @@ import (
 	"github.com/wowsims/forever/sim"
 	"github.com/wowsims/forever/sim/core"
 	"github.com/wowsims/forever/sim/core/proto"
+	"github.com/wowsims/forever/sim/warlock"
 	"google.golang.org/protobuf/encoding/protojson"
 	googleProto "google.golang.org/protobuf/proto"
 
 	"raidiq/internal/engine"
 	"raidiq/internal/gamedata"
+	"raidiq/internal/playstyle"
 	"raidiq/internal/snapshot"
 )
 
@@ -34,7 +36,9 @@ var registerOnce sync.Once
 func Register() { registerOnce.Do(sim.RegisterAll) }
 
 type Engine struct {
-	templates map[string]*proto.IndividualSimSettings // by spec key
+	templates map[string]*proto.IndividualSimSettings // by spec key, or spec key@build
+	// Playstyles pairs a player's chosen playstyle with a template. nil: every spec runs its plain template.
+	Playstyles *playstyle.Catalog
 }
 
 // New loads the per-spec setting templates from dir. A template is the
@@ -45,7 +49,7 @@ func New(templateDir string) (*Engine, error) {
 	if v := os.Getenv("RAIDIQ_WOWSIMS_REV"); v != "" {
 		Version = v
 	}
-	e := &Engine{templates: map[string]*proto.IndividualSimSettings{}}
+	e := &Engine{templates: map[string]*proto.IndividualSimSettings{}, Playstyles: playstyle.LoadBeside(templateDir)}
 	entries, err := os.ReadDir(templateDir)
 	if err != nil {
 		return nil, err
@@ -123,11 +127,19 @@ func (e *Engine) BuildRequest(req engine.Request) (*proto.RaidSimRequest, []stri
 	s := req.Snapshot
 	prof := s.ActiveProfile()
 	key := SpecKey(s.Character.Class.File, prof.Spec)
-	tmpl := e.templates[key]
+	prefs := s.Prefs()
+	style, styleWarning := e.Playstyles.Resolve(key, prefs.Playstyle)
+	if style.WoWSims == "" {
+		return nil, nil, &engine.UnsupportedError{Reason: fmt.Sprintf("WoWSims publishes no build for the playstyle %q", style.Label)}
+	}
+	tmpl := e.templates[style.WoWSims]
 	if tmpl == nil {
-		return nil, nil, &engine.UnsupportedError{Reason: fmt.Sprintf("no WoWSims template for %s", key)}
+		return nil, nil, &engine.UnsupportedError{Reason: fmt.Sprintf("no WoWSims template for %s", style.WoWSims)}
 	}
 	var warnings []string
+	if styleWarning != "" {
+		warnings = append(warnings, styleWarning)
+	}
 	settings := googleProto.Clone(tmpl).(*proto.IndividualSimSettings)
 	player := settings.Player
 
@@ -146,6 +158,21 @@ func (e *Engine) BuildRequest(req engine.Request) (*proto.RaidSimRequest, []stri
 	player.Name = s.Character.Name
 	player.TalentsString = prof.Talents.String
 	player.Equipment = EquipmentSpec(req.Loadout)
+	if prefs.Pet != "" {
+		name := prefs.Pet
+		if p, ok := e.Playstyles.Pet(s.Character.Class.File, prefs.Pet); ok {
+			if name = p.WoWSims; name == "" {
+				return nil, nil, &engine.UnsupportedError{Reason: fmt.Sprintf("WoWSims cannot simulate the pet %q", p.Label)}
+			}
+		}
+		w, err := ApplyPet(player, name, prefs.PetSacrificed)
+		if err != nil {
+			return nil, nil, &engine.UnsupportedError{Reason: err.Error()}
+		}
+		if w != "" {
+			warnings = append(warnings, w)
+		}
+	}
 	player.EnableItemSwap = false
 	player.ItemSwap = nil
 
@@ -310,3 +337,70 @@ func checkItems(l snapshot.Loadout) error {
 
 // Supports reports whether a spec key has a template.
 func (e *Engine) Supports(specKey string) bool { return e.templates[specKey] != nil }
+
+// ApplyPet sets the hunter pet or the warlock demon a player is simulated with.
+// pet is a value name of proto.HunterOptions_PetType or
+// proto.WarlockOptions_Summon ("Cat", "Imp"), "none" for no pet, or "" to leave
+// the template's. sacrificed (warlocks only) means the demon was sacrificed with
+// Demonic Sacrifice before the pull. Call it once the player's talents are set:
+// whether a demon can be out beside a sacrificed one depends on them. The
+// warning, if any, says what the engine does with the choice.
+func ApplyPet(player *proto.Player, pet string, sacrificed bool) (warning string, err error) {
+	if pet == "" {
+		return "", nil
+	}
+	if h := player.GetHunter().GetOptions().GetClassOptions(); h != nil {
+		v := proto.HunterOptions_PetType_value[pet] // 0 is PetNone
+		if v == 0 && pet != "none" {
+			return "", fmt.Errorf("WoWSims knows no hunter pet %q", pet)
+		}
+		h.PetType = proto.HunterOptions_PetType(v)
+		if sacrificed {
+			warning = "a hunter's pet cannot be sacrificed; simulated with the pet out"
+		}
+		return warning, nil
+	}
+	w := player.GetWarlock().GetOptions().GetClassOptions()
+	if w == nil {
+		if pet == "none" {
+			return "", nil
+		}
+		return "", fmt.Errorf("pet %q: this class has no pet in WoWSims", pet)
+	}
+	const noDemon = proto.WarlockOptions_NoSummon
+	if pet == "none" {
+		w.Summon, w.SacrificedDemon = noDemon, noDemon
+		return "", nil
+	}
+	v := proto.WarlockOptions_Summon_value[pet] // 0 is NoSummon
+	if v == 0 {
+		return "", fmt.Errorf("WoWSims knows no warlock demon %q", pet)
+	}
+	demon := proto.WarlockOptions_Summon(v)
+	talents := &proto.WarlockTalents{}
+	(&core.Character{}).FillTalentsProto(talents.ProtoReflect(), player.TalentsString, warlock.TalentTreeSizes)
+
+	if sacrificed && talents.DemonicSacrifice {
+		w.SacrificedDemon = demon
+		// With Demonic Pact the template's other demon stays out. The same demon out would cancel the sacrifice.
+		if !talents.DemonicPact || w.Summon == demon {
+			w.Summon = noDemon
+		}
+		if talents.DemonicPact && w.Summon == noDemon {
+			warning = fmt.Sprintf("%s is sacrificed and no demon is out, though Demonic Pact would allow another one", pet)
+		}
+		return warning, nil
+	}
+	w.Summon = demon
+	if sacrificed {
+		warning = "the talents do not include Demonic Sacrifice; simulated with the " + pet + " out"
+	}
+	// Without Demonic Pact a sacrificed demon means none is out, so the template's sacrifice must go. With it the
+	// template's sacrifice of another demon stays, as the project's own builds have it.
+	if !talents.DemonicPact || w.SacrificedDemon == demon {
+		w.SacrificedDemon = noDemon
+	} else if w.SacrificedDemon != noDemon {
+		warning = fmt.Sprintf("%s is out and the build's %s stays sacrificed (Demonic Pact)", pet, w.SacrificedDemon)
+	}
+	return warning, nil
+}

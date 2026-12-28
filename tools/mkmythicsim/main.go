@@ -1,6 +1,7 @@
 // Command mkmythicsim copies the MythicSim request templates and rotations
-// RaidIQ uses for each damage spec out of the pinned engine checkout. It never
-// edits what it copies: every file it writes is byte for byte a file of
+// RaidIQ uses for each damage spec and playstyle out of the pinned engine
+// checkout, and writes variants.json, the list of them. It never edits what it
+// copies: every request and rotation is byte for byte a file of
 // engines/mythicsim-engine. Run from the repo root:
 //
 //	go run ./tools/mkmythicsim
@@ -57,10 +58,11 @@ var specs = []spec{
 	{"fury_warrior", "DPS Warrior", "ClassWarrior", "fixtures/mage/prepared-v2/board-warrior-20261126.request.json"},
 }
 
-// retribution keeps the two rotations and the ids RaidIQ has used from the start.
+// Retribution keeps the ids RaidIQ has used from the start: "default" is the
+// catalog's Basic Ret.
 const retributionRequest = "fixtures/paladin/retribution-paladin-unsealed-wrath-command-echoes.request.json"
 
-var retributionRotations = []string{"default", "command"}
+var retributionRotations = []string{"default", "command", "shockadin"}
 
 type choice struct{ ID, Label, File string }
 
@@ -131,9 +133,28 @@ func main() {
 		}
 	}
 
+	rotations := map[string]map[string]choice{} // spec key -> catalog id -> RaidIQ id and label
+	label := map[string]string{}
+	for _, c := range cat.Specs {
+		for _, ch := range c.Choices {
+			label[ch.ID] = ch.Label
+		}
+	}
+	copyRotation := func(key, id, catalogID, file string) {
+		if label[catalogID] == "" {
+			log.Fatalf("%s: the catalog has no rotation %s", key, catalogID)
+		}
+		copyFile("presets/"+file, "rotations/"+key+"."+id+".apl.json")
+		if rotations[key] == nil {
+			rotations[key] = map[string]choice{}
+		}
+		rotations[key][catalogID] = choice{ID: id, Label: label[catalogID]}
+	}
+
+	retribution := spec{"retribution_paladin", "Retribution Paladin", "ClassPaladin", retributionRequest}
 	copyFile(retributionRequest, "retribution_paladin.request.json")
 	for _, id := range retributionRotations {
-		copyFile("presets/paladin/retribution/"+id+".apl.json", "rotations/retribution_paladin."+id+".apl.json")
+		copyRotation(retribution.key, id, "paladin/retribution/"+id, "paladin/retribution/"+id+".apl.json")
 	}
 
 	for _, s := range specs {
@@ -151,7 +172,7 @@ func main() {
 				log.Fatalf("%s: two rotations would be called %q", s.key, id)
 			}
 			seen[id] = true
-			copyFile("presets/"+ch.File, "rotations/"+s.key+"."+id+".apl.json")
+			copyRotation(s.key, id, ch.ID, ch.File)
 			ids = append(ids, fmt.Sprintf("%s (%s)", id, ch.Label))
 		}
 		if !seen["default"] {
@@ -159,6 +180,10 @@ func main() {
 		}
 		fmt.Printf("%-22s %s\n%-22s %s\n", s.key, s.request, "", strings.Join(ids, ", "))
 	}
+	// The catalog lists the ranged Survival rotation only under the other hunter specs.
+	copyRotation("survival_hunter", "sv", "hunter/dps/sv", "hunter/dps/sv.apl.json")
+
+	writeVariants(*src, *dst, append([]spec{retribution}, specs...), rotations, copyFile)
 	fmt.Printf("%d specs, %.1f MB\n", len(specs)+1, float64(total)/1e6)
 }
 

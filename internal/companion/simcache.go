@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"raidiq/internal/engine"
+	"raidiq/internal/snapshot"
 )
 
 // simCache remembers finished simulations, so that a run after a small
@@ -77,11 +78,16 @@ func (c *simCache) counts() (hits, misses int) {
 func simKey(e engine.Engine, req engine.Request, kind string) string {
 	s := req.Snapshot
 	prof := s.ActiveProfile()
-	b, _ := json.Marshal([]any{
+	parts := []any{
 		e.ID(), e.Version(), e.GameDataVersion(), kind,
 		s.Character.Class.File, s.Character.Race.Name, s.Character.Level, prof.Spec, prof.Talents.String, s.Professions,
 		req.Loadout, req.Preset, req.Iterations,
-	})
+	}
+	// A chosen playstyle or pet is a different simulation. Nothing chosen adds nothing, so earlier results stay usable.
+	if p := s.Prefs(); p != (snapshot.Preferences{}) {
+		parts = append(parts, p)
+	}
+	b, _ := json.Marshal(parts)
 	h := sha1.Sum(b)
 	return hex.EncodeToString(h[:])
 }

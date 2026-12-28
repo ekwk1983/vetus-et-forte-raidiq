@@ -45,7 +45,7 @@ feeds the addon. Nothing is uploaded anywhere; there is no server yet.
 - Not code signed; Windows will warn on first start.
 - No start-with-Windows option.
 - Every damage spec has simulation settings on both engines (20 specs). Healers and tanks get an "unsupported" entry, never a number.
-- Each spec is simulated with one standard playstyle, the one each project publishes as the spec's default (listed in `presets/wowsims/SOURCES.md` and `presets/mythicsim/README.md`). A player on another playstyle keeps their own gear and talents but is simulated with that rotation, pet and consumables.
+- **Playstyle and pet.** Each spec has a standard playstyle and, where the projects publish more, others the player picks on the addon's Settings page (36 in all; `presets/playstyles.json`). The choice is saved per character, travels in the snapshot (`preferences`) and both engines follow it: WoWSims takes the matching published build (`presets/wowsims/builds.json`), MythicSim the matching request and rotation (`presets/mythicsim/variants.json`). Seven playstyles have no MythicSim counterpart; MythicSim then reports "unsupported" and the result is single-engine. Hunters pick a pet and warlocks a demon (and whether it is sacrificed); a pet only one engine names (Bird of Prey, Core Hound, Fox) is single-engine too. The player's own gear and talents are always used; rotation, pet, poisons, weapon stones and consumables come from the chosen build. A changed choice is a new simulation; stored results are never reused across playstyles. After editing `presets/playstyles.json` run `go run ./tools/mkplaystyles`, which checks every named file exists and rewrites the addon's list.
 - The zone list is a setting, not derived from the current raid tier.
 - No instant in-game estimates from stat weights.
 - Results from a player's own PC can be altered; officer re-simulation for loot council is not built.
@@ -127,7 +127,7 @@ the RaidIQ icon next to the clock and choose **Install addon (repair)**, or run 
 
 ## Guild sync runs on its own
 
-Uploading your results and, for officers, downloading the guild's results do not wait for a simulation. They run
+Uploading your results and downloading the guild's results (every member, with either invite) do not wait for a simulation. They run
 beside it: an upload whenever there is something new, the download every ten minutes, and both at once when you
 press **Sync guild now**.
 

@@ -7,8 +7,8 @@ by side. RaidIQ only shows numbers. It never rolls, assigns or announces loot.
 
 ```
 raider's companion --upload (raider code)--> Apps Script web app --> private Google Sheet
-officer's companion <--download (officer code)-- Apps Script web app
-officer's companion --> RaidIQ_Results\Results.lua (guild table) --> addon: Loot council page
+every companion  <--download (either code)-- Apps Script web app
+every companion  --> RaidIQ_Results\Results.lua (guild table) --> addon: Loot council page
 ```
 
 - The sheet is never shared. Companions talk only to the script in front of it, and the script checks a code.
@@ -35,7 +35,7 @@ Nothing is sent at all unless `guild.url` is set in the companion's settings.
    "Anyone" is needed because companions do not sign in to Google; the codes are what protect the data.
 5. Back in the sheet, paste the Web app URL into cell B3 of the `Config` tab. In the script editor run `invites`.
    The `Config` tab now shows two invite lines (they start with `RIQ1-`): one for raiders, one for officers.
-6. Send the raider invite to every raider and the officer invite to officers only. That one line is all they need.
+6. Send the raider invite to every raider. That one line is all they need: it uploads their results and reads the guild's for the Loot council page. The officer invite does the same and adds the notice about newer engine code; give it to officers.
 
 To replace the codes (someone left the guild): run `newCodes` in the script editor. The old invites stop working at
 once; the `Config` tab shows the new invite lines to hand out.
@@ -56,7 +56,7 @@ The same by hand: open the settings folder (button in the companion window), edi
 }
 ```
 
-Officers put the officer code in `officerCode` (the raider code can then be left empty). Restart the companion.
+Officers put the officer code in `officerCode` (the raider code can then be left empty). Either code reads the guild's results. Restart the companion.
 
 - Results are uploaded when a simulation finishes, once per result.
 - Officers' companions read the guild's results every 10 minutes and on **Check now**, and write them into the
@@ -84,4 +84,4 @@ Officers put the officer code in `officerCode` (the raider code can then be left
 ## About the invite line
 
 An invite is the sheet's address and a code, packed into one line. Treat it like a password: anyone who has the
-officer invite can read the guild's results. It is not encrypted, only encoded.
+invite, raider or officer, can read the guild's results. It is not encrypted, only encoded.

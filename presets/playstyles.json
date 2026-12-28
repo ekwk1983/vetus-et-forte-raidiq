@@ -1,0 +1,432 @@
+{
+ "note": "Playstyles and pets a player can pick in the addon. Each playstyle names one build the WoWSims project publishes (presets/wowsims/builds.json) and, where MythicSim publishes the same way of playing, its request and rotation (presets/mythicsim/variants.json). The pairing and the labels are RaidIQ's; the builds are the projects' own. A playstyle without a MythicSim side is simulated by WoWSims alone. Bird of Prey, Core Hound and Fox are pets only WoWSims names.",
+ "pets": {
+  "HUNTER": [
+   {
+    "id": "Bat",
+    "label": "Bat",
+    "wowsims": "Bat",
+    "mythicsim": "Bat"
+   },
+   {
+    "id": "Bear",
+    "label": "Bear",
+    "wowsims": "Bear",
+    "mythicsim": "Bear"
+   },
+   {
+    "id": "BirdOfPrey",
+    "label": "Bird of Prey",
+    "wowsims": "BirdOfPrey"
+   },
+   {
+    "id": "Boar",
+    "label": "Boar",
+    "wowsims": "Boar",
+    "mythicsim": "Boar"
+   },
+   {
+    "id": "CarrionBird",
+    "label": "Carrion Bird",
+    "wowsims": "CarrionBird",
+    "mythicsim": "CarrionBird"
+   },
+   {
+    "id": "Cat",
+    "label": "Cat",
+    "wowsims": "Cat",
+    "mythicsim": "Cat"
+   },
+   {
+    "id": "CoreHound",
+    "label": "Core Hound",
+    "wowsims": "CoreHound"
+   },
+   {
+    "id": "Crab",
+    "label": "Crab",
+    "wowsims": "Crab",
+    "mythicsim": "Crab"
+   },
+   {
+    "id": "Crocilisk",
+    "label": "Crocolisk",
+    "wowsims": "Crocilisk",
+    "mythicsim": "Crocolisk"
+   },
+   {
+    "id": "Fox",
+    "label": "Fox",
+    "wowsims": "Fox"
+   },
+   {
+    "id": "Gorilla",
+    "label": "Gorilla",
+    "wowsims": "Gorilla",
+    "mythicsim": "Gorilla"
+   },
+   {
+    "id": "Hyena",
+    "label": "Hyena",
+    "wowsims": "Hyena",
+    "mythicsim": "Hyena"
+   },
+   {
+    "id": "Raptor",
+    "label": "Raptor",
+    "wowsims": "Raptor",
+    "mythicsim": "Raptor"
+   },
+   {
+    "id": "Scorpid",
+    "label": "Scorpid",
+    "wowsims": "Scorpid",
+    "mythicsim": "Scorpid"
+   },
+   {
+    "id": "Spider",
+    "label": "Spider",
+    "wowsims": "Spider",
+    "mythicsim": "Spider"
+   },
+   {
+    "id": "Tallstrider",
+    "label": "Tallstrider",
+    "wowsims": "Tallstrider",
+    "mythicsim": "Tallstrider"
+   },
+   {
+    "id": "Turtle",
+    "label": "Turtle",
+    "wowsims": "Turtle",
+    "mythicsim": "Turtle"
+   },
+   {
+    "id": "WindSerpent",
+    "label": "Wind Serpent",
+    "wowsims": "WindSerpent",
+    "mythicsim": "WindSerpent"
+   },
+   {
+    "id": "Wolf",
+    "label": "Wolf",
+    "wowsims": "Wolf",
+    "mythicsim": "Wolf"
+   }
+  ],
+  "WARLOCK": [
+   {
+    "id": "Imp",
+    "label": "Imp",
+    "wowsims": "Imp",
+    "mythicsim": "Imp"
+   },
+   {
+    "id": "Voidwalker",
+    "label": "Voidwalker",
+    "wowsims": "Voidwalker",
+    "mythicsim": "Voidwalker"
+   },
+   {
+    "id": "Succubus",
+    "label": "Succubus",
+    "wowsims": "Succubus",
+    "mythicsim": "Succubus"
+   },
+   {
+    "id": "Felhunter",
+    "label": "Felhunter",
+    "wowsims": "Felhunter",
+    "mythicsim": "Felhunter"
+   }
+  ]
+ },
+ "specs": {
+  "balance_druid": [
+   {
+    "id": "standard",
+    "label": "Balance",
+    "default": true,
+    "wowsims": "balance_druid",
+    "mythicsim": "balance_druid"
+   }
+  ],
+  "feral_druid": [
+   {
+    "id": "standard",
+    "label": "Cat",
+    "default": true,
+    "wowsims": "feral_druid",
+    "mythicsim": "feral_druid"
+   }
+  ],
+  "beast_mastery_hunter": [
+   {
+    "id": "standard",
+    "label": "Ranged (turret)",
+    "default": true,
+    "wowsims": "beast_mastery_hunter",
+    "mythicsim": "beast_mastery_hunter"
+   },
+   {
+    "id": "turret_multi",
+    "label": "Ranged (turret) with Multi-Shot",
+    "wowsims": "beast_mastery_hunter@turret_multi",
+    "mythicsim": "beast_mastery_hunter",
+    "note": "MythicSim has one Beast Mastery turret rotation; it is used for this playstyle too."
+   }
+  ],
+  "marksman_hunter": [
+   {
+    "id": "standard",
+    "label": "Ranged (turret)",
+    "default": true,
+    "wowsims": "marksman_hunter",
+    "mythicsim": "marksman_hunter"
+   },
+   {
+    "id": "turret_multi",
+    "label": "Ranged (turret) with Multi-Shot",
+    "wowsims": "marksman_hunter@turret_multi",
+    "mythicsim": "marksman_hunter",
+    "note": "MythicSim has one Marksmanship turret rotation; it is used for this playstyle too."
+   }
+  ],
+  "survival_hunter": [
+   {
+    "id": "weave",
+    "label": "Ranged with melee weaving",
+    "default": true,
+    "wowsims": "survival_hunter",
+    "mythicsim": "survival_hunter",
+    "mythicsimRotation": "survival_light_weave"
+   },
+   {
+    "id": "turret",
+    "label": "Ranged only (turret)",
+    "wowsims": "survival_hunter@turret",
+    "mythicsim": "survival_hunter@turret",
+    "mythicsimRotation": "sv"
+   },
+   {
+    "id": "turret_multi",
+    "label": "Ranged only (turret) with Multi-Shot",
+    "wowsims": "survival_hunter@turret_multi",
+    "mythicsim": "survival_hunter@turret",
+    "mythicsimRotation": "sv",
+    "note": "MythicSim has one Survival turret rotation; it is used for this playstyle too."
+   },
+   {
+    "id": "melee",
+    "label": "Melee",
+    "wowsims": "survival_hunter@melee",
+    "mythicsim": "survival_hunter@melee",
+    "mythicsimRotation": "default"
+   },
+   {
+    "id": "normal_weave",
+    "label": "Melee weave (normal)",
+    "wowsims": "survival_hunter@normal_weave",
+    "note": "WoWSims only: MythicSim's weave rotations are not known to be this one."
+   },
+   {
+    "id": "clean_weave",
+    "label": "Clean weave",
+    "wowsims": "survival_hunter@clean_weave",
+    "note": "WoWSims only: MythicSim's weave rotations are not known to be this one."
+   }
+  ],
+  "arcane_mage": [
+   {
+    "id": "standard",
+    "label": "Arcane",
+    "default": true,
+    "wowsims": "arcane_mage",
+    "mythicsim": "arcane_mage"
+   },
+   {
+    "id": "arcane_fire",
+    "label": "Arcane with fire filler",
+    "wowsims": "arcane_mage@arcane_fire",
+    "note": "WoWSims only: MythicSim publishes no matching rotation."
+   }
+  ],
+  "fire_mage": [
+   {
+    "id": "standard",
+    "label": "Fire",
+    "default": true,
+    "wowsims": "fire_mage",
+    "mythicsim": "fire_mage"
+   },
+   {
+    "id": "frostfire",
+    "label": "Frostfire Bolt",
+    "wowsims": "fire_mage@frostfire",
+    "mythicsim": "fire_mage",
+    "mythicsimRotation": "frostfire",
+    "note": "MythicSim marks its Frostfire rotation experimental."
+   }
+  ],
+  "frost_mage": [
+   {
+    "id": "standard",
+    "label": "Frost",
+    "default": true,
+    "wowsims": "frost_mage",
+    "mythicsim": "frost_mage"
+   }
+  ],
+  "retribution_paladin": [
+   {
+    "id": "standard",
+    "label": "Seal twisting (Unsealed Wrath)",
+    "default": true,
+    "wowsims": "retribution_paladin",
+    "mythicsim": "retribution_paladin"
+   },
+   {
+    "id": "holy_shock",
+    "label": "Holy Shock (Shockadin)",
+    "wowsims": "retribution_paladin@holy_shock",
+    "mythicsim": "retribution_paladin",
+    "mythicsimRotation": "shockadin",
+    "note": "MythicSim marks its Shockadin rotation experimental."
+   },
+   {
+    "id": "sor_sof",
+    "label": "Unsealed Wrath with Seal of Righteousness",
+    "wowsims": "retribution_paladin@sor_sof",
+    "note": "WoWSims only: MythicSim publishes no matching rotation."
+   }
+  ],
+  "shadow_priest": [
+   {
+    "id": "standard",
+    "label": "Shadow",
+    "default": true,
+    "wowsims": "shadow_priest",
+    "mythicsim": "shadow_priest"
+   }
+  ],
+  "assassination_rogue": [
+   {
+    "id": "standard",
+    "label": "Mutilate",
+    "default": true,
+    "wowsims": "assassination_rogue",
+    "mythicsim": "assassination_rogue"
+   }
+  ],
+  "combat_rogue": [
+   {
+    "id": "standard",
+    "label": "Sinister Strike",
+    "default": true,
+    "wowsims": "combat_rogue",
+    "mythicsim": "combat_rogue"
+   },
+   {
+    "id": "backstab",
+    "label": "Backstab (needs a dagger)",
+    "wowsims": "combat_rogue@backstab",
+    "mythicsim": "combat_rogue",
+    "mythicsimRotation": "combat_backstab"
+   },
+   {
+    "id": "venom",
+    "label": "Venom",
+    "wowsims": "combat_rogue@venom",
+    "note": "WoWSims only: MythicSim publishes its Venom rotation for Assassination, not Combat."
+   }
+  ],
+  "subtlety_rogue": [
+   {
+    "id": "standard",
+    "label": "Hemorrhage",
+    "default": true,
+    "wowsims": "subtlety_rogue",
+    "mythicsim": "subtlety_rogue"
+   },
+   {
+    "id": "slice",
+    "label": "Hemorrhage with Slice and Dice",
+    "wowsims": "subtlety_rogue@slice",
+    "note": "WoWSims only: MythicSim publishes one Hemorrhage rotation."
+   }
+  ],
+  "elemental_shaman": [
+   {
+    "id": "standard",
+    "label": "Elemental",
+    "default": true,
+    "wowsims": "elemental_shaman",
+    "mythicsim": "elemental_shaman"
+   }
+  ],
+  "enhancement_shaman": [
+   {
+    "id": "standard",
+    "label": "Enhancement",
+    "default": true,
+    "wowsims": "enhancement_shaman",
+    "mythicsim": "enhancement_shaman"
+   }
+  ],
+  "affliction_warlock": [
+   {
+    "id": "standard",
+    "label": "Affliction",
+    "default": true,
+    "wowsims": "affliction_warlock",
+    "mythicsim": "affliction_warlock"
+   }
+  ],
+  "demonology_warlock": [
+   {
+    "id": "shadow",
+    "label": "Shadow (Demonic Pact)",
+    "default": true,
+    "wowsims": "demonology_warlock@shadow_brand",
+    "mythicsim": "demonology_warlock",
+    "mythicsimRotation": "default"
+   },
+   {
+    "id": "fire",
+    "label": "Fire",
+    "wowsims": "demonology_warlock",
+    "mythicsim": "demonology_warlock@fire",
+    "mythicsimRotation": "demonic_pact_fire",
+    "note": "MythicSim's fire request is an older one; its number may read low."
+   }
+  ],
+  "destruction_warlock": [
+   {
+    "id": "standard",
+    "label": "Shadow and Flame",
+    "default": true,
+    "wowsims": "destruction_warlock",
+    "mythicsim": "destruction_warlock"
+   }
+  ],
+  "arms_warrior": [
+   {
+    "id": "standard",
+    "label": "Arms",
+    "default": true,
+    "wowsims": "arms_warrior",
+    "mythicsim": "arms_warrior",
+    "mythicsimRotation": "arms"
+   }
+  ],
+  "fury_warrior": [
+   {
+    "id": "standard",
+    "label": "Fury (dual wield)",
+    "default": true,
+    "wowsims": "fury_warrior",
+    "mythicsim": "fury_warrior"
+   }
+  ]
+ }
+}

@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"raidiq/internal/engine"
+	"raidiq/internal/playstyle"
 	"raidiq/internal/snapshot"
 )
 
@@ -37,6 +38,9 @@ type Engine struct {
 
 	dataOnce    sync.Once
 	dataVersion string
+
+	styleOnce  sync.Once
+	playstyles *playstyle.Catalog
 }
 
 func New(binary, templateDir string) *Engine {
@@ -94,9 +98,15 @@ func (e *Engine) BuildRequest(req engine.Request) ([]byte, []string, error) {
 	s := req.Snapshot
 	prof := s.ActiveProfile()
 	key := specKey(s.Character.Class.File, prof.Spec)
-	data, err := os.ReadFile(filepath.Join(e.TemplateDir, key+".request.json"))
+	e.styleOnce.Do(func() { e.playstyles = playstyle.LoadBeside(e.TemplateDir) })
+	prefs := s.Prefs()
+	style, styleWarning := e.playstyles.Resolve(key, prefs.Playstyle)
+	if style.MythicSim == "" {
+		return nil, nil, &engine.UnsupportedError{Reason: fmt.Sprintf("MythicSim publishes no matching setup for the playstyle %q", style.Label)}
+	}
+	data, err := os.ReadFile(filepath.Join(e.TemplateDir, style.MythicSim+".request.json"))
 	if err != nil {
-		return nil, nil, &engine.UnsupportedError{Reason: "no MythicSim request template for " + key}
+		return nil, nil, &engine.UnsupportedError{Reason: "no MythicSim request template for " + style.MythicSim}
 	}
 	var root map[string]any
 	if err := json.Unmarshal(data, &root); err != nil {
@@ -139,11 +149,32 @@ func (e *Engine) BuildRequest(req engine.Request) ([]byte, []string, error) {
 		warnings = append(warnings, "the snapshot lists no professions; simulated with none")
 	}
 
-	if w := templatePet(player); w != "" {
+	if styleWarning != "" {
+		warnings = append(warnings, styleWarning)
+	}
+	if prefs.Pet != "" {
+		name := prefs.Pet
+		if p, ok := e.playstyles.Pet(s.Character.Class.File, prefs.Pet); ok {
+			if name = p.MythicSim; name == "" {
+				return nil, nil, &engine.UnsupportedError{Reason: fmt.Sprintf("MythicSim cannot simulate the pet %q", p.Label)}
+			}
+		}
+		w, err := ApplyPet(player, name, prefs.PetSacrificed)
+		if err != nil {
+			return nil, nil, &engine.UnsupportedError{Reason: err.Error()}
+		}
+		if w != "" {
+			warnings = append(warnings, w)
+		}
+	}
+	if w := templatePet(player, prefs.Pet != ""); w != "" {
 		warnings = append(warnings, w)
 	}
 
 	rot := req.Preset.MythicSimRotation
+	if style.MythicSimRotation != "" {
+		rot = style.MythicSimRotation // the playstyle's rotation goes before the fight preset's
+	}
 	if rot == "" {
 		rot = DefaultRotation
 	}
@@ -195,30 +226,89 @@ func (e *Engine) BuildRequest(req engine.Request) ([]byte, []string, error) {
 	return out, warnings, err
 }
 
-// templatePet says which pet a hunter or warlock is simulated with. The
-// snapshot does not record one, so it is the template's, and it may not be the
-// player's own: the report has to say so.
-func templatePet(player map[string]any) string {
-	classOptions := func(class string) map[string]any {
-		c, _ := player[class].(map[string]any)
-		o, _ := c["options"].(map[string]any)
-		co, _ := o["classOptions"].(map[string]any)
-		return co
-	}
-	pet := ""
-	if o := classOptions("hunter"); o != nil {
-		if pet, _ = o["petType"].(string); pet == "" || pet == "PetNone" {
-			pet = "no pet"
+// HunterPets and WarlockDemons are the values the engine takes and simulates in
+// player.hunter.options.classOptions.petType and
+// player.warlock.options.classOptions.summon. The first of each is "none".
+var (
+	HunterPets = []string{"PetNone", "Cat", "WindSerpent", "Wolf", "Bat", "Bear", "Owl", "Boar", "CarrionBird", "Crab",
+		"Crocolisk", "Gorilla", "Hyena", "Raptor", "Scorpid", "Spider", "Tallstrider", "Turtle"}
+	WarlockDemons = []string{"NoSummon", "Imp", "Voidwalker", "Succubus", "Felhunter"}
+)
+
+// petOptions returns the class options that hold the player's pet, the field
+// that names it and the names it can have; nil for a class without a pet.
+func petOptions(player map[string]any) (options map[string]any, field string, names []string) {
+	for _, c := range []struct {
+		class, field string
+		names        []string
+	}{{"hunter", "petType", HunterPets}, {"warlock", "summon", WarlockDemons}} {
+		class, _ := player[c.class].(map[string]any)
+		o, _ := class["options"].(map[string]any)
+		if co, _ := o["classOptions"].(map[string]any); co != nil {
+			return co, c.field, c.names
 		}
-	} else if o := classOptions("warlock"); o != nil {
-		if pet, _ = o["summon"].(string); pet == "" || pet == "NoSummon" {
-			pet = "no demon"
-		} else if s, _ := o["sacrificeSummon"].(bool); s {
-			pet += ", sacrificed before the pull"
-		}
 	}
+	return nil, "", nil
+}
+
+// ApplyPet puts the player's own pet in the request's player object: a hunter's
+// pet family or a warlock's demon, by the engine's name (case is ignored).
+// "none" is no pet; "" leaves the template's. sacrificed is a warlock's demon
+// sacrificed before the pull: it is then not out, and gives its bonus only with
+// the Demonic Sacrifice talent. The warning says what the result leaves out.
+func ApplyPet(player map[string]any, pet string, sacrificed bool) (warning string, err error) {
 	if pet == "" {
+		return "", nil
+	}
+	options, field, names := petOptions(player)
+	if options == nil {
+		return "", fmt.Errorf("pet %q: the MythicSim template's class has no pet", pet)
+	}
+	name := ""
+	if strings.EqualFold(pet, "none") {
+		name = names[0]
+	}
+	for _, n := range names {
+		if strings.EqualFold(pet, n) {
+			name = n
+		}
+	}
+	if name == "" {
+		return "", fmt.Errorf("MythicSim does not know the pet %q", pet)
+	}
+	options[field] = name
+	if field != "summon" {
+		if sacrificed {
+			return "only a warlock's demon can be sacrificed; simulated with the pet out", nil
+		}
+		return "", nil
+	}
+	none := name == names[0]
+	options["sacrificeSummon"] = sacrificed && !none
+	switch pact, _ := options["pactSacrifice"].(string); {
+	case sacrificed && none:
+		return "no demon was chosen, so none is sacrificed", nil
+	case sacrificed:
+		return "a sacrificed demon gives its bonus only with the Demonic Sacrifice talent", nil
+	case pact == name && !none:
+		return fmt.Sprintf("the template sacrifices the same demon (%s) for Demonic Pact, which summoning it cancels: simulated without that bonus", name), nil
+	}
+	return "", nil
+}
+
+// templatePet warns that a hunter or warlock is simulated with the template's
+// pet, which may not be the player's own. chosen says the player picked one
+// (see ApplyPet), and then there is nothing to warn about.
+func templatePet(player map[string]any, chosen bool) string {
+	options, field, names := petOptions(player)
+	if chosen || options == nil {
 		return ""
+	}
+	pet, _ := options[field].(string)
+	if pet == "" || pet == names[0] {
+		pet = map[string]string{"petType": "no pet", "summon": "no demon"}[field]
+	} else if s, _ := options["sacrificeSummon"].(bool); s {
+		pet += ", sacrificed before the pull"
 	}
 	return "the snapshot does not record a pet; simulated with the MythicSim template's: " + pet
 }

@@ -180,7 +180,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 		"loot":     {"No guild results yet", "Join guild", "/reload", "RaidIQ never hands out loot."},
 		"export":   {"raidiq.character", "Ctrl+C", "> RaidIQ"},
 		"settings": {"[x] Show results in item tooltips", "[x] Show the minimap button", "Window scale: 100%", "Show at first: Upgrades only", "Reset window position"},
-		"about": {"RaidIQ addon 0.2.0", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
+		"about": {"RaidIQ addon 0.3.0", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
 			"Not simulated: 17", "Status sentence from the companion.", "THIRD_PARTY.md", "MIT"},
 		"help": {"How to use RaidIQ", "1. Start the RaidIQ companion", "Reading a result", "/raidiq sync"},
 	}
@@ -436,12 +436,7 @@ func TestStates(t *testing.T) {
 			[]string{"NOT SUPPORTED"}, "No settings for Holy.", false},
 		{"error", synthetic, `ENTRY.status, ENTRY.items, ENTRY.gearHash, ENTRY.statusText = "error", {}, nil, "It broke because."; ENTRY.snapshotAt = "2027"`, "",
 			[]string{"ERROR", "companion.log"}, "It broke because.", false},
-		{"stale", synthetic, `ENTRY.gearHash = "old"`, "",
-			[]string{"STALE", "Next: Type /reload so the companion can read your snapshot."}, "The figures below are for your old gear.", true},
 		{"partial", synthetic, `ENTRY.status = "partial"`, "", []string{"PARTIAL", "Next: Keep the RaidIQ companion running"}, "Status sentence", true},
-		{"stale and partial", synthetic, `ENTRY.status, ENTRY.gearHash = "partial", "old"`, "", []string{"STALE and PARTIAL"}, "old gear", true},
-		{"gear unreadable", synthetic, wearing, `issecretvalue = function(v) return type(v) == "string" and v:find("Hitem", 1, true) ~= nil end`,
-			[]string{"NOT CHECKED"}, "could not be compared", true},
 		{"already simulated", synthetic, "", `local r = NS.CharacterRecord(); r.contentHash = r.contentHash or "abcd0001"; ENTRY.snapshotHash = r.contentHash`,
 			[]string{"FRESH", "Next: Nothing. This snapshot has already been simulated"}, "This snapshot has already been simulated.", true},
 		{"snapshot not simulated", synthetic, "", `NS.CharacterRecord().contentHash = "abcd0001"; ENTRY.snapshotHash = "abcd0002"`,
@@ -470,14 +465,6 @@ func TestStates(t *testing.T) {
 				}
 			}
 			switch s.name {
-			case "gear unreadable":
-				c.slash("overview")
-				c.shows("hidden by the game right now")
-			case "stale":
-				c.slash("bis")
-				c.shows("Stale: old gear", "Nothing beat your old item", "!Keep what you wear")
-				c.slash("overview")
-				c.shows("2. Reload, so the game saves the snapshot [YOU ARE HERE]", "Baseline of your OLD gear")
 			case "complete but empty":
 				c.slash("upgrades")
 				c.shows("The results list no items.", "Showing 0 of 0")
@@ -790,17 +777,64 @@ func TestTextSizeButtons(t *testing.T) {
 
 // Officers see which RaidIQ and engine versions each raider's results were made with.
 func TestLootCouncilShowsVersions(t *testing.T) {
-	c := start(t, guild, `RaidIQ_Results.companionVersion = "0.2.0"
+	c := start(t, guild, `RaidIQ_Results.companionVersion = "0.3.0"
 		for _, m in ipairs(RaidIQ_Results.guild.members) do
-			if m.name == "Waza" then m.engines = { { id = "wowsims", name = "WoWSims", version = "aaaa1111", companion = "0.2.0" } } end
+			if m.name == "Waza" then m.engines = { { id = "wowsims", name = "WoWSims", version = "aaaa1111", companion = "0.3.0" } } end
 			if m.name == "Brakk" then m.engines = { { id = "wowsims", name = "WoWSims", version = "bbbb2222", companion = "0.1.0" } } end
 		end`)
 	c.slash("loot")
 	c.click("Test Helm")
-	c.check(c.raider("Waza-Wuwu"), "| 0.2.0 |", "!differs")
+	c.check(c.raider("Waza-Wuwu"), "| 0.3.0 |", "!differs")
 	c.check(c.raider("Brakk-Otherrealm"), "0.1.0 (differs)")
 	c.check(c.raider("Tovin-Wuwu"), "unknown")
 	c.click("Brakk-Otherrealm")
-	c.shows("Made with: RaidIQ 0.1.0, WoWSims bbbb2222", "DIFFERS from your versions (RaidIQ 0.2.0)")
+	c.shows("Made with: RaidIQ 0.1.0, WoWSims bbbb2222", "DIFFERS from your versions (RaidIQ 0.3.0)")
 	c.layout("versions")
+}
+
+// The playstyle picker: the list is the one for the character's spec, the choice is saved per character and
+// travels in the next snapshot; back on standard, the snapshot carries nothing.
+func TestPlaystylePicker(t *testing.T) {
+	c := start(t, synthetic, wearing)
+	// The test client has no talent trees; the spec is what the real client would have detected.
+	c.run(`NS.DetectSpec = function() return "retribution" end`)
+	c.slash("sync")
+	stored := func() string {
+		return c.eval(`(function() for _, r in pairs(RaidIQDB.characters) do return r.json end end)()`)
+	}
+	if strings.Contains(stored(), `"preferences"`) {
+		t.Fatalf("nothing chosen, yet the snapshot carries preferences")
+	}
+	c.slash("settings")
+	c.shows("Simulation", "Playstyle: Seal twisting (Unsealed Wrath) (standard)")
+	c.choose("Playstyle", "Holy Shock (Shockadin)")
+	c.shows("Playstyle: Holy Shock (Shockadin)")
+	c.slash("sync")
+	c.check(stored(), `"preferences":{"playstyle":"holy_shock"}`)
+	c.slash("settings")
+	c.choose("Playstyle", "Unsealed Wrath with Seal of Righteousness (WoWSims only)")
+	c.slash("sync")
+	c.check(stored(), `"playstyle":"sor_sof"`)
+	c.slash("settings")
+	c.choose("Playstyle", "Seal twisting (Unsealed Wrath) (standard)")
+	c.slash("sync")
+	if strings.Contains(stored(), `"preferences"`) {
+		t.Errorf("back on standard, the snapshot still carries preferences")
+	}
+	// A paladin has no pet controls.
+	c.slash("settings")
+	if text := c.eval(`STUB.text()`); strings.Contains(text, "Pet:") || strings.Contains(text, "Demon:") {
+		t.Errorf("a paladin is offered a pet")
+	}
+	// The lists themselves: every spec has exactly one standard playstyle, and both pet classes have pets.
+	c.check(c.eval(`(function()
+		local n = 0
+		for key, list in pairs(NS.PLAYSTYLES) do
+			local standard = 0
+			for _, e in ipairs(list) do if e.default then standard = standard + 1 end end
+			assert(standard == 1, key)
+			n = n + 1
+		end
+		return n .. " specs, " .. #NS.PETS.HUNTER .. " hunter pets, " .. #NS.PETS.WARLOCK .. " demons"
+	end)()`), "20 specs, 19 hunter pets, 4 demons")
 }

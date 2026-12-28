@@ -15,6 +15,8 @@ character simulations rather than static best-in-slot lists.
   results, officers read them on the Loot council page.
 - **Every damage spec** (20) has simulation settings on both engines, generated from each project's own published
   defaults. Healers and tanks are not simulated.
+- **Playstyle and pet picker**: each player picks, in the addon, how they play (36 published playstyles across
+  the specs) and their hunter pet or warlock demon; both engines follow the choice (`presets/playstyles.json`).
 - A command-line tool (`cmd/raidiq`) for the same simulations, and real results for the test character Waza in
   `docs/results/`.
 
