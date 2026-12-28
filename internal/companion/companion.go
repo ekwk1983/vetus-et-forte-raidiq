@@ -29,6 +29,7 @@ import (
 	"raidiq/internal/preset"
 	"raidiq/internal/recommend"
 	"raidiq/internal/snapshot"
+	"raidiq/presets"
 )
 
 const Version = "0.1.0"
@@ -107,14 +108,18 @@ type charState struct {
 }
 
 type Service struct {
-	Root    string // folder holding presets/ and the MythicSim binary
-	DataDir string
-	Cfg     Config
+	Root string // folder holding presets/ and the MythicSim binary
+	// EngineDirs are searched, in order, for the MythicSim engine binary.
+	EngineDirs []string
+	DataDir    string
+	Cfg        Config
 	// Status receives one short line whenever what the companion is doing changes.
 	Status func(string)
 	// GameRunning reports whether a game client is running; nil means never.
 	GameRunning func() bool
-	Log         func(string, ...any)
+	// Progress receives the percentage of the current pass, or -1 when no pass is running.
+	Progress func(percent int)
+	Log      func(string, ...any)
 
 	mu       sync.Mutex
 	paused   bool
@@ -142,10 +147,12 @@ func (s *Service) SetPaused(p bool) { s.mu.Lock(); s.paused = p; s.mu.Unlock() }
 func (s *Service) Paused() bool     { s.mu.Lock(); defer s.mu.Unlock(); return s.paused }
 
 func (s *Service) mythicBinary() string {
-	for _, p := range []string{"forever-engine.exe", "engines/forever-engine.exe", "engines/mythicsim-engine/target/release/forever-engine.exe"} {
-		full := filepath.Join(s.Root, p)
-		if _, err := os.Stat(full); err == nil {
-			return full
+	for _, dir := range append(append([]string{}, s.EngineDirs...), s.Root) {
+		for _, p := range []string{"forever-engine.exe", "engines/forever-engine.exe", "engines/mythicsim-engine/target/release/forever-engine.exe"} {
+			full := filepath.Join(dir, p)
+			if _, err := os.Stat(full); err == nil {
+				return full
+			}
 		}
 	}
 	return filepath.Join(s.Root, "forever-engine.exe")
@@ -438,6 +445,11 @@ func (s *Service) throttle(ctx context.Context) {
 }
 
 func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string) (bool, error) {
+	defer func() {
+		if s.Progress != nil {
+			s.Progress(-1)
+		}
+	}()
 	snap, err := snapshot.Parse([]byte(js))
 	if err != nil {
 		s.setEntry(key, "", map[string]any{"status": "error", "statusText": "The snapshot could not be read: " + err.Error(), "computedAt": now(), "items": []any{}})
@@ -484,7 +496,14 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 				if time.Since(last) > time.Second {
 					last = time.Now()
 					if s.Status != nil {
-						s.Status(fmt.Sprintf("%s: %s %d of %d", who, label, done, total))
+						pct := 0
+						if total > 0 {
+							pct = (done - 1) * 100 / total
+						}
+						s.Status(fmt.Sprintf("%s: %s, %d%% (item %d of %d)", who, label, pct, done, total))
+						if s.Progress != nil {
+							s.Progress(pct)
+						}
 					}
 				}
 			}})
@@ -496,7 +515,7 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 
 	s.throttle(ctx)
 	cross := s.crossCheck()
-	rep1, err := run("simulating", []engine.Engine{s.ws}, ids)
+	rep1, err := run(passLabel(1, s.crossCheck(), "simulating"), []engine.Engine{s.ws}, ids)
 	if err != nil {
 		return false, err
 	}
@@ -524,7 +543,7 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 	}
 	var rep2 *recommend.Report
 	if len(subset) > 0 {
-		if rep2, err = run("cross-checking", []engine.Engine{s.ws, s.ms}, subset); err != nil {
+		if rep2, err = run(passLabel(2, true, "cross-checking"), []engine.Engine{s.ws, s.ms}, subset); err != nil {
 			return true, err
 		}
 	}
@@ -730,4 +749,45 @@ func plainReason(detail string) string {
 		return "the engine refused it without a reason"
 	}
 	return detail
+}
+
+// ExtractPresets writes the presets built into the program under dir/presets,
+// replacing what is there, so the program needs no files beside it.
+func ExtractPresets(dir string) error {
+	return fs.WalkDir(presets.Files, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil || p == "." {
+			return err
+		}
+		dst := filepath.Join(dir, "presets", filepath.FromSlash(p))
+		if d.IsDir() {
+			return os.MkdirAll(dst, 0o755)
+		}
+		b, err := presets.Files.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(dst, b, 0o644)
+	})
+}
+
+// MythicSimAvailable reports whether the second engine was found.
+func (s *Service) MythicSimAvailable() bool {
+	_, err := os.Stat(s.mythicBinary())
+	return err == nil
+}
+
+// ResultsWrittenAt is when the results file in the game folder last changed, if it holds results.
+func (s *Service) ResultsWrittenAt() (time.Time, bool) {
+	st, err := os.Stat(filepath.Join(s.addonsDir(), "RaidIQ_Results", "Results.lua"))
+	if err != nil || st.Size() < 200 {
+		return time.Time{}, false
+	}
+	return st.ModTime(), true
+}
+
+func passLabel(n int, two bool, what string) string {
+	if !two {
+		return what
+	}
+	return fmt.Sprintf("pass %d of 2 (%s)", n, what)
 }

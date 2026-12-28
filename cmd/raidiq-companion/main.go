@@ -1,6 +1,6 @@
-// raidiq-companion sits in the system tray, picks up the snapshots the RaidIQ
-// addon saves, simulates them on the local engines and writes the results for
-// the addon to show after the next /reload.
+// raidiq-companion picks up the snapshots the RaidIQ addon saves, simulates
+// them on the local engines and writes the results for the addon to show
+// after the next /reload. It shows a status window and a tray icon.
 package main
 
 import (
@@ -15,30 +15,48 @@ import (
 	"time"
 
 	"fyne.io/systray"
+	"golang.org/x/sys/windows"
 
 	"raidiq/internal/companion"
 )
 
 func main() {
 	exe, _ := os.Executable()
+	exeDir := filepath.Dir(exe)
 	cfgDir, _ := os.UserConfigDir()
-	root := flag.String("root", filepath.Dir(exe), "folder holding presets and the MythicSim engine")
+	root := flag.String("root", "", "folder holding presets/ (default: the presets built into the program)")
 	data := flag.String("data", filepath.Join(cfgDir, "RaidIQ"), "folder for config.json, state and the log")
 	wow := flag.String("wow", "", "game folder (…\\_forever_); overrides config.json")
-	once := flag.Bool("once", false, "handle the saved snapshots once, then exit (no tray icon)")
+	once := flag.Bool("once", false, "handle the saved snapshots once, then exit (no window)")
 	install := flag.Bool("install-addon", false, "copy the addon into the game folder, then exit")
+	hidden := flag.Bool("hidden", false, "start without showing the window (tray icon only)")
 	flag.Parse()
+	headless := *once || *install
 
 	_ = os.MkdirAll(*data, 0o755)
-	logFile, err := os.OpenFile(filepath.Join(*data, "companion.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
-	if err == nil {
+	if logFile, err := os.OpenFile(filepath.Join(*data, "companion.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644); err == nil {
 		log.SetOutput(logFile)
 	}
 	fail := func(err error) {
 		log.Print(err)
 		fmt.Fprintln(os.Stderr, err)
+		if !headless {
+			messageBox("RaidIQ companion could not start.\n\n"+err.Error()+"\n\nLog: "+filepath.Join(*data, "companion.log"), true)
+		}
 		os.Exit(1)
 	}
+
+	if !headless {
+		// One companion at a time: a second start just shows the first one's window.
+		name, _ := windows.UTF16PtrFromString("Local\\RaidIQCompanionSingleInstance")
+		if _, err := windows.CreateMutex(nil, false, name); err == windows.ERROR_ALREADY_EXISTS {
+			if !showExisting() {
+				messageBox("RaidIQ companion is already running. Look for its icon in the system tray, next to the clock.", false)
+			}
+			return
+		}
+	}
+
 	cfg, err := companion.LoadConfig(filepath.Join(*data, "config.json"))
 	if err != nil {
 		fail(err)
@@ -46,12 +64,20 @@ func main() {
 	if *wow != "" {
 		cfg.WowDir = *wow
 	}
+	presetRoot := *root
+	if presetRoot == "" {
+		if err := companion.ExtractPresets(*data); err != nil {
+			fail(err)
+		}
+		presetRoot = *data
+	}
 	companion.LowerPriority()
 
 	var mu sync.Mutex
 	statusLine := "Starting"
 	var onStatus func(string)
-	svc := &companion.Service{Root: *root, DataDir: *data, Cfg: cfg, GameRunning: companion.GameRunning, Log: log.Printf,
+	svc := &companion.Service{Root: presetRoot, DataDir: *data, Cfg: cfg, GameRunning: companion.GameRunning, Log: log.Printf,
+		EngineDirs: []string{exeDir, filepath.Dir(exeDir)},
 		Status: func(s string) {
 			mu.Lock()
 			statusLine = s
@@ -71,6 +97,7 @@ func main() {
 	if err := svc.Init(); err != nil {
 		fail(err)
 	}
+	log.Printf("started; game folder %q; MythicSim engine found: %v", cfg.WowDir, svc.MythicSimAvailable())
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -86,19 +113,19 @@ func main() {
 	}
 
 	kick := make(chan bool, 1)
-	loop := func() {
-		idle := func() {
-			switch {
-			case cfg.WowDir == "":
-				svc.Status("Game folder not found. Set wowDir in config.json.")
-			case !svc.AddonInstalled():
-				svc.Status("Addon not installed. Use Install addon in this menu.")
-			case len(svc.SavedVariablesFiles()) == 0:
-				svc.Status("Waiting for a first /raidiq sync and reload in game")
-			default:
-				svc.Status("Up to date. Watching for new snapshots.")
-			}
+	idle := func() {
+		switch {
+		case cfg.WowDir == "":
+			svc.Status("Game folder not found. Set wowDir in config.json (Settings folder).")
+		case !svc.AddonInstalled():
+			svc.Status("Addon not installed. Press Install or update addon.")
+		case len(svc.SavedVariablesFiles()) == 0:
+			svc.Status("Waiting for your first snapshot: in game type /raidiq sync, then /reload.")
+		default:
+			svc.Status("Up to date. Watching for new snapshots.")
 		}
+	}
+	loop := func() {
 		idle()
 		force := false
 		for {
@@ -121,21 +148,118 @@ func main() {
 		}
 	}
 
+	var win *statusWindow
+	var mPause *systray.MenuItem
+	quit := func() {
+		cancel()
+		systray.Quit()
+	}
+	togglePause := func() {
+		paused := !svc.Paused()
+		svc.SetPaused(paused)
+		label := "Pause"
+		if paused {
+			label = "Resume"
+			svc.Status("Paused. Press Resume to continue.")
+		} else {
+			idle()
+		}
+		win.SetPauseLabel(label)
+		if mPause != nil {
+			if paused {
+				mPause.Check()
+			} else {
+				mPause.Uncheck()
+			}
+		}
+	}
+	command := func(id int) {
+		switch id {
+		case cmdCheck:
+			svc.Status("Checking the saved snapshots...")
+			select {
+			case kick <- true:
+			default:
+			}
+		case cmdPause:
+			togglePause()
+		case cmdInstall:
+			if err := svc.InstallAddon(); err != nil {
+				svc.Status("Install failed: " + err.Error())
+			} else if svc.GameRunning != nil && svc.GameRunning() {
+				svc.Status("Addon installed. Restart the game to load it.")
+			} else {
+				svc.Status("Addon installed. Start the game to load it.")
+			}
+		case cmdFolder:
+			_ = exec.Command("explorer", *data).Start()
+		case cmdHide:
+			win.Hide()
+		case cmdQuit:
+			quit()
+		}
+	}
+	win = newStatusWindow(command)
+	svc.Progress = win.SetProgress
+	if *hidden {
+		win.Hide()
+	}
+	// The rows of the window, kept current.
+	refresh := func() {
+		mu.Lock()
+		now := statusLine
+		mu.Unlock()
+		win.Set(0, now)
+		if cfg.WowDir == "" {
+			win.Set(1, "not found")
+		} else {
+			win.Set(1, cfg.WowDir)
+		}
+		if svc.AddonInstalled() {
+			win.Set(2, "installed")
+		} else {
+			win.Set(2, "not installed")
+		}
+		if companion.GameRunning() {
+			win.Set(3, fmt.Sprintf("running, so simulations use %d CPU threads", cfg.ThreadsGame))
+		} else {
+			win.Set(3, fmt.Sprintf("not running, so simulations use %d CPU threads", cfg.ThreadsIdle))
+		}
+		if files := svc.SavedVariablesFiles(); len(files) == 0 {
+			win.Set(4, "none yet (in game: /raidiq sync, then /reload)")
+		} else if st, err := os.Stat(files[0]); err == nil {
+			win.Set(4, "last saved by the game "+st.ModTime().Format("2 Jan 15:04"))
+		}
+		if t, ok := svc.ResultsWrittenAt(); ok {
+			win.Set(5, "written "+t.Format("2 Jan 15:04")+" (type /reload in game to see them)")
+		} else {
+			win.Set(5, "none written yet")
+		}
+		if svc.MythicSimAvailable() {
+			win.Set(6, "WoWSims and MythicSim")
+		} else {
+			win.Set(6, "WoWSims only (forever-engine.exe not found, nothing is cross-checked)")
+		}
+	}
+
 	systray.Run(func() {
 		systray.SetIcon(icon())
 		systray.SetTitle("RaidIQ")
 		systray.SetTooltip("RaidIQ companion")
+		systray.SetOnTapped(func() { win.Show() })
+		mShow := systray.AddMenuItem("Show window", "")
 		mStatus := systray.AddMenuItem(statusLine, "")
 		mStatus.Disable()
 		systray.AddSeparator()
 		mCheck := systray.AddMenuItem("Check now", "Read the saved snapshots again")
-		mPause := systray.AddMenuItemCheckbox("Pause simulations", "", false)
+		mPause = systray.AddMenuItemCheckbox("Pause simulations", "", false)
 		mInstall := systray.AddMenuItem("Install or update addon", "Copy the RaidIQ addon into the game folder")
 		mFolder := systray.AddMenuItem("Open settings folder", "config.json and the log")
 		systray.AddSeparator()
 		mQuit := systray.AddMenuItem("Quit", "")
 		mu.Lock()
 		onStatus = func(s string) {
+			win.Set(0, s)
 			if len(s) > 100 {
 				s = s[:100]
 			}
@@ -146,31 +270,29 @@ func main() {
 		go loop()
 		go func() {
 			for {
+				refresh()
 				select {
+				case <-ctx.Done():
+					return
+				case <-time.After(2 * time.Second):
+				}
+			}
+		}()
+		go func() {
+			for {
+				select {
+				case <-mShow.ClickedCh:
+					win.Show()
 				case <-mCheck.ClickedCh:
-					select {
-					case kick <- true:
-					default:
-					}
+					command(cmdCheck)
 				case <-mPause.ClickedCh:
-					if svc.Paused() {
-						svc.SetPaused(false)
-						mPause.Uncheck()
-					} else {
-						svc.SetPaused(true)
-						mPause.Check()
-					}
+					command(cmdPause)
 				case <-mInstall.ClickedCh:
-					if err := svc.InstallAddon(); err != nil {
-						svc.Status("Install failed: " + err.Error())
-					} else {
-						svc.Status("Addon installed. Restart the game to load it.")
-					}
+					command(cmdInstall)
 				case <-mFolder.ClickedCh:
-					_ = exec.Command("explorer", *data).Start()
+					command(cmdFolder)
 				case <-mQuit.ClickedCh:
-					cancel()
-					systray.Quit()
+					quit()
 					return
 				}
 			}

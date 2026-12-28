@@ -1,0 +1,261 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"runtime"
+	"sync"
+	"syscall"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+)
+
+// A small native status window, so it is obvious that the companion is
+// running and what it is doing. Closing it hides it; the program keeps
+// running in the tray until Quit.
+
+var (
+	user32   = windows.NewLazySystemDLL("user32.dll")
+	gdi32    = windows.NewLazySystemDLL("gdi32.dll")
+	kernel32 = windows.NewLazySystemDLL("kernel32.dll")
+
+	pRegisterClassEx   = user32.NewProc("RegisterClassExW")
+	pCreateWindowEx    = user32.NewProc("CreateWindowExW")
+	pDefWindowProc     = user32.NewProc("DefWindowProcW")
+	pShowWindow        = user32.NewProc("ShowWindow")
+	pGetMessage        = user32.NewProc("GetMessageW")
+	pTranslateMessage  = user32.NewProc("TranslateMessage")
+	pDispatchMessage   = user32.NewProc("DispatchMessageW")
+	pIsDialogMessage   = user32.NewProc("IsDialogMessageW")
+	pInitCommonControl = windows.NewLazySystemDLL("comctl32.dll").NewProc("InitCommonControlsEx")
+	pSetWindowText     = user32.NewProc("SetWindowTextW")
+	pSendMessage       = user32.NewProc("SendMessageW")
+	pLoadCursor        = user32.NewProc("LoadCursorW")
+	pLoadImage         = user32.NewProc("LoadImageW")
+	pSetForeground     = user32.NewProc("SetForegroundWindow")
+	pFindWindow        = user32.NewProc("FindWindowW")
+	pMessageBox        = user32.NewProc("MessageBoxW")
+	pGetDpiForSystem   = user32.NewProc("GetDpiForSystem")
+	pSetProcessDPIAwar = user32.NewProc("SetProcessDPIAware")
+	pAdjustWindowRect  = user32.NewProc("AdjustWindowRectEx")
+	pGetSystemMetrics  = user32.NewProc("GetSystemMetrics")
+	pCreateFont        = gdi32.NewProc("CreateFontW")
+	pGetModuleHandle   = kernel32.NewProc("GetModuleHandleW")
+)
+
+const (
+	windowClass = "RaidIQCompanionWindow"
+	windowTitle = "RaidIQ companion"
+
+	wmClose, wmCommand, wmSetFont                     = 0x0010, 0x0111, 0x0030
+	wsOverlapped, wsCaption, wsSysMenu, wsMinimizeBox = 0x00000000, 0x00C00000, 0x00080000, 0x00020000
+	wsChild, wsVisible, wsTabStop                     = 0x40000000, 0x10000000, 0x00010000
+	swHide, swShowNormal                              = 0, 1
+	colorBtnFace                                      = 15
+)
+
+// Button ids.
+const (
+	cmdCheck = 101 + iota
+	cmdPause
+	cmdInstall
+	cmdFolder
+	cmdHide
+	cmdQuit
+)
+
+type wndClassEx struct {
+	Size, Style        uint32
+	WndProc            uintptr
+	ClsExtra, WndExtra int32
+	Instance           windows.Handle
+	Icon, Cursor       windows.Handle
+	Background         windows.Handle
+	MenuName           *uint16
+	ClassName          *uint16
+	IconSm             windows.Handle
+}
+
+type winMsg struct {
+	Hwnd    windows.Handle
+	Message uint32
+	WParam  uintptr
+	LParam  uintptr
+	Time    uint32
+	Pt      struct{ X, Y int32 }
+}
+
+type statusWindow struct {
+	hwnd      uintptr
+	bar       uintptr
+	values    []uintptr
+	pause     uintptr
+	onCommand func(id int)
+	mu        sync.Mutex
+	last      []string
+}
+
+var rowNames = []string{"Now:", "Game folder:", "Addon:", "Game:", "Saved snapshot:", "Results:", "Engines:"}
+
+func utf16(s string) *uint16 { p, _ := windows.UTF16PtrFromString(s); return p }
+
+// messageBox shows a blocking message; used for start-up failures, which would otherwise be invisible.
+func messageBox(text string, isError bool) {
+	flags := uintptr(0x40) // information
+	if isError {
+		flags = 0x10
+	}
+	pMessageBox.Call(0, uintptr(unsafe.Pointer(utf16(text))), uintptr(unsafe.Pointer(utf16(windowTitle))), flags)
+}
+
+// showExisting brings the window of an already running companion to the front.
+func showExisting() bool {
+	h, _, _ := pFindWindow.Call(uintptr(unsafe.Pointer(utf16(windowClass))), 0)
+	if h == 0 {
+		return false
+	}
+	pShowWindow.Call(h, swShowNormal)
+	pSetForeground.Call(h)
+	return true
+}
+
+// newStatusWindow creates the window on its own thread and returns once it exists.
+func newStatusWindow(onCommand func(id int)) *statusWindow {
+	w := &statusWindow{onCommand: onCommand, last: make([]string, len(rowNames))}
+	ready := make(chan struct{})
+	go func() {
+		runtime.LockOSThread()
+		w.create()
+		close(ready)
+		var m winMsg
+		for {
+			r, _, _ := pGetMessage.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0)
+			if int32(r) <= 0 {
+				return
+			}
+			if ok, _, _ := pIsDialogMessage.Call(w.hwnd, uintptr(unsafe.Pointer(&m))); ok != 0 {
+				continue
+			}
+			pTranslateMessage.Call(uintptr(unsafe.Pointer(&m)))
+			pDispatchMessage.Call(uintptr(unsafe.Pointer(&m)))
+		}
+	}()
+	<-ready
+	return w
+}
+
+func (w *statusWindow) create() {
+	pSetProcessDPIAwar.Call()
+	dpi := uintptr(96)
+	if pGetDpiForSystem.Find() == nil {
+		if d, _, _ := pGetDpiForSystem.Call(); d != 0 {
+			dpi = d
+		}
+	}
+	px := func(v int) uintptr { return uintptr(v * int(dpi) / 96) }
+	inst, _, _ := pGetModuleHandle.Call(0)
+	cursor, _, _ := pLoadCursor.Call(0, 32512)
+	var hIcon uintptr
+	if f := filepath.Join(os.TempDir(), "raidiq-companion.ico"); os.WriteFile(f, icon(), 0o644) == nil {
+		hIcon, _, _ = pLoadImage.Call(0, uintptr(unsafe.Pointer(utf16(f))), 1, 0, 0, 0x10|0x40)
+	}
+	wc := wndClassEx{WndProc: syscall.NewCallback(w.proc), Instance: windows.Handle(inst), Cursor: windows.Handle(cursor),
+		Icon: windows.Handle(hIcon), IconSm: windows.Handle(hIcon), Background: windows.Handle(colorBtnFace + 1), ClassName: utf16(windowClass)}
+	wc.Size = uint32(unsafe.Sizeof(wc))
+	pRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc)))
+
+	const clientW, clientH = 700, 350
+	style := uintptr(wsOverlapped | wsCaption | wsSysMenu | wsMinimizeBox)
+	rect := [4]int32{0, 0, int32(px(clientW)), int32(px(clientH))}
+	pAdjustWindowRect.Call(uintptr(unsafe.Pointer(&rect)), style, 0, 0)
+	width, height := uintptr(rect[2]-rect[0]), uintptr(rect[3]-rect[1])
+	sw, _, _ := pGetSystemMetrics.Call(0)
+	sh, _, _ := pGetSystemMetrics.Call(1)
+	w.hwnd, _, _ = pCreateWindowEx.Call(0, uintptr(unsafe.Pointer(utf16(windowClass))), uintptr(unsafe.Pointer(utf16(windowTitle))),
+		style, (sw-width)/2, (sh-height)/3, width, height, 0, 0, inst, 0)
+
+	font, _, _ := pCreateFont.Call(uintptr(-int32(px(15))), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(utf16("Segoe UI"))))
+	bold, _, _ := pCreateFont.Call(uintptr(-int32(px(15))), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(utf16("Segoe UI"))))
+	child := func(class, text string, extra uintptr, x, y, cw, ch int, id int, f uintptr) uintptr {
+		h, _, _ := pCreateWindowEx.Call(0, uintptr(unsafe.Pointer(utf16(class))), uintptr(unsafe.Pointer(utf16(text))),
+			wsChild|wsVisible|extra, px(x), px(y), px(cw), px(ch), w.hwnd, uintptr(id), inst, 0)
+		pSendMessage.Call(h, wmSetFont, f, 1)
+		return h
+	}
+	y := 14
+	child("STATIC", "RaidIQ companion is running.", 0, 16, y, 660, 22, 0, bold)
+	y += 30
+	for _, name := range rowNames {
+		child("STATIC", name, 0, 16, y, 120, 22, 0, font)
+		w.values = append(w.values, child("STATIC", "", 0x4000 /* end ellipsis */, 140, y, 544, 22, 0, font))
+		y += 25
+	}
+	child("STATIC", "Progress:", 0, 16, y+2, 120, 22, 0, font)
+	icc := [2]uint32{8, 0x20}
+	pInitCommonControl.Call(uintptr(unsafe.Pointer(&icc)))
+	w.bar = child("msctls_progress32", "", 0, 140, y+2, 544, 18, 0, font)
+	y += 30
+	y += 6
+	child("STATIC", "Closing this window keeps RaidIQ running in the system tray, next to the clock. Use Quit to stop it.", 0, 16, y, 670, 22, 0, font)
+	y += 32
+	x := 16
+	button := func(text string, bw int, id int) uintptr {
+		h := child("BUTTON", text, wsTabStop, x, y, bw, 30, id, font)
+		x += bw + 8
+		return h
+	}
+	button("Check now", 96, cmdCheck)
+	w.pause = button("Pause", 84, cmdPause)
+	button("Install or update addon", 176, cmdInstall)
+	button("Settings folder", 118, cmdFolder)
+	button("Hide", 60, cmdHide)
+	button("Quit", 60, cmdQuit)
+	pShowWindow.Call(w.hwnd, swShowNormal)
+	pSetForeground.Call(w.hwnd)
+}
+
+func (w *statusWindow) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr {
+	switch msg {
+	case wmClose:
+		pShowWindow.Call(hwnd, swHide)
+		return 0
+	case wmCommand:
+		if id := int(wparam & 0xffff); id >= cmdCheck && id <= cmdQuit && w.onCommand != nil {
+			go w.onCommand(id)
+			return 0
+		}
+	}
+	r, _, _ := pDefWindowProc.Call(hwnd, uintptr(msg), wparam, lparam)
+	return r
+}
+
+// Set changes one row's text. Safe from any goroutine.
+func (w *statusWindow) Set(row int, text string) {
+	w.mu.Lock()
+	changed := w.last[row] != text
+	w.last[row] = text
+	w.mu.Unlock()
+	if changed {
+		pSetWindowText.Call(w.values[row], uintptr(unsafe.Pointer(utf16(text))))
+	}
+}
+
+func (w *statusWindow) SetPauseLabel(text string) {
+	pSetWindowText.Call(w.pause, uintptr(unsafe.Pointer(utf16(text))))
+}
+
+func (w *statusWindow) Show() {
+	pShowWindow.Call(w.hwnd, swShowNormal)
+	pSetForeground.Call(w.hwnd)
+}
+
+func (w *statusWindow) Hide() { pShowWindow.Call(w.hwnd, swHide) }
+
+// SetProgress moves the bar; a negative value empties it.
+func (w *statusWindow) SetProgress(percent int) {
+	if percent < 0 {
+		percent = 0
+	}
+	pSendMessage.Call(w.bar, 0x0402, uintptr(percent), 0)
+}

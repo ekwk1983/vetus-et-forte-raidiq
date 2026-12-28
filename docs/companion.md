@@ -1,14 +1,14 @@
 # Tray companion
 
-`raidiq-companion.exe` runs in the Windows system tray. It runs both simulation engines on the player's own PC and
+`raidiq-companion.exe` opens a small status window and also sits in the Windows system tray. It runs both simulation engines on the player's own PC and
 feeds the addon. Nothing is uploaded anywhere; there is no server yet.
 
 ## What the player does
 
-1. Start the companion once. Its tray menu has **Install or update addon**; restart the game after the first install.
+1. Start the companion. Its window says "RaidIQ companion is running" and has an **Install or update addon** button; restart the game after the first install.
 2. In game: `/raidiq sync`, then `/reload` (the game only saves addon data at a reload or logout).
-3. The companion notices the saved snapshot and simulates. Its tray tooltip shows progress.
-4. `/reload` again when the tooltip says results are ready, then `/raidiq upgrades`, `/raidiq bis`, or hover an item.
+3. The companion notices the saved snapshot and simulates. Its window shows a progress bar and "pass 1 of 2, 45% (item 150 of 330)"; the tray tooltip shows the same line.
+4. `/reload` again when the window says results are ready, then `/raidiq upgrades`, `/raidiq bis`, or hover an item.
 
 ## What it does
 
@@ -34,14 +34,22 @@ feeds the addon. Nothing is uploaded anywhere; there is no server yet.
 ## Files
 
 `%APPDATA%\RaidIQ\config.json` (settings), `state.json` (finished results, so a restart does not simulate again) and
-`companion.log`. The presets folder and `forever-engine.exe` (MythicSim) sit next to the program. Without
+`companion.log`. The simulation presets are built into the program (unpacked to `%APPDATA%\RaidIQ\presets` at each start). `forever-engine.exe` (MythicSim) is looked for next to the program, one folder up, and under `engines\`. Without
 `forever-engine.exe` the companion still works and labels everything single engine.
 
 ## Not done
 
 - Not code signed; Windows will warn on first start.
-- No start-with-Windows option, no single-instance guard, no desktop notification (the tray tooltip and menu carry the status).
+- No start-with-Windows option and no desktop notification when results are ready (the window and tray tooltip carry the status).
 - Only Retribution paladin has simulation settings. Other specs get an "unsupported" entry, never a number.
 - The zone list is a setting, not derived from the current raid tier.
 - No instant in-game estimates from stat weights.
 - Results from a player's own PC can be altered; officer re-simulation for loot council is not built.
+
+## The window
+
+![Companion window](images/companion-window.png)
+
+Closing the window hides it; the program keeps running in the tray until **Quit**. Clicking the tray icon, or starting
+the program a second time, shows the window again (only one copy runs). A start-up failure shows a message box with
+the reason instead of exiting silently. `-hidden` starts without the window.
