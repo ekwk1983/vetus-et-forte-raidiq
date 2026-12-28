@@ -34,6 +34,9 @@ type Engine struct {
 
 	once    sync.Once
 	version string
+
+	dataOnce    sync.Once
+	dataVersion string
 }
 
 func New(binary, templateDir string) *Engine {
@@ -46,7 +49,7 @@ func (e *Engine) ID() string { return "mythicsim" }
 func (e *Engine) Version() string {
 	e.once.Do(func() {
 		e.version = "unknown"
-		out, err := exec.Command(e.Binary, "version").Output()
+		out, err := hide(exec.Command(e.Binary, "version")).Output()
 		if err == nil {
 			e.version = strings.TrimSpace(string(out))
 		}
@@ -57,16 +60,21 @@ func (e *Engine) Version() string {
 	return e.version
 }
 
+// GameDataVersion asks the binary once and remembers the answer.
 func (e *Engine) GameDataVersion() string {
-	out, err := exec.Command(e.Binary, "capabilities").Output()
-	if err != nil {
-		return "unknown"
-	}
-	var c struct {
-		ClientBuild string `json:"client_build"`
-	}
-	_ = json.Unmarshal(out, &c)
-	return "mythicsim-data client " + c.ClientBuild
+	e.dataOnce.Do(func() {
+		e.dataVersion = "unknown"
+		out, err := hide(exec.Command(e.Binary, "capabilities")).Output()
+		if err != nil {
+			return
+		}
+		var c struct {
+			ClientBuild string `json:"client_build"`
+		}
+		_ = json.Unmarshal(out, &c)
+		e.dataVersion = "mythicsim-data client " + c.ClientBuild
+	})
+	return e.dataVersion
 }
 
 // DefaultRotation is the rotation used when the preset names none: the one
@@ -214,7 +222,7 @@ func (e *Engine) Simulate(ctx context.Context, req engine.Request) (*engine.Resu
 	if err := os.WriteFile(in, body, 0o600); err != nil {
 		return nil, err
 	}
-	cmd := exec.CommandContext(ctx, e.Binary, "sim", "--request", in, "--gate", "--outfile", out)
+	cmd := hide(exec.CommandContext(ctx, e.Binary, "sim", "--request", in, "--gate", "--outfile", out))
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
