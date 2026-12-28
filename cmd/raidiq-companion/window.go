@@ -53,7 +53,7 @@ const (
 	wmClose, wmCommand, wmSetFont                     = 0x0010, 0x0111, 0x0030
 	wsOverlapped, wsCaption, wsSysMenu, wsMinimizeBox = 0x00000000, 0x00C00000, 0x00080000, 0x00020000
 	wsChild, wsVisible, wsTabStop                     = 0x40000000, 0x10000000, 0x00010000
-	swHide, swShowNormal                              = 0, 1
+	swHide, swShowNormal, swShowNoActivate            = 0, 1, 4
 	colorBtnFace                                      = 15
 )
 
@@ -217,8 +217,8 @@ func (w *statusWindow) create() {
 	button("Settings folder", 118, cmdFolder)
 	button("Hide", 60, cmdHide)
 	button("Quit", 60, cmdQuit)
-	pShowWindow.Call(w.hwnd, swShowNormal)
-	pSetForeground.Call(w.hwnd)
+	// Shown without activating: starting the companion must never take the keyboard from a game.
+	pShowWindow.Call(w.hwnd, swShowNoActivate)
 }
 
 func (w *statusWindow) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr {
@@ -251,6 +251,7 @@ func (w *statusWindow) SetPauseLabel(text string) {
 	pSetWindowText.Call(w.pause, uintptr(unsafe.Pointer(utf16(text))))
 }
 
+// Show raises the window. Only called for something the user did: a click on the tray icon or its menu.
 func (w *statusWindow) Show() {
 	pShowWindow.Call(w.hwnd, swShowNormal)
 	pSetForeground.Call(w.hwnd)

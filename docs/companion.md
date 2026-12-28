@@ -25,6 +25,9 @@ feeds the addon. Nothing is uploaded anywhere; there is no server yet.
 ## Being a good guest on a gaming PC
 
 - Runs at below-normal priority, engines included.
+- Never takes the keyboard focus by itself: the window opens without activating, the engines run without console
+  windows, and notifications do not take focus. The window comes to the front only when you click the tray icon or
+  start the program again.
 - Uses `threadsIdle` CPU threads (default three quarters of the cores) when no game runs and `threadsWhileGameRuns`
   (default half the cores) while one does. `"whileGameRuns": "wait"` holds all simulation until the game closes.
 - "Is a game running" is answered from the process list by name. The companion never opens the game process, reads
