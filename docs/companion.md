@@ -123,3 +123,9 @@ field; it does not look at the clipboard.
 
 The installer puts the addon in the game folder. If it goes missing (a game reinstall, for example), right-click
 the RaidIQ icon next to the clock and choose **Install addon (repair)**, or run the installer again.
+
+## Guild sync runs on its own
+
+Uploading your results and, for officers, downloading the guild's results do not wait for a simulation. They run
+beside it: an upload whenever there is something new, the download every ten minutes, and both at once when you
+press **Sync guild now**.

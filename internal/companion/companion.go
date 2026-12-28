@@ -19,7 +19,6 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"raidiq/internal/engine"
@@ -142,9 +141,10 @@ type Service struct {
 	guild        guildState
 	guildLine    string // for GuildStatus; guarded by mu
 	sims         *simCache
-	guildNow     atomic.Bool // an invite was just accepted: sync at the next chance
-	holdSims     bool        // Refresh is running: update markers, simulate nothing
-	snapHash     string      // the addon's hash of the snapshot being handled
+	dataMu       sync.Mutex // guards state, guild and the results file; never held across a network call
+	guildMu      sync.Mutex // one guild sync at a time
+	holdSims     bool       // Refresh is running: update markers, simulate nothing
+	snapHash     string     // the addon's hash of the snapshot being handled
 	pending      map[string]pendingSeen
 	pendingDirty bool    // results changed since Pending last looked
 	watch        []int32 // items the player asked for, of the character being handled
@@ -197,6 +197,8 @@ func (s *Service) Init() error {
 }
 
 func (s *Service) saveState() {
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
 	b, _ := json.Marshal(s.state)
 	_ = os.MkdirAll(s.DataDir, 0o755)
 	_ = writeAtomic(filepath.Join(s.DataDir, "state.json"), b)
@@ -227,7 +229,15 @@ func (s *Service) AddonInstalled() bool {
 func (s *Service) InstallAddon() error { return gamedir.InstallAddon(s.Cfg.WowDir) }
 
 // writeResults regenerates Results.lua from the saved state.
+// writeResults writes the results file. dataMu keeps the guild sync, which runs beside a simulation, from
+// reading or writing the same data at the same moment.
 func (s *Service) writeResults() error {
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
+	return s.writeResultsLocked()
+}
+
+func (s *Service) writeResultsLocked() error {
 	dir := filepath.Join(s.addonsDir(), "RaidIQ_Results")
 	if _, err := os.Stat(filepath.Join(dir, "RaidIQ_Results.toc")); err != nil {
 		return fmt.Errorf("the addon is not installed in %s (use Install addon)", s.addonsDir())
@@ -465,12 +475,14 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 		// Same simulation inputs: only tell the addon which snapshot these results now stand for.
 		same := func(k, v string) bool { cur, _ := st.Entry[k].(string); return cur == v }
 		if (gearHash != "" && !same("gearHash", gearHash)) || (s.snapHash != "" && (!same("snapshotHash", s.snapHash) || !same("watchKey", s.watchKey()))) {
+			s.dataMu.Lock()
 			if gearHash != "" {
 				st.Entry["gearHash"] = gearHash
 			}
 			if s.snapHash != "" {
 				st.Entry["snapshotHash"], st.Entry["watchKey"] = s.snapHash, s.watchKey()
 			}
+			s.dataMu.Unlock()
 			s.saveState()
 			return false, s.writeResults()
 		}
@@ -508,11 +520,6 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 		rep, err := recommend.Run(ctx, recommend.Input{Snapshot: snap, Preset: s.pre, DB: s.db, Candidates: cands, Published: pub, Engines: engines,
 			Progress: func(done, total int, name string) {
 				s.throttle(ctx)
-				// A long run must not hold up the guild: a fresh invite is acted on at the next item, and the
-				// officer download keeps its ten-minute rhythm.
-				if err := s.guildSync(ctx, s.guildNow.Swap(false)); err != nil && s.Log != nil && ctx.Err() == nil {
-					s.Log("guild: %v", err)
-				}
 				if time.Since(last) > time.Second {
 					last = time.Now()
 					if s.Status != nil {
@@ -591,7 +598,9 @@ func (s *Service) setEntry(key, fp string, e map[string]any) {
 	b, _ := json.Marshal(e)
 	var norm map[string]any
 	_ = json.Unmarshal(b, &norm)
+	s.dataMu.Lock()
 	s.state[key] = &charState{Fingerprint: fp, Entry: norm}
+	s.dataMu.Unlock()
 	s.saveState()
 }
 

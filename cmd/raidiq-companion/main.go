@@ -150,6 +150,29 @@ func main() {
 	}
 	// Nothing is simulated until the user asks (Simulate now), unless autoSimulate is set. Between runs the
 	// loop only looks whether a new snapshot is waiting and keeps the guild results in step.
+	// The guild sheet is kept in step on its own, whether or not a simulation is running: uploads when there
+	// is something new, the officer download every ten minutes, and both at once on Sync guild now.
+	guildLoop := func() {
+		for {
+			force := false
+			select {
+			case <-ctx.Done():
+				return
+			case <-syncKick:
+				force = true
+			case <-time.After(20 * time.Second):
+			}
+			err := svc.SyncGuild(ctx, force)
+			switch {
+			case ctx.Err() != nil:
+				return
+			case err != nil && !running.Load():
+				svc.Status("Guild sheet: " + err.Error())
+			case force && !running.Load():
+				svc.Status("Guild sheet synced.")
+			}
+		}
+	}
 	loop := func() {
 		idle()
 		for {
@@ -160,20 +183,11 @@ func main() {
 			want := cfg.AutoSimulate && len(names) > 0
 			if !want {
 				_ = svc.Refresh(ctx)
-				if err := svc.SyncGuild(ctx, false); err != nil && ctx.Err() == nil {
-					svc.Status("Guild sheet: " + err.Error())
-				}
 				select {
 				case <-ctx.Done():
 					return
 				case <-kick:
 					want = true
-				case <-syncKick:
-					if err := svc.SyncGuild(ctx, true); err != nil && ctx.Err() == nil {
-						svc.Status("Guild sheet: " + err.Error())
-					} else {
-						idle()
-					}
 				case <-time.After(3 * time.Second):
 				}
 			}
@@ -231,7 +245,6 @@ func main() {
 				svc.Status("No guild yet: paste your invite into the Guild invite field and press Join guild.")
 				break
 			}
-			svc.RequestGuildSync() // a run in progress syncs at its next item
 			if !running.Load() {
 				svc.Status("Syncing with the guild sheet...")
 			}
@@ -268,6 +281,9 @@ func main() {
 	go func() {
 		for n := 0; ; n++ {
 			time.Sleep(time.Second)
+			if n == 0 || n == 2 {
+				win.Repaint() // a window opened without focus can miss its first paint of some controls
+			}
 			busyMu.Lock()
 			b, s, p := busy, lastStatus, busyPct
 			busyMu.Unlock()
@@ -408,6 +424,7 @@ func main() {
 		}
 		mu.Unlock()
 		go loop()
+		go guildLoop()
 		go func() {
 			for {
 				refresh()

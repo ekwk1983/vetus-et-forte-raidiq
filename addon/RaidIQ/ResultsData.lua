@@ -203,3 +203,18 @@ function ns.ItemLabel(item)
     ns.pendingItems[item.itemId] = true
     return ns.Text(item.name) or ("Item " .. item.itemId)
 end
+
+---Name and effect of an enchant, from the game data shipped with the addon (data/Enchants.lua).
+---@param id number enchant effect id, as in an item link
+---@param slotKey string|nil slot the item is worn in; one id can be a different enchant on another slot
+---@return table|nil info { name, full, text }; text is "" when the game data does not describe the effect
+function ns.EnchantInfo(id, slotKey)
+    local rows = type(id) == "number" and ns.ENCHANTS and ns.ENCHANTS[id]
+    if not rows then return nil end
+    if slotKey then
+        for _, row in ipairs(rows) do
+            if row.slots:find("," .. slotKey .. ",", 1, true) then return row end
+        end
+    end
+    return rows[1]
+end

@@ -104,8 +104,16 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 	if g.URL == "" || (g.Code == "" && g.OfficerCode == "") {
 		return nil
 	}
+	// It runs beside a simulation: the data is read and written under dataMu, the network is used outside it.
+	s.guildMu.Lock()
+	defer s.guildMu.Unlock()
+	type upload struct {
+		key, stamp, status string
+		m                  guildsync.Member
+	}
+	var uploads []upload
+	s.dataMu.Lock()
 	s.loadGuild()
-	var firstErr error
 	for key, st := range s.state {
 		if st.Entry == nil {
 			continue
@@ -119,10 +127,19 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 		if s.guild.Uploaded[key] == stamp {
 			continue
 		}
-		m, ok := guildMember(st.Entry)
-		if !ok {
-			continue
+		if m, ok := guildMember(st.Entry); ok {
+			uploads = append(uploads, upload{key, stamp, status, m})
 		}
+	}
+	due := g.OfficerCode != "" && (force || time.Since(s.guild.lastFetch) >= guildFetchEvery)
+	if due {
+		s.guild.lastFetch = time.Now()
+	}
+	s.dataMu.Unlock()
+
+	var firstErr error
+	for _, u := range uploads {
+		key, stamp, status, m := u.key, u.stamp, u.status, u.m
 		if err := guildsync.Upload(ctx, g.URL, g.uploadCode(), m); err != nil {
 			if s.Log != nil {
 				s.Log("guild upload for %s failed: %v", m.Name, err)
@@ -132,14 +149,15 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 			}
 			continue
 		}
+		s.dataMu.Lock()
 		s.guild.Uploaded[key] = stamp
 		s.saveGuild()
+		s.dataMu.Unlock()
 		if s.Log != nil {
 			s.Log("guild: uploaded %s-%s, %d items (%s)", m.Name, m.Realm, len(m.Items), status)
 		}
 	}
-	if g.OfficerCode != "" && (force || time.Since(s.guild.lastFetch) >= guildFetchEvery) {
-		s.guild.lastFetch = time.Now()
+	if due {
 		members, fetchedAt, err := guildsync.Download(ctx, g.URL, g.OfficerCode)
 		if err != nil {
 			if s.Log != nil {
@@ -153,6 +171,8 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 		s.mu.Lock()
 		s.guildLine = fmt.Sprintf("officer: results of %d raiders, read %s", len(members), time.Now().Format("15:04"))
 		s.mu.Unlock()
+		s.dataMu.Lock()
+		defer s.dataMu.Unlock()
 		before, _ := json.Marshal(s.guild.Members)
 		after, _ := json.Marshal(members)
 		s.guild.Members, s.guild.FetchedAt = members, fetchedAt
@@ -161,7 +181,7 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 			if s.Log != nil {
 				s.Log("guild: downloaded results of %d raiders", len(members))
 			}
-			if err := s.writeResults(); err != nil && firstErr == nil {
+			if err := s.writeResultsLocked(); err != nil && firstErr == nil {
 				firstErr = err
 			}
 		}
@@ -228,7 +248,6 @@ func (s *Service) JoinGuild(ctx context.Context, text string) (GuildConfig, erro
 	s.Cfg.Guild = g
 	s.guildLine = ""
 	s.mu.Unlock()
-	s.guildNow.Store(true)
 	return g, nil
 }
 
@@ -243,7 +262,3 @@ func (s *Service) GuildJoined() bool {
 	g := s.guildCfg()
 	return g.URL != "" && (g.Code != "" || g.OfficerCode != "")
 }
-
-// RequestGuildSync asks a run in progress to sync with the guild sheet at
-// its next item. Outside a run, call SyncGuild.
-func (s *Service) RequestGuildSync() { s.guildNow.Store(true) }

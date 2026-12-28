@@ -3,9 +3,18 @@
 local _, ns = ...
 local UI = ns.UI
 
-local MIN_SCALE, MAX_SCALE, SCALE_STEP = 0.8, 1.2, 0.05
+local MIN_SCALE, MAX_SCALE, SCALE_STEP = 0.8, 1.5, 0.05
 
 ---A usable window scale from the saved value.
+---Make the whole window, text included, one step larger (1) or smaller (-1).
+function UI.ChangeScale(change)
+    local settings = ns.db.settings
+    -- Whole steps, so repeated clicks don't drift.
+    local steps = math.floor(UI.Scale(settings.windowScale) / SCALE_STEP + 0.5) + change
+    settings.windowScale = UI.Scale(steps * SCALE_STEP)
+    if UI.window then UI.window:SetScale(settings.windowScale) end
+end
+
 function UI.Scale(value)
     value = ns.Number(value) or 1
     return math.max(MIN_SCALE, math.min(MAX_SCALE, value))
@@ -63,10 +72,7 @@ UI.pages.settings = function(page)
     Heading("Window")
     local scaleText = UI.CreateLine(page, 200, 24)
     local function SetScale(change)
-        -- Whole steps, so repeated clicks don't drift.
-        local steps = math.floor(UI.Scale(settings.windowScale) / SCALE_STEP + 0.5) + change
-        settings.windowScale = UI.Scale(steps * SCALE_STEP)
-        UI.window:SetScale(settings.windowScale)
+        UI.ChangeScale(change)
         page:Refresh()
     end
     local smaller = UI.CreateButton(page, "Smaller", 80, function() SetScale(-1) end)

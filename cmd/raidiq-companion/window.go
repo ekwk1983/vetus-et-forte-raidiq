@@ -180,7 +180,7 @@ func (w *statusWindow) create() {
 	pRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc)))
 
 	const clientW, clientH = 800, 449
-	style := uintptr(wsOverlapped | wsCaption | wsSysMenu | wsMinimizeBox)
+	style := uintptr(wsOverlapped | wsCaption | wsSysMenu | wsMinimizeBox | 0x02000000) // WS_CLIPCHILDREN: the window never paints over its controls
 	rect := [4]int32{0, 0, int32(px(clientW)), int32(px(clientH))}
 	pAdjustWindowRect.Call(uintptr(unsafe.Pointer(&rect)), style, 0, 0)
 	width, height := uintptr(rect[2]-rect[0]), uintptr(rect[3]-rect[1])
@@ -240,11 +240,16 @@ func (w *statusWindow) create() {
 	button("Settings folder", 118, cmdFolder)
 	button("Hide", 60, cmdHide)
 	button("Quit", 60, cmdQuit)
-	w.badge = newBadge(inst, func(v int) uintptr { return px(v) }, w.badgePos)
+	w.badge = newBadge(inst, func(v int) uintptr { return uintptr(float64(px(v))*1.15 + 0.5) }, w.badgePos) // 15% larger than the window's own scale
 	// Shown without activating: starting the companion must never take the keyboard from a game.
 	pShowWindow.Call(w.hwnd, swShowNoActivate)
 	// A window shown without activation painted only some of its controls; ask for all of them now.
-	pRedrawWindow.Call(w.hwnd, 0, 0, 0x1|0x80|0x100) // invalidate, all children, update now
+	w.Repaint()
+}
+
+// Repaint draws the window and every control again.
+func (w *statusWindow) Repaint() {
+	pRedrawWindow.Call(w.hwnd, 0, 0, 0x1|0x4|0x80|0x100|0x400) // invalidate, erase, all children, update now, frame
 }
 
 func (w *statusWindow) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr {
@@ -342,6 +347,7 @@ func (w *statusWindow) drawSimulate(d *drawItem) {
 func (w *statusWindow) Show() {
 	pShowWindow.Call(w.hwnd, swShowNormal)
 	pSetForeground.Call(w.hwnd)
+	w.Repaint()
 }
 
 func (w *statusWindow) Hide() { pShowWindow.Call(w.hwnd, swHide) }

@@ -166,7 +166,7 @@ var pages = []string{"overview", "upgrades", "bis", "owned", "sets", "loot", "ex
 func TestEveryPageWithSyntheticResults(t *testing.T) {
 	c := start(t, synthetic, wearing)
 	want := map[string][]string{
-		"overview": {"Waza (Wuwu)", "Level 60 Paladin", "Worn Sword", "ID 1900", "none", "empty", "Ranged", "FRESH",
+		"overview": {"Waza (Wuwu)", "Level 60 Paladin", "Worn Sword", "Crusader", "Enchant Weapon - Crusader", "Chance on hit: Holy Strength, +100 strength, for 15 s (1 per minute)", "Text size", "A+", "none", "empty", "Ranged", "FRESH",
 			"WoWSims: 1000.5 DPS \u00b1 0.25, 1234 iterations", "version ms-test-2", "Preset: Test preset",
 			"Test Armor: 6 pieces", "5. Results shown [done]", "Take snapshot", "Reload UI", "Bank: not read yet"},
 		"upgrades": {"Showing 3 of 49", "best average percent first", "Test Blade", "+4.00%", "71", "Main hand", "Confirmed upgrade",
@@ -371,9 +371,9 @@ func TestSettingsAndWindow(t *testing.T) {
 	c.shows("[  ] Show results in item tooltips", "[  ] Show the minimap button")
 	c.check(c.eval(`tostring(RaidIQDB.settings.showTooltips) .. tostring(RaidIQMinimapButton:IsShown())`), "falsefalse")
 	c.choose("Show at first", "Downgrades")
-	c.run(`for i = 1, 9 do STUB.click("Larger") end`)
-	c.shows("Window scale: 120% (largest)")
-	c.run(`for i = 1, 12 do STUB.click("Smaller") end`)
+	c.run(`for i = 1, 14 do STUB.click("Larger") end`)
+	c.shows("Window scale: 150% (largest)")
+	c.run(`for i = 1, 18 do STUB.click("Smaller") end`)
 	c.shows("Window scale: 80% (smallest)")
 	c.check(c.eval(`RaidIQFrame:GetScale()`), "0.8")
 	c.slash("upgrades")
@@ -403,7 +403,7 @@ func TestSavedWindowSettings(t *testing.T) {
 		windowPosition = { point = "TOPLEFT", relativePoint = "TOPLEFT", x = 7, y = -8 } } }`)
 	c.slash("")
 	c.shows("> Sets")
-	c.check(c.eval(`table.concat({ RaidIQFrame:GetScale(), (RaidIQFrame:GetPoint()) }, " ")`), "1.2 TOPLEFT")
+	c.check(c.eval(`table.concat({ RaidIQFrame:GetScale(), (RaidIQFrame:GetPoint()) }, " ")`), "1.5 TOPLEFT")
 
 	c = start(t, synthetic, `RaidIQDB = { settings = { lastPage = "gone", windowScale = "x", upgradesFilter = "?",
 		windowPosition = { point = "NOWHERE", relativePoint = "TOPLEFT", x = 7, y = -8 } } }`)
@@ -776,4 +776,14 @@ func TestAddedItems(t *testing.T) {
 	c.run(`local w = RaidIQDB.characters[UnitGUID("player")].watch; assert(#w == 1 and w[1] == 103)`)
 	c.slash("remove 5")
 	said("not on your list")
+}
+
+// The A+ and A- buttons beside Close change the size of the whole window, text included.
+func TestTextSizeButtons(t *testing.T) {
+	c := start(t, synthetic, "")
+	c.slash("")
+	c.run(`STUB.click("A+"); STUB.click("A+")`)
+	c.check(c.eval(`RaidIQFrame:GetScale()`), "1.1")
+	c.run(`STUB.click("A-")`)
+	c.check(c.eval(`tostring(RaidIQFrame:GetScale()) .. " " .. tostring(RaidIQDB.settings.windowScale)`), "1.05 1.05")
 }

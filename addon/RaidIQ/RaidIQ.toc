@@ -14,6 +14,7 @@ Collector.lua
 adapters/raidiq.lua
 adapters/wowsims.lua
 adapters/mythicsim.lua
+data/Enchants.lua
 ResultsData.lua
 Watchlist.lua
 ui/Widgets.lua

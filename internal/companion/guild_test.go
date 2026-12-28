@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	lua "github.com/yuin/gopher-lua"
 
@@ -207,4 +208,29 @@ func TestJoinGuildWithInvite(t *testing.T) {
 	if s.guildCfg().Code != "r-code" {
 		t.Error("a refused invite changed the settings")
 	}
+}
+
+// The guild sync runs beside a simulation: results being written and the
+// guild being read at the same moment must not disturb each other.
+func TestGuildSyncBesideResultWrites(t *testing.T) {
+	store := &fakeStore{raider: "r-code", officer: "o-code", members: map[string]guildsync.Member{}}
+	srv := httptest.NewServer(http.HandlerFunc(store.handler))
+	defer srv.Close()
+	s := guildService(t, GuildConfig{URL: srv.URL, OfficerCode: "o-code"})
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for i := 0; i < 40; i++ {
+			if err := s.guildSync(context.Background(), true); err != nil {
+				t.Errorf("sync: %v", err)
+				return
+			}
+		}
+	}()
+	for i := 0; i < 40; i++ {
+		s.setEntry("Player-1-000000AA", "fp", map[string]any{"name": "Waza", "realm": "Wuwu", "status": "complete",
+			"computedAt": time.Now().UTC().Format(time.RFC3339Nano), "items": []any{}})
+		_ = s.writeResults()
+	}
+	<-done
 }

@@ -43,8 +43,8 @@ UI.pages.overview = function(page)
     grid:SetPoint("TOPLEFT", 0, -24)
     grid:SetColumns({
         { key = "slot", label = "Worn now", width = 76, text = function(row) return ns.SlotLabel(row.slot) end },
-        { key = "item", label = "Item", width = 216, text = function(row) return row.label end },
-        { key = "enchant", label = "Enchant", width = 104, text = function(row) return row.enchant end },
+        { key = "item", label = "Item", width = 186, text = function(row) return row.label end },
+        { key = "enchant", label = "Enchant", width = 134, text = function(row) return row.enchant end },
     })
 
     local help = UI.CreateTextArea(page, GEAR_WIDTH, 128)
@@ -82,12 +82,20 @@ UI.pages.overview = function(page)
         parts[#parts + 1] = "Snapshot: " .. UI.SnapshotText(state)
         character:SetText(table.concat(parts, ns.DOT))
 
-        local rows = {}
+        local rows, enchants = {}, {}
         for i, slot in ipairs(ns.SLOTS) do
             local row = UI.WornRow(slot)
             if row.itemId then
                 local enchantId = row.enchantId or SnapshotEnchant(record, row)
-                row.enchant = enchantId and enchantId > 0 and ("ID " .. enchantId) or "none"
+                row.enchant = "none"
+                if enchantId and enchantId > 0 then
+                    local known = ns.EnchantInfo(enchantId, slot.key)
+                    row.enchant = known and known.name or ("ID " .. enchantId)
+                    local effect = known and known.text ~= "" and (known.text:sub(1, 1):upper() .. known.text:sub(2))
+                        or (known and "The game data does not describe its effect." or "Not in the game data RaidIQ ships with.")
+                    enchants[#enchants + 1] = ns.SlotLabel(slot.key) .. ": " .. UI.Color(UI.GREEN, known and known.full or ("Enchant ID " .. enchantId))
+                        .. "\n    " .. effect
+                end
             end
             rows[i] = row
         end
@@ -96,6 +104,10 @@ UI.pages.overview = function(page)
         local lines = { UI.Color(UI.GOLD, "How it works") }
         for _, line in ipairs(Steps(state)) do lines[#lines + 1] = line end
         lines[#lines + 1] = "Next: " .. state.next
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = UI.Color(UI.GOLD, "Enchants you wear")
+        if #enchants == 0 then lines[#lines + 1] = "None." end
+        for _, line in ipairs(enchants) do lines[#lines + 1] = line end
         lines[#lines + 1] = ""
         lines[#lines + 1] = UI.Color(UI.GOLD, "Results")
         lines[#lines + 1] = UI.Color(state.color, state.word) .. ns.DASH .. state.sentence
