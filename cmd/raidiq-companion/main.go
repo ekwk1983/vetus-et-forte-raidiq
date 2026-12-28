@@ -30,6 +30,7 @@ func main() {
 	once := flag.Bool("once", false, "handle the saved snapshots once, then exit (no window)")
 	install := flag.Bool("install-addon", false, "copy the addon into the game folder, then exit")
 	hidden := flag.Bool("hidden", false, "start without showing the window (tray icon only)")
+	notifyTest := flag.Bool("notify-test", false, "show a sample notification, then exit")
 	flag.Parse()
 	headless := *once || *install
 
@@ -46,7 +47,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	if !headless {
+	if !headless && !*notifyTest {
 		// One companion at a time: a second start just shows the first one's window.
 		name, _ := windows.UTF16PtrFromString("Local\\RaidIQCompanionSingleInstance")
 		if _, err := windows.CreateMutex(nil, false, name); err == windows.ERROR_ALREADY_EXISTS {
@@ -201,6 +202,15 @@ func main() {
 	}
 	win = newStatusWindow(command)
 	svc.Progress = win.SetProgress
+	svc.Notify = func(title, text string) {
+		log.Printf("notification %q shown: %v", title, win.Notify(title, text))
+	}
+	if *notifyTest {
+		ok := win.Notify("RaidIQ test notification", "This is what you will see when results are ready.")
+		log.Printf("test notification accepted by Windows: %v", ok)
+		time.Sleep(8 * time.Second)
+		return
+	}
 	if *hidden {
 		win.Hide()
 	}

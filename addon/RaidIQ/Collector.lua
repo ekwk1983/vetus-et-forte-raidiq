@@ -241,16 +241,23 @@ local function RaceForSim(file, localized, faction)
     return file or localized or "Unknown"
 end
 
----Forever: UnitFullName gives first name and surname, so the realm comes from the GUID.
+---Name and realm. On Forever the second value of UnitFullName is what players and the simulator sites treat as
+---the realm ("Waza", "Wuwu"); the client's own realm functions gave nothing in a real session (2026-12-28).
+---It is added to the name only when the client reports a different realm of its own.
 local function NameAndRealm(guid)
-    local name, surname = UnitFullName("player")
-    name = name or UnitName("player") or "Unknown"
-    if surname and surname ~= "" then name = name .. " " .. surname end
+    local name, second = UnitFullName("player")
+    name = ns.String(name) or ns.String(UnitName("player")) or "Unknown"
+    second = ns.String(second)
     local realm
     if guid and GetPlayerInfoByGUID then
         realm = ns.String((select(7, GetPlayerInfoByGUID(guid))))
     end
-    realm = realm or ns.String(ns.Try(GetNormalizedRealmName)) or ns.String(ns.Try(GetRealmName)) or "Unknown"
+    realm = realm or ns.String(ns.Try(GetNormalizedRealmName)) or ns.String(ns.Try(GetRealmName))
+    if not realm then
+        realm = second or "Unknown"
+    elseif second and second:gsub("%s", ""):lower() ~= realm:gsub("%s", ""):lower() then
+        name = name .. " " .. second
+    end
     return name, realm
 end
 

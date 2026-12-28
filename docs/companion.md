@@ -40,7 +40,7 @@ feeds the addon. Nothing is uploaded anywhere; there is no server yet.
 ## Not done
 
 - Not code signed; Windows will warn on first start.
-- No start-with-Windows option and no desktop notification when results are ready (the window and tray tooltip carry the status).
+- No start-with-Windows option.
 - Only Retribution paladin has simulation settings. Other specs get an "unsupported" entry, never a number.
 - The zone list is a setting, not derived from the current raid tier.
 - No instant in-game estimates from stat weights.
@@ -53,3 +53,10 @@ feeds the addon. Nothing is uploaded anywhere; there is no server yet.
 Closing the window hides it; the program keeps running in the tray until **Quit**. Clicking the tray icon, or starting
 the program a second time, shows the window again (only one copy runs). A start-up failure shows a message box with
 the reason instead of exiting silently. `-hidden` starts without the window.
+
+## Notifications
+
+A Windows notification appears when the first results are written and again when the cross-check is done
+("Waza: results ready. Type /reload in game"). It does not take the keyboard focus. Windows may hold it back in
+Do not disturb mode or over an exclusive full-screen game; the window and tray tooltip always carry the same status.
+`"notify": false` in `config.json` turns it off. `raidiq-companion.exe -notify-test` shows a sample.

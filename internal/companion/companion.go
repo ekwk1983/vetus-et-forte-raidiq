@@ -47,6 +47,8 @@ type Config struct {
 	// WhileGameRuns: "slow" simulates on ThreadsGame threads, "wait" holds until the game closes.
 	WhileGameRuns string `json:"whileGameRuns"`
 	CrossCheck    bool   `json:"crossCheck"`
+	// Notify shows a Windows notification when results are ready.
+	Notify bool `json:"notify"`
 }
 
 func DefaultConfig() Config {
@@ -58,6 +60,7 @@ func DefaultConfig() Config {
 		ThreadsGame:   max(1, n/2),
 		WhileGameRuns: "slow",
 		CrossCheck:    true,
+		Notify:        true,
 	}
 }
 
@@ -119,7 +122,9 @@ type Service struct {
 	GameRunning func() bool
 	// Progress receives the percentage of the current pass, or -1 when no pass is running.
 	Progress func(percent int)
-	Log      func(string, ...any)
+	// Notify shows a desktop notification; nil means none.
+	Notify func(title, text string)
+	Log    func(string, ...any)
 
 	mu       sync.Mutex
 	paused   bool
@@ -530,10 +535,12 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 		return true, err
 	}
 	if !cross {
+		s.notify(who+": results ready", "Type /reload in game, then open /raidiq upgrades.")
 		s.status("%s: results ready. Type /reload in game.", who)
 		return true, nil
 	}
 	s.status("%s: first results ready (/reload). Cross-checking...", who)
+	s.notify(who+": first results ready", "Type /reload in game to see them. The cross-check is still running.")
 
 	var subset []int32
 	for _, r := range rep1.Recommendations {
@@ -555,6 +562,7 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 		return true, err
 	}
 	s.status("%s: results ready. Type /reload in game.", who)
+	s.notify(who+": results ready", "Type /reload in game, then open /raidiq upgrades.")
 	return true, nil
 }
 
@@ -790,4 +798,10 @@ func passLabel(n int, two bool, what string) string {
 		return what
 	}
 	return fmt.Sprintf("pass %d of 2 (%s)", n, what)
+}
+
+func (s *Service) notify(title, text string) {
+	if s.Notify != nil && s.Cfg.Notify {
+		s.Notify(title, text)
+	}
 }

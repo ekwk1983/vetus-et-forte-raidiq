@@ -6,6 +6,7 @@ import (
 	"runtime"
 	"sync"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -42,6 +43,7 @@ var (
 	pGetSystemMetrics  = user32.NewProc("GetSystemMetrics")
 	pCreateFont        = gdi32.NewProc("CreateFontW")
 	pGetModuleHandle   = kernel32.NewProc("GetModuleHandleW")
+	pShellNotifyIcon   = windows.NewLazySystemDLL("shell32.dll").NewProc("Shell_NotifyIconW")
 )
 
 const (
@@ -88,6 +90,9 @@ type winMsg struct {
 
 type statusWindow struct {
 	hwnd      uintptr
+	hIcon     uintptr
+	noteMu    sync.Mutex
+	noteSeq   int
 	bar       uintptr
 	values    []uintptr
 	pause     uintptr
@@ -160,6 +165,7 @@ func (w *statusWindow) create() {
 	if f := filepath.Join(os.TempDir(), "raidiq-companion.ico"); os.WriteFile(f, icon(), 0o644) == nil {
 		hIcon, _, _ = pLoadImage.Call(0, uintptr(unsafe.Pointer(utf16(f))), 1, 0, 0, 0x10|0x40)
 	}
+	w.hIcon = hIcon
 	wc := wndClassEx{WndProc: syscall.NewCallback(w.proc), Instance: windows.Handle(inst), Cursor: windows.Handle(cursor),
 		Icon: windows.Handle(hIcon), IconSm: windows.Handle(hIcon), Background: windows.Handle(colorBtnFace + 1), ClassName: utf16(windowClass)}
 	wc.Size = uint32(unsafe.Sizeof(wc))
@@ -258,4 +264,62 @@ func (w *statusWindow) SetProgress(percent int) {
 		percent = 0
 	}
 	pSendMessage.Call(w.bar, 0x0402, uintptr(percent), 0)
+}
+
+// notifyIconData is NOTIFYICONDATAW.
+type notifyIconData struct {
+	Size            uint32
+	Wnd             uintptr
+	ID              uint32
+	Flags           uint32
+	CallbackMessage uint32
+	Icon            uintptr
+	Tip             [128]uint16
+	State           uint32
+	StateMask       uint32
+	Info            [256]uint16
+	Version         uint32
+	InfoTitle       [64]uint16
+	InfoFlags       uint32
+	GuidItem        windows.GUID
+	BalloonIcon     uintptr
+}
+
+func copyUTF16(dst []uint16, s string) {
+	u, _ := windows.UTF16FromString(s)
+	if len(u) > len(dst) {
+		u = u[:len(dst)]
+		u[len(u)-1] = 0
+	}
+	copy(dst, u)
+}
+
+// Notify shows a Windows notification (a toast on Windows 10 and 11). It
+// does not take the keyboard focus, so it does not interrupt a game. It
+// uses a short-lived notification icon of its own. It reports whether
+// Windows accepted it; Windows may still hold it back (Do not disturb,
+// some full-screen modes).
+func (w *statusWindow) Notify(title, text string) bool {
+	const nimAdd, nimDelete = 0, 2
+	const nifIcon, nifTip, nifInfo = 0x2, 0x4, 0x10
+	d := notifyIconData{Wnd: w.hwnd, ID: 77, Flags: nifIcon | nifTip | nifInfo, Icon: w.hIcon, InfoFlags: 0x1 /* information */}
+	d.Size = uint32(unsafe.Sizeof(d))
+	copyUTF16(d.Tip[:], "RaidIQ notification")
+	copyUTF16(d.Info[:], text)
+	copyUTF16(d.InfoTitle[:], title)
+	w.noteMu.Lock()
+	w.noteSeq++
+	seq := w.noteSeq
+	pShellNotifyIcon.Call(nimDelete, uintptr(unsafe.Pointer(&d)))
+	ok, _, _ := pShellNotifyIcon.Call(nimAdd, uintptr(unsafe.Pointer(&d)))
+	w.noteMu.Unlock()
+	go func() {
+		time.Sleep(15 * time.Second)
+		w.noteMu.Lock()
+		defer w.noteMu.Unlock()
+		if w.noteSeq == seq {
+			pShellNotifyIcon.Call(nimDelete, uintptr(unsafe.Pointer(&d)))
+		}
+	}()
+	return ok != 0
 }
