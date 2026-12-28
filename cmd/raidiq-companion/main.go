@@ -203,6 +203,8 @@ func main() {
 			}
 		case cmdFolder:
 			_ = exec.Command("explorer", *data).Start()
+		case cmdJoin:
+			joinGuild(ctx, svc, win, filepath.Join(*data, "config.json"), win.clipboardText(), kick)
 		case cmdHide:
 			win.Hide()
 		case cmdQuit:

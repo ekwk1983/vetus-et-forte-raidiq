@@ -33,14 +33,20 @@ Nothing is sent at all unless `guild.url` is set in the companion's settings.
 4. Deploy, New deployment, type **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy, and copy the
    **Web app URL** (it ends in `/exec`).
    "Anyone" is needed because companions do not sign in to Google; the codes are what protect the data.
-5. Give raiders the URL and the raider code. Give officers the URL and the officer code.
+5. Back in the sheet, paste the Web app URL into cell B3 of the `Config` tab. In the script editor run `invites`.
+   The `Config` tab now shows two invite lines (they start with `RIQ1-`): one for raiders, one for officers.
+6. Send the raider invite to every raider and the officer invite to officers only. That one line is all they need.
 
-To replace the codes (someone left the guild): run `newCodes` in the script editor and hand out the new ones.
+To replace the codes (someone left the guild): run `newCodes` in the script editor. The old invites stop working at
+once; the `Config` tab shows the new invite lines to hand out.
 After changing the script, use Deploy, Manage deployments, Edit, Version: New version, so the URL stays the same.
 
 ## Set-up in each companion
 
-Open the settings folder (button in the companion window), edit `config.json`, and add:
+Copy the invite line, then press **Join guild** in the companion window. The companion shows the address and the
+role (raider or officer), asks for a yes, checks the invite with the sheet, and saves it. Nothing else to do.
+
+The same by hand: open the settings folder (button in the companion window), edit `config.json`, and add:
 
 ```json
 "guild": {
@@ -74,3 +80,8 @@ Officers put the officer code in `officerCode` (the raider code can then be left
 - The whole table is rewritten on each upload, which is fine for a guild (a few thousand rows), not for thousands
   of raiders.
 - Apps Script has daily quotas on a free Google account; a guild's use is far below them.
+
+## About the invite line
+
+An invite is the sheet's address and a code, packed into one line. Treat it like a password: anyone who has the
+officer invite can read the guild's results. It is not encrypted, only encoded.

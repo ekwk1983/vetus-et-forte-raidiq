@@ -65,6 +65,7 @@ const (
 	cmdFolder
 	cmdHide
 	cmdQuit
+	cmdJoin
 )
 
 type wndClassEx struct {
@@ -173,7 +174,7 @@ func (w *statusWindow) create() {
 	wc.Size = uint32(unsafe.Sizeof(wc))
 	pRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc)))
 
-	const clientW, clientH = 700, 375
+	const clientW, clientH = 800, 375
 	style := uintptr(wsOverlapped | wsCaption | wsSysMenu | wsMinimizeBox)
 	rect := [4]int32{0, 0, int32(px(clientW)), int32(px(clientH))}
 	pAdjustWindowRect.Call(uintptr(unsafe.Pointer(&rect)), style, 0, 0)
@@ -196,16 +197,16 @@ func (w *statusWindow) create() {
 	y += 30
 	for _, name := range rowNames {
 		child("STATIC", name, 0, 16, y, 120, 22, 0, font)
-		w.values = append(w.values, child("STATIC", "", 0x4000 /* end ellipsis */, 140, y, 544, 22, 0, font))
+		w.values = append(w.values, child("STATIC", "", 0x4000 /* end ellipsis */, 140, y, 644, 22, 0, font))
 		y += 25
 	}
 	child("STATIC", "Progress:", 0, 16, y+2, 120, 22, 0, font)
 	icc := [2]uint32{8, 0x20}
 	pInitCommonControl.Call(uintptr(unsafe.Pointer(&icc)))
-	w.bar = child("msctls_progress32", "", 0, 140, y+2, 544, 18, 0, font)
+	w.bar = child("msctls_progress32", "", 0, 140, y+2, 644, 18, 0, font)
 	y += 30
 	y += 6
-	child("STATIC", "Closing this window keeps RaidIQ running in the system tray, next to the clock. Use Quit to stop it.", 0, 16, y, 670, 22, 0, font)
+	child("STATIC", "Closing this window keeps RaidIQ running in the system tray, next to the clock. Use Quit to stop it.", 0, 16, y, 770, 22, 0, font)
 	y += 32
 	x := 16
 	button := func(text string, bw int, id int) uintptr {
@@ -217,6 +218,7 @@ func (w *statusWindow) create() {
 	w.pause = button("Pause", 84, cmdPause)
 	button("Install or update addon", 176, cmdInstall)
 	button("Settings folder", 118, cmdFolder)
+	button("Join guild", 92, cmdJoin)
 	button("Hide", 60, cmdHide)
 	button("Quit", 60, cmdQuit)
 	w.badge = newBadge(inst, func(v int) uintptr { return px(v) }, w.badgePos)
@@ -230,7 +232,7 @@ func (w *statusWindow) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) ui
 		pShowWindow.Call(hwnd, swHide)
 		return 0
 	case wmCommand:
-		if id := int(wparam & 0xffff); id >= cmdCheck && id <= cmdQuit && w.onCommand != nil {
+		if id := int(wparam & 0xffff); id >= cmdCheck && id <= cmdJoin && w.onCommand != nil {
 			go w.onCommand(id)
 			return 0
 		}
@@ -326,4 +328,46 @@ func (w *statusWindow) Notify(title, text string) bool {
 		}
 	}()
 	return ok != 0
+}
+
+var (
+	pOpenClipboard  = user32.NewProc("OpenClipboard")
+	pCloseClipboard = user32.NewProc("CloseClipboard")
+	pGetClipboard   = user32.NewProc("GetClipboardData")
+	pGlobalLock     = kernel32.NewProc("GlobalLock")
+	pGlobalUnlock   = kernel32.NewProc("GlobalUnlock")
+)
+
+// clipboardText returns the text on the clipboard, or "". It is only called
+// when the user presses Join guild.
+func (w *statusWindow) clipboardText() string {
+	if ok, _, _ := pOpenClipboard.Call(w.hwnd); ok == 0 {
+		return ""
+	}
+	defer pCloseClipboard.Call()
+	h, _, _ := pGetClipboard.Call(13) // CF_UNICODETEXT
+	if h == 0 {
+		return ""
+	}
+	p, _, _ := pGlobalLock.Call(h)
+	if p == 0 {
+		return ""
+	}
+	defer pGlobalUnlock.Call(h)
+	// p is memory owned by Windows, not by Go; read through a pointer-to-pointer so vet accepts the conversion.
+	return windows.UTF16PtrToString(*(**uint16)(unsafe.Pointer(&p)))
+}
+
+// ask shows a yes/no question owned by the window.
+func (w *statusWindow) ask(text string) bool {
+	r, _, _ := pMessageBox.Call(w.hwnd, uintptr(unsafe.Pointer(utf16(text))), uintptr(unsafe.Pointer(utf16(windowTitle))), 0x24)
+	return r == 6
+}
+
+func (w *statusWindow) tell(text string, isError bool) {
+	flags := uintptr(0x40)
+	if isError {
+		flags = 0x10
+	}
+	pMessageBox.Call(w.hwnd, uintptr(unsafe.Pointer(utf16(text))), uintptr(unsafe.Pointer(utf16(windowTitle))), flags)
 }

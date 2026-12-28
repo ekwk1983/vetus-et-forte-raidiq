@@ -100,7 +100,7 @@ func guildMember(e map[string]any) (guildsync.Member, bool) {
 // officers, reads the guild's results. Nothing happens without a guild
 // address in the settings.
 func (s *Service) guildSync(ctx context.Context, force bool) error {
-	g := s.Cfg.Guild
+	g := s.guildCfg()
 	if g.URL == "" || (g.Code == "" && g.OfficerCode == "") {
 		return nil
 	}
@@ -172,7 +172,7 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 // guildTable is the guild part of the results file, or nil when this
 // companion does not read guild results.
 func (s *Service) guildTable() map[string]any {
-	if s.Cfg.Guild.URL == "" || s.Cfg.Guild.OfficerCode == "" {
+	if g := s.guildCfg(); g.URL == "" || g.OfficerCode == "" {
 		return nil
 	}
 	s.loadGuild()
@@ -204,4 +204,35 @@ func (s *Service) GuildStatus() string {
 		return s.guildLine
 	}
 	return "officer: guild results not downloaded yet"
+}
+
+// JoinGuild applies an invite line: it checks the address and code with the
+// store, then returns the settings to save. An officer invite fills the
+// officer code; a raider invite the raider code.
+func (s *Service) JoinGuild(ctx context.Context, text string) (GuildConfig, error) {
+	in, err := guildsync.ParseInvite(text)
+	if err != nil {
+		return GuildConfig{}, err
+	}
+	officer, err := guildsync.Ping(ctx, in.URL, in.Code)
+	if err != nil {
+		return GuildConfig{}, err
+	}
+	g := GuildConfig{URL: in.URL}
+	if officer {
+		g.OfficerCode = in.Code
+	} else {
+		g.Code = in.Code
+	}
+	s.mu.Lock()
+	s.Cfg.Guild = g
+	s.guildLine = ""
+	s.mu.Unlock()
+	return g, nil
+}
+
+func (s *Service) guildCfg() GuildConfig {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.Cfg.Guild
 }

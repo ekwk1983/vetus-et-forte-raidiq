@@ -31,15 +31,19 @@ function setup() {
   if (!props.getProperty('RAIDER_CODE')) props.setProperty('RAIDER_CODE', code_());
   if (!props.getProperty('OFFICER_CODE')) props.setProperty('OFFICER_CODE', code_());
   var cfg = ss.getSheetByName(CONFIG) || ss.insertSheet(CONFIG);
+  var url = String(cfg.getRange(3, 2).getValue() || '').trim();
+  if (!/\/exec$/.test(url)) url = 'Paste the Web app URL here after deploying (it ends in /exec), then run invites()';
   cfg.clear();
   cfg.getRange(1, 1, 5, 2).setValues([
     ['Raider code (give to every raider: lets a companion upload)', props.getProperty('RAIDER_CODE')],
     ['Officer code (give to officers only: upload and read everyone)', props.getProperty('OFFICER_CODE')],
-    ['Web app URL', 'Deploy > New deployment > Web app, then paste the URL here for your own reference'],
+    ['Web app URL', url],
     ['To change the codes', 'Run newCodes() from the script editor, then hand out the new ones'],
     ['Privacy', 'Keep this sheet unshared. Companions never see it; they only talk to the script.']
   ]);
   cfg.autoResizeColumns(1, 2);
+  // With the address known, the invite lines are written again (they hold the codes).
+  try { invites(); } catch (err) { }
 }
 
 /** Replaces both codes. Old codes stop working at once. */
@@ -48,6 +52,34 @@ function newCodes() {
   props.setProperty('RAIDER_CODE', code_());
   props.setProperty('OFFICER_CODE', code_());
   setup();
+}
+
+/**
+ * Run after deploying the web app. Writes two invite lines into the Config tab: one for raiders, one for
+ * officers. A member pastes the line into the RaidIQ companion (Join guild) and is set up.
+ */
+function invites() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var cfg = ss.getSheetByName(CONFIG);
+  if (!cfg) { setup(); cfg = ss.getSheetByName(CONFIG); }
+  var url = String(cfg.getRange(3, 2).getValue() || '').trim();
+  if (!/^https:\/\/script\.google\.com\/.*\/exec$/.test(url)) {
+    try { url = ScriptApp.getService().getUrl() || ''; } catch (err) { url = ''; }
+  }
+  if (!/^https:\/\/script\.google\.com\/.*\/exec$/.test(url)) {
+    throw new Error('Paste the Web app URL (it ends in /exec) into cell B3 of the Config tab, then run invites() again.');
+  }
+  var props = PropertiesService.getScriptProperties();
+  var make = function (code, officer) {
+    var o = { u: url, c: code };
+    if (officer) o.o = true;
+    return 'RIQ1-' + Utilities.base64EncodeWebSafe(JSON.stringify(o)).replace(/=+$/, '');
+  };
+  cfg.getRange(3, 2).setValue(url);
+  cfg.getRange(7, 1, 2, 2).setValues([
+    ['Raider invite (send this one line to every raider)', make(props.getProperty('RAIDER_CODE'), false)],
+    ['Officer invite (officers only)', make(props.getProperty('OFFICER_CODE'), true)]
+  ]);
 }
 
 function doGet() {

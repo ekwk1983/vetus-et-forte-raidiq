@@ -7,6 +7,7 @@ package guildsync
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -129,4 +130,57 @@ func Download(ctx context.Context, addr, code string) ([]Member, string, error) 
 		}
 	}
 	return out.Members, out.FetchedAt, nil
+}
+
+// Invite is what a guild hands to a member as one line of text: where the
+// store is and the code to use. An officer invite carries the officer code.
+type Invite struct {
+	URL     string `json:"u"`
+	Code    string `json:"c"`
+	Officer bool   `json:"o,omitempty"`
+}
+
+const invitePrefix = "RIQ1-"
+
+// MakeInvite encodes an invite as one line.
+func MakeInvite(in Invite) string {
+	b, _ := json.Marshal(in)
+	return invitePrefix + base64.RawURLEncoding.EncodeToString(b)
+}
+
+// ParseInvite finds an invite in pasted text (it may be surrounded by other
+// words) and checks it.
+func ParseInvite(text string) (Invite, error) {
+	var in Invite
+	i := strings.Index(text, invitePrefix)
+	if i < 0 {
+		return in, errors.New("no RaidIQ invite found (it starts with RIQ1-)")
+	}
+	tok := text[i+len(invitePrefix):]
+	if j := strings.IndexFunc(tok, func(r rune) bool {
+		return !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-' || r == '_')
+	}); j >= 0 {
+		tok = tok[:j]
+	}
+	b, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(tok, "="))
+	if err != nil || json.Unmarshal(b, &in) != nil {
+		return in, errors.New("the invite is damaged; copy the whole line again")
+	}
+	if in.Code == "" {
+		return in, errors.New("the invite holds no code")
+	}
+	if err := CheckURL(in.URL); err != nil {
+		return in, err
+	}
+	return in, nil
+}
+
+// Ping checks an address and code with the store, and reports whether the
+// code is the officer code.
+func Ping(ctx context.Context, addr, code string) (officer bool, err error) {
+	var out struct {
+		Officer bool `json:"officer"`
+	}
+	err = post(ctx, addr, map[string]any{"v": 1, "action": "ping", "code": code}, &out)
+	return out.Officer, err
 }

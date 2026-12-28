@@ -53,6 +53,8 @@ func (f *fakeStore) handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch req.Action {
+	case "ping":
+		answer(map[string]any{"ok": true, "officer": officer})
 	case "upload":
 		f.uploads++
 		f.members[strings.ToLower(req.Member.Name+"-"+req.Member.Realm)] = req.Member
@@ -180,5 +182,29 @@ func TestGuildWrongCodeAndBadAddress(t *testing.T) {
 	n := guildService(t, GuildConfig{})
 	if err := n.guildSync(context.Background(), true); err != nil || store.uploads != 0 {
 		t.Errorf("without settings: err %v, uploads %d", err, store.uploads)
+	}
+}
+
+func TestJoinGuildWithInvite(t *testing.T) {
+	store := &fakeStore{raider: "r-code", officer: "o-code", members: map[string]guildsync.Member{}}
+	srv := httptest.NewServer(http.HandlerFunc(store.handler))
+	defer srv.Close()
+	s := guildService(t, GuildConfig{})
+	g, err := s.JoinGuild(context.Background(), "paste: "+guildsync.MakeInvite(guildsync.Invite{URL: srv.URL, Code: "o-code", Officer: true}))
+	if err != nil || g.OfficerCode != "o-code" || g.Code != "" || g.URL != srv.URL {
+		t.Fatalf("officer invite: %+v, %v", g, err)
+	}
+	if err := s.guildSync(context.Background(), true); err != nil || store.uploads != 1 {
+		t.Fatalf("sync after joining: %v, %d uploads", err, store.uploads)
+	}
+	g, err = s.JoinGuild(context.Background(), guildsync.MakeInvite(guildsync.Invite{URL: srv.URL, Code: "r-code"}))
+	if err != nil || g.Code != "r-code" || g.OfficerCode != "" {
+		t.Fatalf("raider invite: %+v, %v", g, err)
+	}
+	if _, err := s.JoinGuild(context.Background(), guildsync.MakeInvite(guildsync.Invite{URL: srv.URL, Code: "wrong"})); err == nil {
+		t.Error("an invite with a wrong code was accepted")
+	}
+	if s.guildCfg().Code != "r-code" {
+		t.Error("a refused invite changed the settings")
 	}
 }
