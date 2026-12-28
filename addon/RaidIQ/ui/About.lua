@@ -1,18 +1,7 @@
--- About, and the placeholder for loot council.
+-- About.
 
 local _, ns = ...
 local UI = ns.UI
-
-UI.pages.loot = function(page)
-    local text = UI.CreateText(page, UI.PAGE_WIDTH - 40, "normal")
-    text:SetPoint("TOPLEFT")
-    text:SetSpacing(3)
-    text:SetText(UI.Color(UI.GOLD, "Loot council") .. "\n\nNot available yet."
-        .. "\n\nComparing an item across your raid needs every raider's results in one place. That is the job of the "
-        .. "RaidIQ guild server, which does not exist yet, so there is nothing to show here."
-        .. "\n\nYour own figures for an item are on the Upgrades page and in its tooltip."
-        .. "\n\nRaidIQ will never hand out loot by itself. Officers decide.")
-end
 
 UI.pages.about = function(page)
     local panel = UI.CreatePanel(page)

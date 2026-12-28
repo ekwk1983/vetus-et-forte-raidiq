@@ -25,12 +25,18 @@ local function Count(number, unit)
     return ("%d %s%s ago"):format(number, unit, number == 1 and "" or "s")
 end
 
----"5 minutes ago", or nil when the time can't be read or lies in the future.
-function UI.Age(text)
+---Seconds since a time in the results, or nil when it can't be read or lies in the future.
+function UI.AgeSeconds(text)
     local at, now = IsoSeconds(text), IsoSeconds(ns.UtcNow())
     if not at or not now then return nil end
     local seconds = now - at
-    if seconds < -60 then return nil end
+    return seconds >= -60 and seconds or nil
+end
+
+---"5 minutes ago", or nil when the time can't be read or lies in the future.
+function UI.Age(text)
+    local seconds = UI.AgeSeconds(text)
+    if not seconds then return nil end
     if seconds < 60 then return "less than a minute ago" end
     if seconds < 3600 then return Count(math.floor(seconds / 60), "minute") end
     if seconds < 86400 then return Count(math.floor(seconds / 3600), "hour") end

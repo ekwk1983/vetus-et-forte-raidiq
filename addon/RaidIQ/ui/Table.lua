@@ -56,7 +56,8 @@ end
 -- Table
 --------------------------------------------------------------------------------
 
----@param options table { width, rows, rowHeight, onSelect = function(data)|nil, onHeader = function(column)|nil }
+---@param options table { width, rows, rowHeight, lines = number|nil, onSelect = function(data)|nil, onHeader = function(column)|nil }
+---With `lines` a long cell wraps onto that many lines before it is cut off; rowHeight must have room for them.
 ---Rows are tables: { group = "text" } for a heading, else anything the columns can read. `item` (a results
 ---item) or `link` with `slotId` (a worn item) give the row a tooltip and a chat link.
 function UI.CreateTable(parent, options)
@@ -150,6 +151,11 @@ function UI.CreateTable(parent, options)
             for _, row in ipairs(rows) do
                 local cell = UI.CreateLine(row, textWidth, rowHeight)
                 cell:SetPoint("LEFT", x - 2, 0)
+                if options.lines then
+                    -- Guarded: a client without these methods shows one line, it does not raise an error.
+                    if cell.SetWordWrap then cell:SetWordWrap(true) end
+                    if cell.SetMaxLines then cell:SetMaxLines(options.lines) end
+                end
                 if column.right then cell:SetJustifyH("RIGHT") end
                 row.cells[c] = cell
             end

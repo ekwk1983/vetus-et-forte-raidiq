@@ -25,7 +25,8 @@ functions. It has never been run in the game. The same goes for the export and t
 | `/raidiq bis` | Best simulated item per slot, and the best configuration evaluated |
 | `/raidiq owned` | Simulated items in your bags or bank |
 | `/raidiq sets` | Items that change a set you wear |
-| `/raidiq loot` | Loot council: not available yet |
+| `/raidiq loot` | Loot council: one item, every raider's own result side by side |
+| `/raidiq loot <item name or id>` | The same page with that item chosen |
 | `/raidiq export` | Export text for RaidIQ, WoWSims or MythicSim |
 | `/raidiq settings` | Settings |
 | `/raidiq about` | Engine versions, limitations, credits |

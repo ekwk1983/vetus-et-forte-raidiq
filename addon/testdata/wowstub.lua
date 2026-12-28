@@ -96,7 +96,8 @@ function FontString:SetJustifyH(v) self.__justify = v end
 function FontString:SetJustifyV(v) self.__justifyV = v end
 function FontString:SetWordWrap(v) self.__nowrap = not v end
 function FontString:SetSpacing(v) self.__spacing = v end
-ignore(FontString, "SetTextColor SetFontObject SetMaxLines")
+function FontString:SetMaxLines(n) self.__maxLines = n end
+ignore(FontString, "SetTextColor SetFontObject")
 ignore(Texture, "SetTexture SetColorTexture SetVertexColor SetTexCoord")
 
 -- Text as the player sees it, without colors and link codes.
@@ -133,6 +134,7 @@ local function lines(self)
             out[#out + 1] = current
         end
     end
+    while (self.__maxLines or 0) > 0 and #out > self.__maxLines do out[#out] = nil end
     return out, max
 end
 function FontString:GetStringHeight()

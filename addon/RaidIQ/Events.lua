@@ -301,14 +301,19 @@ end
 
 local function HandleSlash(input)
     local command = strtrim(input or ""):lower()
+    local lootItem = command:match("^loot%s+(.+)$")
     if command == "" then
         ns.ToggleWindow()
     elseif command == "sync" then
         ns.Sync()
     elseif ns.IsPage(command) then
         ns.OpenWindow(command)
+    elseif lootItem then
+        ns.OpenWindow("loot")
+        ns.UI.built.loot:Pick(lootItem)
     else
         ns.Print("Commands: /raidiq opens or closes the window. /raidiq sync takes a snapshot. "
+            .. "/raidiq loot <item name or id> compares an item across the raid. "
             .. "Pages: /raidiq overview, upgrades, bis, owned, sets, loot, export, settings, about, help.")
     end
 end

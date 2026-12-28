@@ -177,7 +177,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 		"owned": {"2 simulated, 1 is an upgrade now", "Test Helm", "Test Ring", "!Test Blade", "opened your bank once"},
 		"sets": {"Test Armor: 6 pieces", "Would lose a bonus (1)", "Would gain a bonus (1)", "Would lose one bonus and gain another (1)",
 			"Other set change (1)", "Other Set 1 to 2, gains 2-piece", "-1.25%"},
-		"loot":     {"Not available yet", "guild server"},
+		"loot":     {"No guild results yet", "docs/loot-council.md", "/reload", "RaidIQ never hands out loot."},
 		"export":   {"raidiq.character", "Ctrl+C", "> RaidIQ"},
 		"settings": {"[x] Show results in item tooltips", "[x] Show the minimap button", "Window scale: 100%", "Show at first: Upgrades only", "Reset window position"},
 		"about": {"RaidIQ addon 0.1.0", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
@@ -574,4 +574,171 @@ func TestWelcomeAndHelp(t *testing.T) {
 	// Seen before: it does not come back.
 	c = start(t, "", `RaidIQDB = { settings = { welcomeShown = true } }`)
 	c.run(`assert(RaidIQWelcome == nil)`)
+}
+
+const guild = "testdata/Results.guild.lua"
+
+// raider returns the cells of a raider's row in the loot council table.
+func (c *client) raider(name string) string {
+	c.t.Helper()
+	return c.eval(`(function()
+		for _, f in ipairs(STUB.frames) do
+			if f.cells and STUB.visible(f) and STUB.plain(f.cells[1].__text) == "` + name + `" then
+				local out = {}
+				for i, cell in ipairs(f.cells) do out[i] = STUB.plain(cell.__text) end
+				return table.concat(out, " | ")
+			end
+		end
+		return "no row"
+	end)()`)
+}
+
+func (c *client) wantRaider(name, want string) {
+	c.t.Helper()
+	if got := c.raider(name); got != want {
+		c.t.Errorf("row of %s\n got %q\nwant %q", name, got, want)
+	}
+}
+
+func TestLootCouncil(t *testing.T) {
+	const advice = "RaidIQ never hands out loot. Percentages are each raider's own simulation against their own gear; officers decide."
+	const items = "Test Band, Test Blade, Test Helm, Test Wand"
+	c := start(t, guild, wearing)
+	c.slash("loot")
+	c.shows("> Loot council", "Guild results downloaded 20 minutes ago, 4 raiders", "Showing 4 of 4 items", "Search item by name",
+		"3 raiders simulated it, 2 upgrades", "1 raider simulated it, 0 upgrades", "Finger 1, Finger 2", "No item chosen",
+		"Click an item above", advice)
+	if got := c.rows(); got != items {
+		t.Errorf("rows are %q", got)
+	}
+	c.layout("no item chosen")
+
+	c.click("Test Helm")
+	if got, want := c.rows(), items+", Brakk-Otherrealm, Waza-Wuwu, Mirelle-Wuwu, Tovin-Wuwu"; got != want {
+		t.Errorf("rows are %q, want %q", got, want)
+	}
+	c.shows("3 of 4 raiders simulated it", "best average percent first", advice, "Click a raider", "!Click an item above")
+	c.wantRaider("Brakk-Otherrealm", "Brakk-Otherrealm | Fury Warrior | +2.40% | +2.00% | - | - | Confirmed upgrade | 1 day | ")
+	c.wantRaider("Waza-Wuwu", "Waza-Wuwu | Retribution Paladin | +1.00% | +1.50% | +1.80% | -0.80% | Confirmed upgrade | 2 hours | LOSES 6-piece")
+	c.wantRaider("Mirelle-Wuwu", "Mirelle-Wuwu | Combat Rogue | -0.90% | - | - | - | Single engine only (downgrade) | OLD, 10 days | already owns it")
+	// A raider without a result: no figure and no judgement anywhere in the row.
+	c.wantRaider("Tovin-Wuwu", "Tovin-Wuwu | Frost Mage | - | - | - | - | not simulated | 30 minutes | cross-check not finished")
+	c.check(c.raider("Tovin-Wuwu"), "not simulated", "!not an upgrade", "!0.00%", "!upgrade", "!downgrade")
+	c.shows("!not an upgrade", "!0.00%")
+	c.layout("item chosen")
+
+	// The detail panel.
+	c.click("Waza-Wuwu")
+	c.shows("WoWSims +1.00% \u00b7 MythicSim +1.50%", "Head, replaces Worn Helm", "Set change: Test Armor 6 to 5, loses 6-piece",
+		"Item alone +1.80%, set cost -0.80% (WoWSims)", "Preset: Test preset")
+	c.layout("raider detail")
+	c.click("Tovin-Wuwu")
+	c.shows("say nothing about this item, good or bad", "!Worn Helm", "!not an upgrade", "!0.00%")
+
+	// Sorting by any column, both ways, keeps the raider without a result last.
+	for _, s := range []struct{ header, first, second string }{
+		{"Raider", "Brakk-Otherrealm, Mirelle-Wuwu, Waza-Wuwu", "Waza-Wuwu, Mirelle-Wuwu, Brakk-Otherrealm"},
+		{"Class/spec", "Mirelle-Wuwu, Brakk-Otherrealm, Waza-Wuwu", "Waza-Wuwu, Brakk-Otherrealm, Mirelle-Wuwu"},
+		{"MythicSim", "Brakk-Otherrealm, Waza-Wuwu, Mirelle-Wuwu", "Waza-Wuwu, Brakk-Otherrealm, Mirelle-Wuwu"},
+		{"Age", "Waza-Wuwu, Brakk-Otherrealm, Mirelle-Wuwu", "Mirelle-Wuwu, Brakk-Otherrealm, Waza-Wuwu"},
+	} {
+		c.click(s.header)
+		c.wantRows(items + ", " + s.first + ", Tovin-Wuwu")
+		c.shows("sorted by " + s.header)
+		c.click(s.header)
+		c.wantRows(items + ", " + s.second + ", Tovin-Wuwu")
+		c.layout("sorted by " + s.header)
+	}
+
+	// Search. The chosen item stays until another one is chosen.
+	c.run(`STUB.type("search", " BLA ")`)
+	c.shows("Showing 1 of 4 items")
+	c.wantRows("Test Blade, ")
+	c.shows("3 of 4 raiders simulated it")
+	c.click("Test Blade")
+	c.wantRows("Test Blade, Brakk-Otherrealm, ")
+	c.wantRaider("Brakk-Otherrealm", "Brakk-Otherrealm | Fury Warrior | +3.00% | -3.00% | - | - | Engines disagree (unclear) | 1 day | ")
+	c.wantRaider("Waza-Wuwu", "Waza-Wuwu | Retribution Paladin | - | - | - | - | not simulated | 2 hours | ")
+	c.run(`STUB.type("search", "zzz")`)
+	c.shows("Showing 0 of 4 items", "No item matches this search.")
+	c.layout("no match")
+	c.run(`STUB.type("search", "")`)
+	c.wantRows(items)
+
+	// A ring compared for both fingers counts once, with the better figure.
+	c.click("Test Band")
+	c.shows("1 of 4 raiders simulated it")
+	c.wantRaider("Waza-Wuwu", "Waza-Wuwu | Retribution Paladin | +0.60% | +0.60% | - | - | Confirmed upgrade | 2 hours | ")
+}
+
+func TestLootCouncilPick(t *testing.T) {
+	c := start(t, guild, wearing)
+	for _, item := range []string{"Test Helm", "helm", "103", "|cffa335ee|Hitem:103:0:0|h[Test Helm]|h|r"} {
+		c.slash("overview")
+		c.slash("loot " + item)
+		c.shows("Showing 1 of 4 items")
+		c.wantRows("Test Helm, Brakk-Otherrealm, Waza-Wuwu, Mirelle-Wuwu, Tovin-Wuwu")
+	}
+	c.slash("loot test b") // two matches: both stay in the list, none is chosen
+	if got := c.rows(); got != "Test Band, Test Blade" {
+		t.Errorf("rows are %q", got)
+	}
+	c.shows("No item chosen")
+	c.slash("loot 999")
+	c.check(c.eval(`table.concat(STUB.printed, "\n")`), "No raider's results include that item.")
+	c = start(t, "", wearing)
+	c.slash("loot helm")
+	c.shows("No guild results yet")
+}
+
+func TestLootCouncilEmptyAndDamaged(t *testing.T) {
+	for _, s := range []struct {
+		name, setup string
+		want        []string
+	}{
+		{"no results file", "RaidIQ_Results = nil", []string{"No guild results yet"}},
+		{"no guild", "RaidIQ_Results.guild = nil", []string{"No guild results yet", "guild section", "docs/loot-council.md", "/reload"}},
+		{"no members", "RaidIQ_Results.guild.members = {}", []string{"No raider has uploaded results yet."}},
+		{"members missing", "RaidIQ_Results.guild = {}", []string{"No raider has uploaded results yet."}},
+		{"members not a list", "RaidIQ_Results.guild.members = 5", []string{"No raider has uploaded results yet."}},
+		{"guild not a table", "RaidIQ_Results.guild = 'x'", []string{"guild results are damaged"}},
+		{"newer format", "RaidIQ_Results.guild.schema = 2", []string{"needs updating"}},
+		{"no items", "RaidIQ_Results.guild.members = { 5, 'x', { items = 'x', name = {}, engines = 3 } }",
+			[]string{"1 raider", "The uploaded results list no items."}},
+	} {
+		t.Run(s.name, func(t *testing.T) {
+			c := start(t, guild, s.setup)
+			c.slash("loot")
+			c.shows(s.want...)
+			c.shows("RaidIQ never hands out loot.")
+			c.layout(s.name)
+		})
+	}
+
+	c := start(t, guild, `
+		local g = RaidIQ_Results.guild
+		g.fetchedAt = {}
+		local bad = { pct = 7, name = {}, slot = 4, verdict = {}, verdictText = 9, direction = {}, owned = "yes", setChange = {}, setBreak = "x", replaces = {} }
+		bad.itemId = 103
+		local worse = { itemId = 777, pct = { wowsims = "1", [3] = 4, mythicsim = 0/0 }, setBreak = { costPct = "a", itemAlonePct = {}, engine = {} },
+			direction = "upgrade", verdict = "confirmed_upgrade" }
+		table.insert(g.members, { name = 5, realm = {}, class = {}, spec = 3, computedAt = 12, status = {}, preset = {},
+			engines = { 1, "x", { id = {} }, { id = "odd", name = {} } }, items = { bad, worse, 3, "x", { itemId = "103" }, {} } })
+		table.insert(g.members, { name = "|TInterface\\Icons\\x:99|t", computedAt = "2027-01-01T00:00:00Z",
+			items = { { itemId = 777, setChange = "Set 6 to 5, loses |cffff0000x", pct = { odd = 1 } } } })
+		table.insert(g.members, false)`)
+	c.slash("loot")
+	c.shows("downloaded at an unknown time, 6 raiders", "Item 777")
+	c.click("Test Helm")
+	c.wantRaider("Unknown raider", "Unknown raider | unknown | - | - | - | - | not simulated | unknown | ")
+	c.click("Unknown raider")
+	c.layout("damaged helm")
+	c.click("Item 777")
+	c.wantRaider("Unknown raider", "Unknown raider | unknown | - | - | - | - | Confirmed upgrade | unknown | ")
+	c.click("Unknown raider")
+	c.shows("No figures")
+	c.wantRows("Item 777, Test Band, Test Blade, Test Helm, Test Wand, |TInterface") // shown as text, not as a picture
+	c.click("|TInterface")
+	c.shows("odd +1.00%")
+	c.layout("damaged item")
 }

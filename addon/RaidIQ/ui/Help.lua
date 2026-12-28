@@ -42,6 +42,7 @@ local function HelpText()
         "Best in slot: the best simulated item for each slot.",
         "Owned: items in your bags or bank worth wearing now. Open your bank once so it is included.",
         "Sets: what each item would do to your set bonuses.",
+        "Loot council: one item, with every raider's own result side by side. It only informs; officers decide.",
         "Export: text for the RaidIQ, WoWSims and MythicSim websites, to copy by hand.")
     Section("Commands",
         "/raidiq opens or closes this window. /raidiq sync takes a snapshot.",
