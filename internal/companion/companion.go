@@ -118,17 +118,18 @@ type Service struct {
 	Notify func(title, text string)
 	Log    func(string, ...any)
 
-	mu       sync.Mutex
-	paused   bool
-	db       *gamedata.DB
-	ws       *wowsims.Engine
-	ms       *mythicsim.Engine
-	pre      *preset.Preset
-	state    map[string]*charState
-	lastGame time.Time
-	gameNow  bool
-	seen     map[string]time.Time // SavedVariables file -> modified time already handled
-	guild    guildState
+	mu        sync.Mutex
+	paused    bool
+	db        *gamedata.DB
+	ws        *wowsims.Engine
+	ms        *mythicsim.Engine
+	pre       *preset.Preset
+	state     map[string]*charState
+	lastGame  time.Time
+	gameNow   bool
+	seen      map[string]time.Time // SavedVariables file -> modified time already handled
+	guild     guildState
+	guildLine string // for GuildStatus; guarded by mu
 }
 
 func (s *Service) status(f string, a ...any) {

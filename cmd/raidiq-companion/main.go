@@ -254,6 +254,7 @@ func main() {
 		} else {
 			win.Set(2, "not installed")
 		}
+		win.Set(7, svc.GuildStatus())
 		if companion.GameRunning() {
 			win.Set(3, fmt.Sprintf("running, so simulations use %d CPU threads", cfg.ThreadsGame))
 		} else {

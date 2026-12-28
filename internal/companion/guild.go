@@ -150,6 +150,9 @@ func (s *Service) guildSync(ctx context.Context, force bool) error {
 			}
 			return firstErr
 		}
+		s.mu.Lock()
+		s.guildLine = fmt.Sprintf("officer: results of %d raiders, read %s", len(members), time.Now().Format("15:04"))
+		s.mu.Unlock()
 		before, _ := json.Marshal(s.guild.Members)
 		after, _ := json.Marshal(members)
 		s.guild.Members, s.guild.FetchedAt = members, fetchedAt
@@ -184,4 +187,21 @@ func (s *Service) guildTable() map[string]any {
 		members = []any{}
 	}
 	return map[string]any{"schema": 1, "fetchedAt": s.guild.FetchedAt, "members": members}
+}
+
+// GuildStatus is one line for the companion window.
+func (s *Service) GuildStatus() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	g := s.Cfg.Guild
+	if g.URL == "" || (g.Code == "" && g.OfficerCode == "") {
+		return "not set up (optional; see docs/loot-council.md)"
+	}
+	if g.OfficerCode == "" {
+		return "raider: your results are uploaded to the guild sheet"
+	}
+	if s.guildLine != "" {
+		return s.guildLine
+	}
+	return "officer: guild results not downloaded yet"
 }
