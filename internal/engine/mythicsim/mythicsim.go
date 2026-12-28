@@ -53,8 +53,12 @@ func (e *Engine) Version() string {
 		if err == nil {
 			e.version = strings.TrimSpace(string(out))
 		}
+		// The binary reports the same text for different revisions of its source, so the revision this build was
+		// made from is added: results, and stored simulations, must name the engine code that produced them.
 		if rev := os.Getenv("RAIDIQ_MYTHICSIM_REV"); rev != "" {
 			e.version += " git-" + rev
+		} else if Rev != "" {
+			e.version += " git-" + Rev
 		}
 	})
 	return e.version

@@ -3,7 +3,7 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.FALLBACK_VERSION = "0.1.0"
+ns.FALLBACK_VERSION = "0.2.0"
 ns.VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version"))
     or ns.FALLBACK_VERSION
 

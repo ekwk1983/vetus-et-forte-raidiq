@@ -33,7 +33,7 @@ import (
 	"raidiq/presets"
 )
 
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 type Config struct {
 	// WowDir is the game flavour folder, for example D:\Games\World of Warcraft\_forever_.
