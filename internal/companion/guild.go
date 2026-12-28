@@ -237,3 +237,13 @@ func (s *Service) guildCfg() GuildConfig {
 	defer s.mu.Unlock()
 	return s.Cfg.Guild
 }
+
+// GuildJoined says whether a guild sheet is set up.
+func (s *Service) GuildJoined() bool {
+	g := s.guildCfg()
+	return g.URL != "" && (g.Code != "" || g.OfficerCode != "")
+}
+
+// RequestGuildSync asks a run in progress to sync with the guild sheet at
+// its next item. Outside a run, call SyncGuild.
+func (s *Service) RequestGuildSync() { s.guildNow.Store(true) }

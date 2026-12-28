@@ -226,6 +226,19 @@ func main() {
 				default:
 				}
 			}
+		case cmdPause: // Sync guild now
+			if !svc.GuildJoined() {
+				svc.Status("No guild yet: paste your invite into the Guild invite field and press Join guild.")
+				break
+			}
+			svc.RequestGuildSync() // a run in progress syncs at its next item
+			if !running.Load() {
+				svc.Status("Syncing with the guild sheet...")
+			}
+			select {
+			case syncKick <- true:
+			default:
+			}
 		case cmdInstall:
 			if err := svc.InstallAddon(); err != nil {
 				svc.Status("Install failed: " + err.Error())

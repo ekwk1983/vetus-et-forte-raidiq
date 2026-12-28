@@ -18,8 +18,8 @@ local HAS_FIGURES, NO_FIGURES, NOT_SIMULATED = 1, 2, 3
 
 local NOT_SET_UP = UI.Color(UI.GOLD, "No guild results yet")
     .. "\n\nPick an item here and see every raider's own simulated result for it side by side."
-    .. "\n\nGuild results appear here once your guild's shared sheet is set up in the RaidIQ companion (the guild "
-    .. "section of its config, see docs/loot-council.md) and the companion has downloaded them. Then type /reload."
+    .. "\n\nGuild results appear here once you have joined as an officer in the RaidIQ companion (paste the "
+    .. "officer invite into its Guild invite field, press Join guild, then Sync guild now). Then press Reload guild results."
     .. "\n\nYour own figures for an item are on the Upgrades page and in its tooltip."
 
 --------------------------------------------------------------------------------
@@ -244,8 +244,11 @@ end
 
 UI.pages.loot = function(page)
     local nothing = UI.CreateText(page, UI.PAGE_WIDTH - 40, "normal")
-    nothing:SetPoint("TOPLEFT", 0, -10)
+    nothing:SetPoint("TOPLEFT", 0, -36)
     nothing:SetSpacing(3)
+    -- The game reads the results file only when the interface loads, so the newest guild download needs a reload.
+    local reloadGuild = UI.CreateButton(page, "Reload guild results", 180, function() ReloadUI() end, 20)
+    reloadGuild:SetPoint("TOPRIGHT")
     local advice = UI.CreateLine(page, UI.PAGE_WIDTH, 16)
     advice:SetPoint("BOTTOMLEFT")
     advice:SetText("RaidIQ never hands out loot. Percentages are each raider's own simulation against their own gear; "
@@ -262,7 +265,7 @@ UI.pages.loot = function(page)
     local sortKey, ascending, sortLabel = "mean", false, nil
     local ApplySearch, ShowRaiders
 
-    local downloaded = UI.CreateLine(body, UI.PAGE_WIDTH, 16)
+    local downloaded = UI.CreateLine(body, UI.PAGE_WIDTH - 190, 16)
     downloaded:SetPoint("TOPLEFT")
     local box = UI.CreateSearchBox(body, 240, "Search item by name", function(text)
         search = strtrim(text):lower()
@@ -414,8 +417,8 @@ UI.pages.loot = function(page)
         body:SetShown(problem == nil)
         nothing:SetText(problem or "")
         if problem then return end
-        downloaded:SetText("Guild results downloaded " .. (UI.Age(guild.fetchedAt) or "at an unknown time") .. ", "
-            .. Plural(#members, "raider"))
+        local when = ns.String(guild.fetchedAt) and UI.When(guild.fetchedAt)
+        downloaded:SetText("Last updated: " .. (when or "at an unknown time") .. ", " .. Plural(#members, "raider"))
         self:DrawRows()
     end
 

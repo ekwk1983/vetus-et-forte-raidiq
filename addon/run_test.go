@@ -177,7 +177,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 		"owned": {"2 simulated, 1 is an upgrade now", "Test Helm", "Test Ring", "!Test Blade", "opened your bank once"},
 		"sets": {"Test Armor: 6 pieces", "Would lose a bonus (1)", "Would gain a bonus (1)", "Would lose one bonus and gain another (1)",
 			"Other set change (1)", "Other Set 1 to 2, gains 2-piece", "-1.25%"},
-		"loot":     {"No guild results yet", "docs/loot-council.md", "/reload", "RaidIQ never hands out loot."},
+		"loot":     {"No guild results yet", "Join guild", "/reload", "RaidIQ never hands out loot."},
 		"export":   {"raidiq.character", "Ctrl+C", "> RaidIQ"},
 		"settings": {"[x] Show results in item tooltips", "[x] Show the minimap button", "Window scale: 100%", "Show at first: Upgrades only", "Reset window position"},
 		"about": {"RaidIQ addon 0.1.0", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
@@ -611,7 +611,7 @@ func TestLootCouncil(t *testing.T) {
 	const items = "Test Band, Test Blade, Test Helm, Test Wand"
 	c := start(t, guild, wearing)
 	c.slash("loot")
-	c.shows("> Loot council", "Guild results downloaded 20 minutes ago, 4 raiders", "Showing 4 of 4 items", "Search item by name",
+	c.shows("> Loot council", "Last updated: 2026-12-28 11:40 UTC (20 minutes ago), 4 raiders", "Showing 4 of 4 items", "Search item by name",
 		"3 raiders simulated it, 2 upgrades", "1 raider simulated it, 0 upgrades", "Finger 1, Finger 2", "No item chosen",
 		"Click an item above", advice)
 	if got := c.rows(); got != items {
@@ -703,7 +703,7 @@ func TestLootCouncilEmptyAndDamaged(t *testing.T) {
 		want        []string
 	}{
 		{"no results file", "RaidIQ_Results = nil", []string{"No guild results yet"}},
-		{"no guild", "RaidIQ_Results.guild = nil", []string{"No guild results yet", "guild section", "docs/loot-council.md", "/reload"}},
+		{"no guild", "RaidIQ_Results.guild = nil", []string{"No guild results yet", "Join guild", "Reload guild results", "/reload"}},
 		{"no members", "RaidIQ_Results.guild.members = {}", []string{"No raider has uploaded results yet."}},
 		{"members missing", "RaidIQ_Results.guild = {}", []string{"No raider has uploaded results yet."}},
 		{"members not a list", "RaidIQ_Results.guild.members = 5", []string{"No raider has uploaded results yet."}},
@@ -734,7 +734,7 @@ func TestLootCouncilEmptyAndDamaged(t *testing.T) {
 			items = { { itemId = 777, setChange = "Set 6 to 5, loses |cffff0000x", pct = { odd = 1 } } } })
 		table.insert(g.members, false)`)
 	c.slash("loot")
-	c.shows("downloaded at an unknown time, 6 raiders", "Item 777")
+	c.shows("Last updated: at an unknown time, 6 raiders", "Item 777")
 	c.click("Test Helm")
 	c.wantRaider("Unknown raider", "Unknown raider | unknown | - | - | - | - | not simulated | unknown | ")
 	c.click("Unknown raider")

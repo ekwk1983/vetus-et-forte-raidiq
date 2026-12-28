@@ -4,7 +4,7 @@
 local _, ns = ...
 local UI = ns.UI
 
-local ICON = "Interface\\Icons\\INV_Misc_Gear_01"
+local ICON = "Interface\\AddOns\\RaidIQ\\icon"  -- the RaidIQ mark, the same as the desktop shortcut
 local BASE_SIZE = 64
 local SIZE_MIN, SIZE_MAX, SIZE_STEP = 0.75, 2, 0.25
 local button
@@ -82,7 +82,6 @@ local function Create()
     border:SetPoint("BOTTOMRIGHT", 3, -3)
     local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetTexture(ICON)
-    icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     icon:SetPoint("TOPLEFT")
     icon:SetPoint("BOTTOMRIGHT")
     local glow = button:CreateTexture(nil, "HIGHLIGHT")

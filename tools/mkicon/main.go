@@ -114,4 +114,17 @@ func main() {
 		_ = png.Encode(&p, render(256))
 		_ = os.WriteFile(os.Args[2], p.Bytes(), 0o644)
 	}
+	if len(os.Args) > 3 { // a texture for the game addon: 128x128 uncompressed 32-bit TGA, rows bottom-up
+		const n = 128
+		img := render(n)
+		t := make([]byte, 18, 18+n*n*4)
+		t[2], t[12], t[13], t[14], t[15], t[16], t[17] = 2, n&0xff, n>>8, n&0xff, n>>8, 32, 8
+		for y := n - 1; y >= 0; y-- {
+			for x := 0; x < n; x++ {
+				c := img.NRGBAAt(x, y)
+				t = append(t, c.B, c.G, c.R, c.A)
+			}
+		}
+		_ = os.WriteFile(os.Args[3], t, 0o644)
+	}
 }

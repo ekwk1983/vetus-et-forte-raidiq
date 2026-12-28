@@ -3,7 +3,7 @@
 
 local _, ns = ...
 
-local ICON = "Interface\\Icons\\INV_Misc_Gear_01"
+local ICON = "Interface\\AddOns\\RaidIQ\\icon"  -- the RaidIQ mark, the same as the desktop shortcut
 local button
 
 local function Place()

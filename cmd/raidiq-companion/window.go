@@ -60,7 +60,7 @@ const (
 // Button ids.
 const (
 	cmdCheck = 101 + iota
-	cmdPause // unused since the Simulate now / Stop button; kept so the ids after it do not move
+	cmdPause // the Sync guild now button (the id of the old Pause button)
 	cmdInstall
 	cmdFolder
 	cmdHide
@@ -236,6 +236,7 @@ func (w *statusWindow) create() {
 	w.sim = child("BUTTON", "Simulate now", wsTabStop|0xB, x, y, 150, 30, cmdCheck, bold)
 	x += 150 + 8
 	w.boldFont = bold
+	button("Sync guild now", 124, cmdPause)
 	button("Settings folder", 118, cmdFolder)
 	button("Hide", 60, cmdHide)
 	button("Quit", 60, cmdQuit)
