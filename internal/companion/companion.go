@@ -649,6 +649,30 @@ func (s *Service) entry(base map[string]any, rep1, rep2 *recommend.Report, owned
 			it["owned"] = true
 		}
 		it["classes"] = cls
+		var clsIDs []any
+		for _, c := range r.Classifications {
+			clsIDs = append(clsIDs, c)
+		}
+		it["classIds"] = clsIDs
+		if r.Ilvl > 0 {
+			it["itemLevel"] = r.Ilvl
+		}
+		if r.EnchantNote != "" {
+			it["enchantNote"] = r.EnchantNote
+		}
+		if dbit := s.db.Item(r.ItemID); dbit != nil {
+			seenZone := map[string]bool{}
+			var zones []any
+			for _, src := range s.db.Sources(dbit) {
+				if src.Zone != "" && !seenZone[src.Zone] {
+					seenZone[src.Zone] = true
+					zones = append(zones, src.Zone)
+				}
+			}
+			if len(zones) > 0 {
+				it["zones"] = zones
+			}
+		}
 		if t := recommend.SetText(r); t != "" {
 			it["setChange"] = t
 		}
@@ -669,7 +693,7 @@ func (s *Service) entry(base map[string]any, rep1, rep2 *recommend.Report, owned
 			if o.Status == "ok" {
 				pct[o.Engine] = round(o.DeltaPct, 2)
 			} else {
-				note += " " + engineNames[o.Engine] + " gave no figure for this combination (" + o.Status + ": " + o.Detail + ")."
+				note += " " + engineNames[o.Engine] + " gave no figure for this combination: " + plainReason(o.Detail) + "."
 			}
 		}
 		e["best"] = map[string]any{"changes": ch, "pct": pct, "note": note}
@@ -691,4 +715,19 @@ func round(f float64, places int) float64 {
 		return float64(int64(f*p-0.5)) / p
 	}
 	return float64(int64(f*p+0.5)) / p
+}
+
+// plainReason turns an engine's refusal detail into words a player can read.
+func plainReason(detail string) string {
+	if strings.Contains(detail, "unknown_item") {
+		return "its game data does not contain one of the items"
+	}
+	if i := strings.IndexByte(detail, '{'); i >= 0 {
+		detail = detail[:i]
+	}
+	detail = strings.TrimRight(strings.TrimSpace(detail), ":. ")
+	if detail == "" {
+		return "the engine refused it without a reason"
+	}
+	return detail
 }

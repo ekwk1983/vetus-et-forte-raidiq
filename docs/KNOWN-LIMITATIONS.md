@@ -5,7 +5,7 @@
 | Item | State |
 |---|---|
 | Addon in a real client | Never loaded. Several API calls are guarded guesses (`C_SpellBook`, `C_Traits.GetDefinitionInfo`, set ID as 16th `GetItemInfo` return, `CHAT_MSG_LOOT` patterns, link fields after the suffix). |
-| Addon results view and tooltips | Run only in a stand-in client (`addon/testdata/wowstub.lua`), which proves the Lua has no errors on the tested paths, not that the real client behaves the same. Unconfirmed client calls are listed in `addon/RaidIQ/README.md`. |
+| Addon interface | Nine pages (overview, upgrades, best in slot, owned, sets, loot council placeholder, export, settings, about). Run only in the stand-in client: every page, sort, filter and result state is exercised there, with estimated text layout. Never run in the game; fonts, templates and several widget methods are assumed to exist. |
 | Tray companion | Tested end to end against a fake game folder. The tray menu itself was only started, never clicked. Not run against the real game folder. See `docs/companion.md` for what is not built. |
 | WoWSims site import of our export | Shape matches the exporter's own test snapshot; not pasted into the site. The site will probably warn that the exporter version is unknown. |
 | MythicSim site import format | Unknown. The `bags` key is a guess. The owner said a real MythicSim export will be supplied; the adapter must be fitted to it. |

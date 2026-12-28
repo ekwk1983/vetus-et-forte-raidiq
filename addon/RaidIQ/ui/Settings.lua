@@ -1,0 +1,80 @@
+-- Settings.
+
+local _, ns = ...
+local UI = ns.UI
+
+local MIN_SCALE, MAX_SCALE, SCALE_STEP = 0.8, 1.2, 0.05
+
+---A usable window scale from the saved value.
+function UI.Scale(value)
+    value = ns.Number(value) or 1
+    return math.max(MIN_SCALE, math.min(MAX_SCALE, value))
+end
+
+UI.pages.settings = function(page)
+    local settings = ns.db.settings
+    local y = 0
+    local function Heading(text)
+        local line = UI.CreateLine(page, UI.PAGE_WIDTH, 18, "normal")
+        line:SetPoint("TOPLEFT", 0, y)
+        line:SetText(UI.Color(UI.GOLD, text))
+        y = y - 26
+    end
+
+    local toggles = {}
+    local function Toggle(key, label, apply)
+        local toggle = UI.CreateToggle(page, label, 470, function(on)
+            settings[key] = on
+            if apply then apply() end
+        end)
+        toggle:SetPoint("TOPLEFT", 0, y)
+        toggles[key] = toggle
+        y = y - 30
+    end
+
+    Heading("Snapshots")
+    Toggle("autoSnapshot", "Take a snapshot automatically when gear, talents or bags change")
+    Toggle("scanBags", "Include gear from your bags in snapshots and exports")
+    y = y - 10
+    Heading("Display")
+    Toggle("showTooltips", "Show results in item tooltips")
+    Toggle("showMinimap", "Show the minimap button", function() ns.UpdateMinimapButton() end)
+    y = y - 10
+
+    Heading("Upgrades page")
+    local filter = UI.CreateDropdown(page, 300, "Show at first", function() return UI.VERDICT_FILTERS end, function(value)
+        settings.upgradesFilter = value
+        -- The page may already be built; show it with the new choice.
+        local upgrades = UI.built.upgrades
+        if upgrades then upgrades:SetVerdictFilter(value) end
+    end)
+    filter:SetPoint("TOPLEFT", 0, y)
+    y = y - 40
+
+    Heading("Window")
+    local scaleText = UI.CreateLine(page, 200, 24)
+    local function SetScale(change)
+        -- Whole steps, so repeated clicks don't drift.
+        local steps = math.floor(UI.Scale(settings.windowScale) / SCALE_STEP + 0.5) + change
+        settings.windowScale = UI.Scale(steps * SCALE_STEP)
+        UI.window:SetScale(settings.windowScale)
+        page:Refresh()
+    end
+    local smaller = UI.CreateButton(page, "Smaller", 80, function() SetScale(-1) end)
+    smaller:SetPoint("TOPLEFT", 0, y)
+    local larger = UI.CreateButton(page, "Larger", 80, function() SetScale(1) end)
+    larger:SetPoint("LEFT", smaller, "RIGHT", 6, 0)
+    scaleText:SetPoint("LEFT", larger, "RIGHT", 12, 0)
+    y = y - 32
+    local reset = UI.CreateButton(page, "Reset window position", 166, function() UI.ResetPosition() end)
+    reset:SetPoint("TOPLEFT", 0, y)
+
+    function page:Refresh()
+        for key, toggle in pairs(toggles) do toggle:SetOn(settings[key]) end
+        filter:SetValue(UI.VerdictFilter(settings.upgradesFilter))
+        local scale = UI.Scale(settings.windowScale)
+        local limit = ""
+        if scale <= MIN_SCALE then limit = " (smallest)" elseif scale >= MAX_SCALE then limit = " (largest)" end
+        scaleText:SetText(("Window scale: %.0f%%%s"):format(scale * 100, limit))
+    end
+end

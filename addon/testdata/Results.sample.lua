@@ -17,12 +17,6 @@ RaidIQ_Results = {
             ["toId"] = 278475,
           },
           {
-            ["from"] = "Arcanoweave Cloak",
-            ["slot"] = "back",
-            ["to"] = "Cloak of the Unerring",
-            ["toId"] = 278412,
-          },
-          {
             ["from"] = "Soulforge Breastplate",
             ["slot"] = "chest",
             ["to"] = "Convergence Plate",
@@ -41,22 +35,10 @@ RaidIQ_Results = {
             ["toId"] = 279503,
           },
           {
-            ["from"] = "Girdle of the Drowned",
-            ["slot"] = "waist",
-            ["to"] = "Moonsplitter Cord",
-            ["toId"] = 278308,
-          },
-          {
             ["from"] = "Soulforge Legplates",
             ["slot"] = "legs",
             ["to"] = "Mortal King Legguards",
             ["toId"] = 278486,
-          },
-          {
-            ["from"] = "Soulforge Warboots",
-            ["slot"] = "feet",
-            ["to"] = "Direclaw Greaves",
-            ["toId"] = 278459,
           },
           {
             ["from"] = "Channeler's Ring",
@@ -70,19 +52,13 @@ RaidIQ_Results = {
             ["to"] = "Right Tusk of Umbrinoth",
             ["toId"] = 280573,
           },
-          {
-            ["from"] = "The Blackrock Slicer",
-            ["slot"] = "mainHand",
-            ["to"] = "Wyr'raendor, the Rotcleaver",
-            ["toId"] = 278217,
-          },
         },
-        ["note"] = "Best configuration evaluated, not a proven optimum: the best clear single-item upgrade in each slot among the candidates simulated, then simulated together as one loadout. Second-best ring and trinket pairings and cross-slot set trade-offs were not searched.",
+        ["note"] = "Best configuration evaluated, not a proven optimum: the best clear single-item upgrade in each slot among the candidates simulated, then simulated together as one loadout. Second-best ring and trinket pairings and cross-slot set trade-offs were not searched. MythicSim gave no figure for this combination (unsupported: MythicSim could not prepare the request: {\"prepared\":false,\"refusal\":{\"code\":\"unknown_item\",\"reason\":\"no item with id 280573\"}}).",
         ["pct"] = {
-          ["wowsims"] = 11.53,
+          ["wowsims"] = 5.46,
         },
       },
-      ["computedAt"] = "2026-12-28T12:10:39Z",
+      ["computedAt"] = "2026-12-28T12:20:56Z",
       ["engines"] = {
         {
           ["baselineDps"] = 930.34,
@@ -104,175 +80,10 @@ RaidIQ_Results = {
       ["gearHash"] = "abcd1234",
       ["items"] = {
         {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Personal BiS",
+          ["classIds"] = {
+            "immediate_upgrade",
+            "personal_bis",
           },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 27.2,
-            ["wowsims"] = 35.3,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Wyr'raendor, the Rotcleaver in place of The Blackrock Slicer changes your simulated DPS by +3.79% (+35.3 DPS) in WoWSims and +2.89% (+27.2 DPS) in MythicSim. It is an upgrade now. It is the best item simulated for this slot. Enchant: carries over Enchant Weapon - Crusader.",
-          ["itemId"] = 278217,
-          ["name"] = "Wyr'raendor, the Rotcleaver",
-          ["pct"] = {
-            ["mythicsim"] = 2.89,
-            ["wowsims"] = 3.79,
-          },
-          ["replaces"] = "The Blackrock Slicer",
-          ["replacesId"] = 13285,
-          ["slot"] = "mainHand",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
-            "Published BiS candidate",
-          },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 22.9,
-            ["wowsims"] = 29.5,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Drazhuul, Harvester of Empires in place of The Blackrock Slicer changes your simulated DPS by +3.17% (+29.5 DPS) in WoWSims and +2.43% (+22.9 DPS) in MythicSim. It is an upgrade now. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Wyr'raendor, the Rotcleaver simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Weapon - Crusader.",
-          ["itemId"] = 278678,
-          ["name"] = "Drazhuul, Harvester of Empires",
-          ["pct"] = {
-            ["mythicsim"] = 2.43,
-            ["wowsims"] = 3.17,
-          },
-          ["replaces"] = "The Blackrock Slicer",
-          ["replacesId"] = 13285,
-          ["slot"] = "mainHand",
-          ["source"] = "drop: Umbrinoth, The Barrow Deeps",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
-          },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 17.1,
-            ["wowsims"] = 20.7,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Strataspike in place of The Blackrock Slicer changes your simulated DPS by +2.23% (+20.7 DPS) in WoWSims and +1.82% (+17.1 DPS) in MythicSim. It is an upgrade now. Wyr'raendor, the Rotcleaver simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Weapon - Crusader.",
-          ["itemId"] = 278614,
-          ["name"] = "Strataspike",
-          ["pct"] = {
-            ["mythicsim"] = 1.82,
-            ["wowsims"] = 2.23,
-          },
-          ["replaces"] = "The Blackrock Slicer",
-          ["replacesId"] = 13285,
-          ["slot"] = "mainHand",
-          ["source"] = "drop: Amethrax, The Barrow Deeps",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
-          },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 5.7,
-            ["wowsims"] = 30.4,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Abysswalker Greathammer in place of The Blackrock Slicer changes your simulated DPS by +3.27% (+30.4 DPS) in WoWSims and +0.61% (+5.7 DPS) in MythicSim. It is an upgrade now. Wyr'raendor, the Rotcleaver simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Weapon - Crusader.",
-          ["itemId"] = 280206,
-          ["name"] = "Abysswalker Greathammer",
-          ["pct"] = {
-            ["mythicsim"] = 0.61,
-            ["wowsims"] = 3.27,
-          },
-          ["replaces"] = "The Blackrock Slicer",
-          ["replacesId"] = 13285,
-          ["slot"] = "mainHand",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
-          },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 17.4,
-            ["wowsims"] = 18.8,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Hexcalibur in place of The Blackrock Slicer changes your simulated DPS by +2.02% (+18.8 DPS) in WoWSims and +1.85% (+17.4 DPS) in MythicSim. It is an upgrade now. Wyr'raendor, the Rotcleaver simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Weapon - Crusader.",
-          ["itemId"] = 278661,
-          ["name"] = "Hexcalibur",
-          ["pct"] = {
-            ["mythicsim"] = 1.85,
-            ["wowsims"] = 2.02,
-          },
-          ["replaces"] = "The Blackrock Slicer",
-          ["replacesId"] = 13285,
-          ["slot"] = "mainHand",
-          ["source"] = "drop: Well of Sorrow, The Barrow Deeps",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
-          },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 17,
-            ["wowsims"] = 17.4,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Worldspine Maul in place of The Blackrock Slicer changes your simulated DPS by +1.87% (+17.4 DPS) in WoWSims and +1.81% (+17.0 DPS) in MythicSim. It is an upgrade now. Wyr'raendor, the Rotcleaver simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Weapon - Crusader.",
-          ["itemId"] = 278427,
-          ["name"] = "Worldspine Maul",
-          ["pct"] = {
-            ["mythicsim"] = 1.81,
-            ["wowsims"] = 1.87,
-          },
-          ["replaces"] = "The Blackrock Slicer",
-          ["replacesId"] = 13285,
-          ["slot"] = "mainHand",
-          ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
           ["classes"] = {
             "Immediate upgrade",
             "Personal BiS",
@@ -282,12 +93,14 @@ RaidIQ_Results = {
             ["mythicsim"] = 14.7,
             ["wowsims"] = 16.9,
           },
+          ["enchantNote"] = "carries over Arcanum of Rapidity",
           ["err"] = {
             ["mythicsim"] = 0.09,
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Mortal King Legguards in place of Soulforge Legplates changes your simulated DPS by +1.82% (+16.9 DPS) in WoWSims and +1.56% (+14.7 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is the best item simulated for this slot. Enchant: carries over Arcanum of Rapidity.",
           ["itemId"] = 278486,
+          ["itemLevel"] = 72,
           ["name"] = "Mortal King Legguards",
           ["pct"] = {
             ["mythicsim"] = 1.56,
@@ -300,38 +113,16 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "confirmed_upgrade",
           ["verdictText"] = "Confirmed upgrade",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
-            "Published BiS candidate",
+          ["classIds"] = {
+            "immediate_upgrade",
+            "personal_bis",
+            "published_bis_candidate",
           },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 11.1,
-            ["wowsims"] = 11.8,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Undertow Legplates in place of Soulforge Legplates changes your simulated DPS by +1.27% (+11.8 DPS) in WoWSims and +1.18% (+11.1 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Mortal King Legguards simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278932,
-          ["name"] = "Undertow Legplates",
-          ["pct"] = {
-            ["mythicsim"] = 1.18,
-            ["wowsims"] = 1.27,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Well of Sorrow, The Barrow Deeps",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
           ["classes"] = {
             "Immediate upgrade",
             "Personal BiS",
@@ -342,12 +133,14 @@ RaidIQ_Results = {
             ["mythicsim"] = 9.2,
             ["wowsims"] = 12.1,
           },
+          ["enchantNote"] = "carries over Arcanum of Rapidity",
           ["err"] = {
             ["mythicsim"] = 0.09,
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Thaloruun, Crown of the Wild King in place of Soulforge Greathelm changes your simulated DPS by +1.30% (+12.1 DPS) in WoWSims and +0.98% (+9.2 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot. Enchant: carries over Arcanum of Rapidity.",
           ["itemId"] = 278488,
+          ["itemLevel"] = 75,
           ["name"] = "Thaloruun, Crown of the Wild King",
           ["pct"] = {
             ["mythicsim"] = 0.98,
@@ -360,66 +153,16 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "confirmed_upgrade",
           ["verdictText"] = "Confirmed upgrade",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
+          ["classIds"] = {
+            "immediate_upgrade",
+            "personal_bis",
+            "published_bis_candidate",
           },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 9.5,
-            ["wowsims"] = 11.1,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Temerabor, Greatsword of Reckoning in place of The Blackrock Slicer changes your simulated DPS by +1.20% (+11.1 DPS) in WoWSims and +1.00% (+9.5 DPS) in MythicSim. It is an upgrade now. Wyr'raendor, the Rotcleaver simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Weapon - Crusader.",
-          ["itemId"] = 278478,
-          ["name"] = "Temerabor, Greatsword of Reckoning",
-          ["pct"] = {
-            ["mythicsim"] = 1,
-            ["wowsims"] = 1.2,
-          },
-          ["replaces"] = "The Blackrock Slicer",
-          ["replacesId"] = 13285,
-          ["slot"] = "mainHand",
-          ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Personal BiS",
-            "Published BiS candidate",
-          },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 8,
-            ["wowsims"] = 8.6,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Direclaw Greaves in place of Soulforge Warboots changes your simulated DPS by +0.93% (+8.6 DPS) in WoWSims and +0.85% (+8.0 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278459,
-          ["name"] = "Direclaw Greaves",
-          ["pct"] = {
-            ["mythicsim"] = 0.85,
-            ["wowsims"] = 0.93,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
           ["classes"] = {
             "Immediate upgrade",
             "Personal BiS",
@@ -436,6 +179,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Band of Fallen Ambition in place of Channeler's Ring changes your simulated DPS by +0.86% (+8.0 DPS) in WoWSims and +0.74% (+7.0 DPS) in MythicSim. It is an upgrade now. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot.",
           ["itemId"] = 280212,
+          ["itemLevel"] = 72,
           ["name"] = "Band of Fallen Ambition",
           ["pct"] = {
             ["mythicsim"] = 0.74,
@@ -447,8 +191,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "confirmed_upgrade",
           ["verdictText"] = "Confirmed upgrade",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "immediate_upgrade",
+            "personal_bis",
+          },
           ["classes"] = {
             "Immediate upgrade",
             "Personal BiS",
@@ -458,12 +209,14 @@ RaidIQ_Results = {
             ["mythicsim"] = 4.3,
             ["wowsims"] = 6.2,
           },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["mythicsim"] = 0.09,
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Armplates of Dominion in place of Soulforge Bracers changes your simulated DPS by +0.67% (+6.2 DPS) in WoWSims and +0.46% (+4.3 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is the best item simulated for this slot. Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 278685,
+          ["itemLevel"] = 75,
           ["name"] = "Armplates of Dominion",
           ["pct"] = {
             ["mythicsim"] = 0.46,
@@ -476,37 +229,16 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "confirmed_upgrade",
           ["verdictText"] = "Confirmed upgrade",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
-            "Published BiS candidate",
+          ["classIds"] = {
+            "immediate_upgrade",
+            "personal_bis",
+            "published_bis_candidate",
           },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 4.8,
-            ["wowsims"] = 5.3,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Ring of Violet Diamonds in place of Channeler's Ring changes your simulated DPS by +0.57% (+5.3 DPS) in WoWSims and +0.51% (+4.8 DPS) in MythicSim. It is an upgrade now. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Band of Fallen Ambition simulated higher for this slot, so treat this as a temporary upgrade.",
-          ["itemId"] = 278921,
-          ["name"] = "Ring of Violet Diamonds",
-          ["pct"] = {
-            ["mythicsim"] = 0.51,
-            ["wowsims"] = 0.57,
-          },
-          ["replaces"] = "Channeler's Ring",
-          ["replacesId"] = 272406,
-          ["slot"] = "finger2",
-          ["source"] = "drop: Amethrax, The Barrow Deeps",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
           ["classes"] = {
             "Immediate upgrade",
             "Personal BiS",
@@ -517,12 +249,14 @@ RaidIQ_Results = {
             ["mythicsim"] = 3.8,
             ["wowsims"] = 5.5,
           },
+          ["enchantNote"] = "carries over Enchant Chest - Stats",
           ["err"] = {
             ["mythicsim"] = 0.09,
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Convergence Plate in place of Soulforge Breastplate changes your simulated DPS by +0.59% (+5.5 DPS) in WoWSims and +0.41% (+3.8 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Holy Shock preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot. Enchant: carries over Enchant Chest - Stats.",
           ["itemId"] = 278500,
+          ["itemLevel"] = 75,
           ["name"] = "Convergence Plate",
           ["pct"] = {
             ["mythicsim"] = 0.41,
@@ -535,37 +269,16 @@ RaidIQ_Results = {
           ["source"] = "drop: Anara Chillwind, Hyjal Summit",
           ["verdict"] = "confirmed_upgrade",
           ["verdictText"] = "Confirmed upgrade",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
+          ["classIds"] = {
+            "immediate_upgrade",
+            "personal_bis",
+            "published_bis_candidate",
           },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 4.8,
-            ["wowsims"] = 4.2,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Miststalker Leggings in place of Soulforge Legplates changes your simulated DPS by +0.45% (+4.2 DPS) in WoWSims and +0.51% (+4.8 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Mortal King Legguards simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278414,
-          ["name"] = "Miststalker Leggings",
-          ["pct"] = {
-            ["mythicsim"] = 0.51,
-            ["wowsims"] = 0.45,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
           ["classes"] = {
             "Immediate upgrade",
             "Personal BiS",
@@ -576,12 +289,14 @@ RaidIQ_Results = {
             ["mythicsim"] = 3.2,
             ["wowsims"] = 4.7,
           },
+          ["enchantNote"] = "carries over Enchant Gloves - Holy Power",
           ["err"] = {
             ["mythicsim"] = 0.09,
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Talons of the Iron Raven in place of Huntmaster's Gauntlets changes your simulated DPS by +0.51% (+4.7 DPS) in WoWSims and +0.34% (+3.2 DPS) in MythicSim. It is an upgrade now. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot. Enchant: carries over Enchant Gloves - Holy Power.",
           ["itemId"] = 279503,
+          ["itemLevel"] = 75,
           ["name"] = "Talons of the Iron Raven",
           ["pct"] = {
             ["mythicsim"] = 0.34,
@@ -593,65 +308,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Cache of the Warden, The Barrow Deeps",
           ["verdict"] = "confirmed_upgrade",
           ["verdictText"] = "Confirmed upgrade",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
+          ["classIds"] = {
+            "immediate_upgrade",
+            "personal_bis",
           },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 3.2,
-            ["wowsims"] = 4.7,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Ring of Last Light in place of Channeler's Ring changes your simulated DPS by +0.51% (+4.7 DPS) in WoWSims and +0.34% (+3.2 DPS) in MythicSim. It is an upgrade now. Band of Fallen Ambition simulated higher for this slot, so treat this as a temporary upgrade.",
-          ["itemId"] = 278311,
-          ["name"] = "Ring of Last Light",
-          ["pct"] = {
-            ["mythicsim"] = 0.34,
-            ["wowsims"] = 0.51,
-          },
-          ["replaces"] = "Channeler's Ring",
-          ["replacesId"] = 272406,
-          ["slot"] = "finger2",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
-          },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 3.4,
-            ["wowsims"] = 4.1,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Dusksong Dungarees in place of Soulforge Legplates changes your simulated DPS by +0.44% (+4.1 DPS) in WoWSims and +0.36% (+3.4 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Mortal King Legguards simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278294,
-          ["name"] = "Dusksong Dungarees",
-          ["pct"] = {
-            ["mythicsim"] = 0.36,
-            ["wowsims"] = 0.44,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
           ["classes"] = {
             "Immediate upgrade",
             "Personal BiS",
@@ -661,12 +326,14 @@ RaidIQ_Results = {
             ["mythicsim"] = 3,
             ["wowsims"] = 3.8,
           },
+          ["enchantNote"] = "carries over Enchant Necklace - Spell Power",
           ["err"] = {
             ["mythicsim"] = 0.09,
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Gorget of Remorse in place of Onyxia Tooth Pendant changes your simulated DPS by +0.40% (+3.8 DPS) in WoWSims and +0.32% (+3.0 DPS) in MythicSim. It is an upgrade now. It is the best item simulated for this slot. Enchant: carries over Enchant Necklace - Spell Power.",
           ["itemId"] = 278475,
+          ["itemLevel"] = 72,
           ["name"] = "Gorget of Remorse",
           ["pct"] = {
             ["mythicsim"] = 0.32,
@@ -678,96 +345,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "confirmed_upgrade",
           ["verdictText"] = "Confirmed upgrade",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Personal BiS",
-            "Published BiS candidate",
+          ["classIds"] = {
+            "future_set_progression",
           },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 2.6,
-            ["wowsims"] = 4,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Cloak of the Unerring in place of Arcanoweave Cloak changes your simulated DPS by +0.43% (+4.0 DPS) in WoWSims and +0.28% (+2.6 DPS) in MythicSim. It is an upgrade now. It is listed in WoWSims Phase 1 Holy Shock preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot. Enchant: carries over Enchant Cloak - Agility.",
-          ["itemId"] = 278412,
-          ["name"] = "Cloak of the Unerring",
-          ["pct"] = {
-            ["mythicsim"] = 0.28,
-            ["wowsims"] = 0.43,
-          },
-          ["replaces"] = "Arcanoweave Cloak",
-          ["replacesId"] = 272411,
-          ["slot"] = "back",
-          ["source"] = "drop: Tracker Stillwind, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
-            "Near-BiS",
-          },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 2.8,
-            ["wowsims"] = 3.8,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Eskhandar's Pelt in place of Arcanoweave Cloak changes your simulated DPS by +0.41% (+3.8 DPS) in WoWSims and +0.30% (+2.8 DPS) in MythicSim. It is an upgrade now. Spirit of Eskhandar goes from 0 to 1 pieces; 1 more for the 2-piece bonus. Cloak of the Unerring simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Cloak - Agility.",
-          ["itemId"] = 18204,
-          ["name"] = "Eskhandar's Pelt",
-          ["pct"] = {
-            ["mythicsim"] = 0.3,
-            ["wowsims"] = 0.41,
-          },
-          ["replaces"] = "Arcanoweave Cloak",
-          ["replacesId"] = 272411,
-          ["setChange"] = "Spirit of Eskhandar 0 to 1",
-          ["slot"] = "back",
-          ["source"] = "drop: Chillhowl, The Barrow Deeps",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Personal BiS",
-            "Published BiS candidate",
-          },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 3,
-            ["wowsims"] = 2.6,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.09,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Moonsplitter Cord in place of Girdle of the Drowned changes your simulated DPS by +0.28% (+2.6 DPS) in WoWSims and +0.32% (+3.0 DPS) in MythicSim. It is an upgrade now. It is listed in WoWSims Phase 1 Holy Shock preset (wowsims/forever@3081201d834c). It is the best item simulated for this slot.",
-          ["itemId"] = 278308,
-          ["name"] = "Moonsplitter Cord",
-          ["pct"] = {
-            ["mythicsim"] = 0.32,
-            ["wowsims"] = 0.28,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
           ["classes"] = {
             "Future set progression",
           },
@@ -776,12 +361,14 @@ RaidIQ_Results = {
             ["mythicsim"] = 0.9,
             ["wowsims"] = 3.8,
           },
+          ["enchantNote"] = "carries over Enchant Chest - Stats",
           ["err"] = {
             ["mythicsim"] = 0.04,
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Justice Breastplate in place of Soulforge Breastplate changes your simulated DPS by +0.41% (+3.8 DPS) in WoWSims and +0.10% (+0.9 DPS) in MythicSim. The result is not clear enough to call. The engines do not both give a clear answer. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battlegear goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
           ["itemId"] = 280928,
+          ["itemLevel"] = 72,
           ["name"] = "Justice Breastplate",
           ["pct"] = {
             ["mythicsim"] = 0.1,
@@ -794,37 +381,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "insufficient_confidence",
           ["verdictText"] = "Not enough confidence",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
+          ["classIds"] = {
+            "immediate_upgrade",
+            "personal_bis",
           },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 1.4,
-            ["wowsims"] = 3.2,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Justice Greaves in place of Soulforge Warboots changes your simulated DPS by +0.35% (+3.2 DPS) in WoWSims and +0.15% (+1.4 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battlegear goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Direclaw Greaves simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 280926,
-          ["name"] = "Justice Greaves",
-          ["pct"] = {
-            ["mythicsim"] = 0.15,
-            ["wowsims"] = 0.35,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece; Justice Battlegear 0 to 1",
-          ["slot"] = "feet",
-          ["source"] = "drop: Tracker Stillwind, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
           ["classes"] = {
             "Immediate upgrade",
             "Personal BiS",
@@ -838,6 +403,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Right Tusk of Umbrinoth in place of Blackhand's Breadth changes your simulated DPS by +0.23% (+2.1 DPS) in WoWSims. It is an upgrade now. Only one engine was available, so this is not cross-checked. It is the best item simulated for this slot.",
           ["itemId"] = 280573,
+          ["itemLevel"] = 72,
           ["name"] = "Right Tusk of Umbrinoth",
           ["pct"] = {
             ["wowsims"] = 0.23,
@@ -848,37 +414,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Immediate upgrade",
-            "Temporary upgrade",
-            "Near-BiS",
+          ["classIds"] = {
+            "immediate_upgrade",
+            "temporary_upgrade",
           },
-          ["direction"] = "upgrade",
-          ["dps"] = {
-            ["mythicsim"] = 2,
-            ["wowsims"] = 1.7,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Astral Veil in place of Arcanoweave Cloak changes your simulated DPS by +0.18% (+1.7 DPS) in WoWSims and +0.21% (+2.0 DPS) in MythicSim. It is an upgrade now. Cloak of the Unerring simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Cloak - Agility.",
-          ["itemId"] = 278539,
-          ["name"] = "Astral Veil",
-          ["pct"] = {
-            ["mythicsim"] = 0.21,
-            ["wowsims"] = 0.18,
-          },
-          ["replaces"] = "Arcanoweave Cloak",
-          ["replacesId"] = 272411,
-          ["slot"] = "back",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "confirmed_upgrade",
-          ["verdictText"] = "Confirmed upgrade",
-        },
-        {
           ["classes"] = {
             "Immediate upgrade",
             "Temporary upgrade",
@@ -888,12 +432,14 @@ RaidIQ_Results = {
             ["mythicsim"] = 1.4,
             ["wowsims"] = 2.1,
           },
+          ["enchantNote"] = "carries over Arcanum of Rapidity",
           ["err"] = {
             ["mythicsim"] = 0.04,
             ["wowsims"] = 0.04,
           },
           ["explanation"] = "Justice Leggings in place of Soulforge Legplates changes your simulated DPS by +0.23% (+2.1 DPS) in WoWSims and +0.15% (+1.4 DPS) in MythicSim. It is an upgrade now. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battlegear goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Mortal King Legguards simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Arcanum of Rapidity.",
           ["itemId"] = 280927,
+          ["itemLevel"] = 72,
           ["name"] = "Justice Leggings",
           ["pct"] = {
             ["mythicsim"] = 0.15,
@@ -906,8 +452,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Cache of the Warden, The Barrow Deeps",
           ["verdict"] = "confirmed_upgrade",
           ["verdictText"] = "Confirmed upgrade",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "immediate_upgrade",
+            "temporary_upgrade",
+          },
           ["classes"] = {
             "Immediate upgrade",
             "Temporary upgrade",
@@ -923,6 +476,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Signet of Darkhallow in place of Channeler's Ring changes your simulated DPS by +0.16% (+1.5 DPS) in WoWSims and +0.19% (+1.8 DPS) in MythicSim. It is an upgrade now. Band of Fallen Ambition simulated higher for this slot, so treat this as a temporary upgrade.",
           ["itemId"] = 278981,
+          ["itemLevel"] = 72,
           ["name"] = "Signet of Darkhallow",
           ["pct"] = {
             ["mythicsim"] = 0.19,
@@ -934,8 +488,17 @@ RaidIQ_Results = {
           ["source"] = "drop: Cache of the Warden, The Barrow Deeps",
           ["verdict"] = "confirmed_upgrade",
           ["verdictText"] = "Confirmed upgrade",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "immediate_upgrade",
+            "temporary_upgrade",
+            "near_bis",
+            "published_bis_candidate",
+          },
           ["classes"] = {
             "Immediate upgrade",
             "Temporary upgrade",
@@ -947,12 +510,14 @@ RaidIQ_Results = {
             ["mythicsim"] = 1.3,
             ["wowsims"] = 1.5,
           },
+          ["enchantNote"] = "carries over Enchant Necklace - Spell Power",
           ["err"] = {
             ["mythicsim"] = 0.04,
             ["wowsims"] = 0.04,
           },
           ["explanation"] = "Locket of Forbidden Love in place of Onyxia Tooth Pendant changes your simulated DPS by +0.16% (+1.5 DPS) in WoWSims and +0.14% (+1.3 DPS) in MythicSim. It is an upgrade now. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Gorget of Remorse simulated higher for this slot, so treat this as a temporary upgrade. Enchant: carries over Enchant Necklace - Spell Power.",
           ["itemId"] = 279498,
+          ["itemLevel"] = 75,
           ["name"] = "Locket of Forbidden Love",
           ["pct"] = {
             ["mythicsim"] = 0.14,
@@ -964,63 +529,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Darlissa, The Barrow Deeps",
           ["verdict"] = "confirmed_upgrade",
           ["verdictText"] = "Confirmed upgrade",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Not yet evaluated",
+          ["classIds"] = {
+            "published_bis_candidate",
           },
-          ["direction"] = "unclear",
-          ["dps"] = {
-            ["mythicsim"] = -0.2,
-            ["wowsims"] = 2.9,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Earthshaker Sabatons in place of Soulforge Warboots changes your simulated DPS by +0.32% (+2.9 DPS) in WoWSims and -0.02% (-0.2 DPS) in MythicSim. The result is not clear enough to call. The engines do not both give a clear answer. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278961,
-          ["name"] = "Earthshaker Sabatons",
-          ["pct"] = {
-            ["mythicsim"] = -0.02,
-            ["wowsims"] = 0.32,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Elder Tangleclaw, The Barrow Deeps",
-          ["verdict"] = "insufficient_confidence",
-          ["verdictText"] = "Not enough confidence",
-        },
-        {
-          ["classes"] = {
-            "Published BiS candidate",
-          },
-          ["direction"] = "unclear",
-          ["dps"] = {
-            ["mythicsim"] = -0.4,
-            ["wowsims"] = 2,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Cloak of the Verdant Conclave in place of Arcanoweave Cloak changes your simulated DPS by +0.22% (+2.0 DPS) in WoWSims and -0.04% (-0.4 DPS) in MythicSim. The result is not clear enough to call. The engines do not both give a clear answer. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Enchant: carries over Enchant Cloak - Agility.",
-          ["itemId"] = 278446,
-          ["name"] = "Cloak of the Verdant Conclave",
-          ["pct"] = {
-            ["mythicsim"] = -0.04,
-            ["wowsims"] = 0.22,
-          },
-          ["replaces"] = "Arcanoweave Cloak",
-          ["replacesId"] = 272411,
-          ["slot"] = "back",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "insufficient_confidence",
-          ["verdictText"] = "Not enough confidence",
-        },
-        {
           ["classes"] = {
             "Published BiS candidate",
           },
@@ -1029,12 +545,14 @@ RaidIQ_Results = {
             ["mythicsim"] = -1,
             ["wowsims"] = 2.1,
           },
+          ["enchantNote"] = "carries over Enchant Chest - Stats",
           ["err"] = {
             ["mythicsim"] = 0.04,
             ["wowsims"] = 0.04,
           },
           ["explanation"] = "Warplate of Burden in place of Soulforge Breastplate changes your simulated DPS by +0.23% (+2.1 DPS) in WoWSims and -0.11% (-1.0 DPS) in MythicSim. The result is not clear enough to call. The engines do not both give a clear answer. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Enchant: carries over Enchant Chest - Stats.",
           ["itemId"] = 278452,
+          ["itemLevel"] = 72,
           ["name"] = "Warplate of Burden",
           ["pct"] = {
             ["mythicsim"] = -0.11,
@@ -1047,36 +565,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "insufficient_confidence",
           ["verdictText"] = "Not enough confidence",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Not yet evaluated",
+          ["classIds"] = {
+            "not_evaluated",
           },
-          ["direction"] = "unclear",
-          ["dps"] = {
-            ["mythicsim"] = -0.8,
-            ["wowsims"] = 1.8,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Greatbear Legguards in place of Soulforge Legplates changes your simulated DPS by +0.20% (+1.8 DPS) in WoWSims and -0.09% (-0.8 DPS) in MythicSim. The result is not clear enough to call. The engines do not both give a clear answer. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278958,
-          ["name"] = "Greatbear Legguards",
-          ["pct"] = {
-            ["mythicsim"] = -0.09,
-            ["wowsims"] = 0.2,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Elder Tangleclaw, The Barrow Deeps",
-          ["verdict"] = "insufficient_confidence",
-          ["verdictText"] = "Not enough confidence",
-        },
-        {
           ["classes"] = {
             "Not yet evaluated",
           },
@@ -1085,12 +581,14 @@ RaidIQ_Results = {
             ["mythicsim"] = -0.2,
             ["wowsims"] = 0.7,
           },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["mythicsim"] = 0.04,
             ["wowsims"] = 0.04,
           },
           ["explanation"] = "Bracers of Borrowed Power in place of Soulforge Bracers changes your simulated DPS by +0.08% (+0.7 DPS) in WoWSims and -0.02% (-0.2 DPS) in MythicSim. The difference is too small to matter. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 280211,
+          ["itemLevel"] = 72,
           ["name"] = "Bracers of Borrowed Power",
           ["pct"] = {
             ["mythicsim"] = -0.02,
@@ -1103,8 +601,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "negligible",
           ["verdictText"] = "Negligible difference",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "not_evaluated",
+          },
           ["classes"] = {
             "Not yet evaluated",
           },
@@ -1113,12 +617,14 @@ RaidIQ_Results = {
             ["mythicsim"] = 0.6,
             ["wowsims"] = -0.3,
           },
+          ["enchantNote"] = "carries over Enchant Necklace - Spell Power",
           ["err"] = {
             ["mythicsim"] = 0.04,
             ["wowsims"] = 0.04,
           },
           ["explanation"] = "King's Covenant in place of Onyxia Tooth Pendant changes your simulated DPS by -0.03% (-0.3 DPS) in WoWSims and +0.06% (+0.6 DPS) in MythicSim. The difference is too small to matter. Enchant: carries over Enchant Necklace - Spell Power.",
           ["itemId"] = 278495,
+          ["itemLevel"] = 72,
           ["name"] = "King's Covenant",
           ["pct"] = {
             ["mythicsim"] = 0.06,
@@ -1130,8 +636,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "negligible",
           ["verdictText"] = "Negligible difference",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "not_evaluated",
+          },
           ["classes"] = {
             "Not yet evaluated",
           },
@@ -1146,6 +658,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Warbelt of the Wildlord in place of Girdle of the Drowned changes your simulated DPS by +0.05% (+0.4 DPS) in WoWSims and -0.02% (-0.2 DPS) in MythicSim. The difference is too small to matter.",
           ["itemId"] = 279497,
+          ["itemLevel"] = 75,
           ["name"] = "Warbelt of the Wildlord",
           ["pct"] = {
             ["mythicsim"] = -0.02,
@@ -1157,202 +670,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Elder Tangleclaw, The Barrow Deeps",
           ["verdict"] = "negligible",
           ["verdictText"] = "Negligible difference",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Not yet evaluated",
+          ["classIds"] = {
+            "not_evaluated",
           },
-          ["direction"] = "negligible",
-          ["dps"] = {
-            ["mythicsim"] = 0,
-            ["wowsims"] = 0,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Libram of the Wild Sky in place of Libram of Fervor changes your simulated DPS by +0.00% (+0.0 DPS) in WoWSims and +0.00% (+0.0 DPS) in MythicSim. The difference is too small to matter.",
-          ["itemId"] = 278278,
-          ["name"] = "Libram of the Wild Sky",
-          ["pct"] = {
-            ["mythicsim"] = 0,
-            ["wowsims"] = 0,
-          },
-          ["replaces"] = "Libram of Fervor",
-          ["replacesId"] = 23203,
-          ["slot"] = "ranged",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "negligible",
-          ["verdictText"] = "Negligible difference",
-        },
-        {
-          ["classes"] = {
-            "Not yet evaluated",
-          },
-          ["direction"] = "negligible",
-          ["dps"] = {
-            ["mythicsim"] = 0.3,
-            ["wowsims"] = -0.3,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Leggings of Ancient Council in place of Soulforge Legplates changes your simulated DPS by -0.03% (-0.3 DPS) in WoWSims and +0.03% (+0.3 DPS) in MythicSim. The difference is too small to matter. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278443,
-          ["name"] = "Leggings of Ancient Council",
-          ["pct"] = {
-            ["mythicsim"] = 0.03,
-            ["wowsims"] = -0.03,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "negligible",
-          ["verdictText"] = "Negligible difference",
-        },
-        {
-          ["classes"] = {
-            "Not yet evaluated",
-          },
-          ["direction"] = "negligible",
-          ["dps"] = {
-            ["mythicsim"] = -0.5,
-            ["wowsims"] = 0.3,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Omenfur Pelt in place of Arcanoweave Cloak changes your simulated DPS by +0.03% (+0.3 DPS) in WoWSims and -0.05% (-0.5 DPS) in MythicSim. The difference is too small to matter. Enchant: carries over Enchant Cloak - Agility.",
-          ["itemId"] = 278962,
-          ["name"] = "Omenfur Pelt",
-          ["pct"] = {
-            ["mythicsim"] = -0.05,
-            ["wowsims"] = 0.03,
-          },
-          ["replaces"] = "Arcanoweave Cloak",
-          ["replacesId"] = 272411,
-          ["slot"] = "back",
-          ["source"] = "drop: Elder Tangleclaw, The Barrow Deeps",
-          ["verdict"] = "negligible",
-          ["verdictText"] = "Negligible difference",
-        },
-        {
-          ["classes"] = {
-            "Not yet evaluated",
-          },
-          ["direction"] = "negligible",
-          ["dps"] = {
-            ["mythicsim"] = -0.9,
-            ["wowsims"] = 0.6,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Legguards of Bitter Cold in place of Soulforge Legplates changes your simulated DPS by +0.07% (+0.6 DPS) in WoWSims and -0.10% (-0.9 DPS) in MythicSim. The difference is too small to matter. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278611,
-          ["name"] = "Legguards of Bitter Cold",
-          ["pct"] = {
-            ["mythicsim"] = -0.1,
-            ["wowsims"] = 0.07,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Chillhowl, The Barrow Deeps",
-          ["verdict"] = "negligible",
-          ["verdictText"] = "Negligible difference",
-        },
-        {
-          ["classes"] = {
-            "Not yet evaluated",
-          },
-          ["direction"] = "unclear",
-          ["dps"] = {
-            ["mythicsim"] = -1.7,
-            ["wowsims"] = 1.3,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Helm of the Empty Vessel in place of Soulforge Greathelm changes your simulated DPS by +0.14% (+1.3 DPS) in WoWSims and -0.18% (-1.7 DPS) in MythicSim. The result is not clear enough to call. The two engines disagree on the direction. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278432,
-          ["name"] = "Helm of the Empty Vessel",
-          ["pct"] = {
-            ["mythicsim"] = -0.18,
-            ["wowsims"] = 0.14,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "conflicting",
-          ["verdictText"] = "Engines disagree",
-        },
-        {
-          ["classes"] = {
-            "Not yet evaluated",
-          },
-          ["direction"] = "unclear",
-          ["dps"] = {
-            ["mythicsim"] = -1.8,
-            ["wowsims"] = 0.5,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Thundercrest Pauldrons in place of Soulforge Spaulders changes your simulated DPS by +0.06% (+0.5 DPS) in WoWSims and -0.19% (-1.8 DPS) in MythicSim. The result is not clear enough to call. The engines do not both give a clear answer. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278297,
-          ["name"] = "Thundercrest Pauldrons",
-          ["pct"] = {
-            ["mythicsim"] = -0.19,
-            ["wowsims"] = 0.06,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "insufficient_confidence",
-          ["verdictText"] = "Not enough confidence",
-        },
-        {
-          ["classes"] = {
-            "Not yet evaluated",
-          },
-          ["direction"] = "negligible",
-          ["dps"] = {
-            ["mythicsim"] = -1,
-            ["wowsims"] = -0.3,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Pauldrons of Zin-Azshari in place of Soulforge Spaulders changes your simulated DPS by -0.04% (-0.3 DPS) in WoWSims and -0.11% (-1.0 DPS) in MythicSim. The difference is too small to matter. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278526,
-          ["name"] = "Pauldrons of Zin-Azshari",
-          ["pct"] = {
-            ["mythicsim"] = -0.11,
-            ["wowsims"] = -0.04,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "negligible",
-          ["verdictText"] = "Negligible difference",
-        },
-        {
           ["classes"] = {
             "Not yet evaluated",
           },
@@ -1361,12 +686,14 @@ RaidIQ_Results = {
             ["mythicsim"] = -0.7,
             ["wowsims"] = -0.8,
           },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["mythicsim"] = 0.04,
             ["wowsims"] = 0.04,
           },
           ["explanation"] = "Vambraces of Echoing Stone in place of Soulforge Bracers changes your simulated DPS by -0.08% (-0.8 DPS) in WoWSims and -0.07% (-0.7 DPS) in MythicSim. The difference is too small to matter. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 279494,
+          ["itemLevel"] = 75,
           ["name"] = "Vambraces of Echoing Stone",
           ["pct"] = {
             ["mythicsim"] = -0.07,
@@ -1379,35 +706,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Amethrax, The Barrow Deeps",
           ["verdict"] = "negligible",
           ["verdictText"] = "Negligible difference",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Not yet evaluated",
+          ["classIds"] = {
+            "not_evaluated",
           },
-          ["direction"] = "negligible",
-          ["dps"] = {
-            ["mythicsim"] = -1.1,
-            ["wowsims"] = -0.4,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Gloomrunner's Ring in place of Channeler's Ring changes your simulated DPS by -0.05% (-0.4 DPS) in WoWSims and -0.11% (-1.1 DPS) in MythicSim. The difference is too small to matter.",
-          ["itemId"] = 278426,
-          ["name"] = "Gloomrunner's Ring",
-          ["pct"] = {
-            ["mythicsim"] = -0.11,
-            ["wowsims"] = -0.05,
-          },
-          ["replaces"] = "Channeler's Ring",
-          ["replacesId"] = 272406,
-          ["slot"] = "finger2",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "negligible",
-          ["verdictText"] = "Negligible difference",
-        },
-        {
           ["classes"] = {
             "Not yet evaluated",
           },
@@ -1422,6 +728,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Band of the Bound Wyrm in place of Channeler's Ring changes your simulated DPS by -0.09% (-0.8 DPS) in WoWSims and -0.12% (-1.1 DPS) in MythicSim. The difference is too small to matter.",
           ["itemId"] = 278395,
+          ["itemLevel"] = 72,
           ["name"] = "Band of the Bound Wyrm",
           ["pct"] = {
             ["mythicsim"] = -0.12,
@@ -1433,36 +740,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "negligible",
           ["verdictText"] = "Negligible difference",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Not yet evaluated",
+          ["classIds"] = {
+            "not_evaluated",
           },
-          ["direction"] = "unclear",
-          ["dps"] = {
-            ["mythicsim"] = -1.2,
-            ["wowsims"] = -1.1,
-          },
-          ["err"] = {
-            ["mythicsim"] = 0.04,
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Leggings of Borrowed Flesh in place of Soulforge Legplates changes your simulated DPS by -0.12% (-1.1 DPS) in WoWSims and -0.13% (-1.2 DPS) in MythicSim. The result is not clear enough to call. The engines do not both give a clear answer. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278436,
-          ["name"] = "Leggings of Borrowed Flesh",
-          ["pct"] = {
-            ["mythicsim"] = -0.13,
-            ["wowsims"] = -0.12,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "insufficient_confidence",
-          ["verdictText"] = "Not enough confidence",
-        },
-        {
           ["classes"] = {
             "Not yet evaluated",
           },
@@ -1477,6 +762,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Pit Lord Pauldrons in place of Soulforge Spaulders changes your simulated DPS by +0.04% (+0.3 DPS) in WoWSims and -0.30% (-2.8 DPS) in MythicSim. The result is not clear enough to call. The engines do not both give a clear answer. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
           ["itemId"] = 278613,
+          ["itemLevel"] = 72,
           ["name"] = "Pit Lord Pauldrons",
           ["pct"] = {
             ["mythicsim"] = -0.3,
@@ -1489,8 +775,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "insufficient_confidence",
           ["verdictText"] = "Not enough confidence",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -1498,11 +790,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -1.4,
           },
+          ["enchantNote"] = "carries over Enchant Boots - Greater Agility",
           ["err"] = {
             ["wowsims"] = 0.04,
           },
           ["explanation"] = "Blackthorne Boots in place of Soulforge Warboots changes your simulated DPS by -0.15% (-1.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
           ["itemId"] = 278501,
+          ["itemLevel"] = 75,
           ["name"] = "Blackthorne Boots",
           ["pct"] = {
             ["wowsims"] = -0.15,
@@ -1514,33 +808,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Elder Minderel, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "published_bis_candidate",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -1.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Mantle of Desire in place of Soulforge Spaulders changes your simulated DPS by -0.16% (-1.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278968,
-          ["name"] = "Mantle of Desire",
-          ["pct"] = {
-            ["wowsims"] = -0.16,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Darlissa, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Published BiS candidate",
           },
@@ -1549,12 +824,14 @@ RaidIQ_Results = {
             ["mythicsim"] = -3,
             ["wowsims"] = 0,
           },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["mythicsim"] = 0.09,
             ["wowsims"] = 0.04,
           },
           ["explanation"] = "Destructive Bindings in place of Soulforge Bracers changes your simulated DPS by -0.00% (-0.0 DPS) in WoWSims and -0.32% (-3.0 DPS) in MythicSim. The result is not clear enough to call. The engines do not both give a clear answer. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 278948,
+          ["itemLevel"] = 72,
           ["name"] = "Destructive Bindings",
           ["pct"] = {
             ["mythicsim"] = -0.32,
@@ -1567,8 +844,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "insufficient_confidence",
           ["verdictText"] = "Not enough confidence",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+            "published_bis_candidate",
+          },
           ["classes"] = {
             "Current downgrade",
             "Published BiS candidate",
@@ -1582,6 +866,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Pauldrons of Shattered Summits in place of Soulforge Spaulders changes your simulated DPS by -0.18% (-1.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). With your current gear it still simulates lower.",
           ["itemId"] = 278915,
+          ["itemLevel"] = 72,
           ["name"] = "Pauldrons of Shattered Summits",
           ["pct"] = {
             ["wowsims"] = -0.18,
@@ -1593,302 +878,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -1.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Skywarden Pendant in place of Onyxia Tooth Pendant changes your simulated DPS by -0.18% (-1.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Necklace - Spell Power.",
-          ["itemId"] = 278298,
-          ["name"] = "Skywarden Pendant",
-          ["pct"] = {
-            ["wowsims"] = -0.18,
-          },
-          ["replaces"] = "Onyxia Tooth Pendant",
-          ["replacesId"] = 18404,
-          ["slot"] = "neck",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -1.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Astral Bindings in place of Soulforge Bracers changes your simulated DPS by -0.18% (-1.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278300,
-          ["name"] = "Astral Bindings",
-          ["pct"] = {
-            ["wowsims"] = -0.18,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -1.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Decayer's Drape in place of Arcanoweave Cloak changes your simulated DPS by -0.19% (-1.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Cloak - Agility.",
-          ["itemId"] = 278270,
-          ["name"] = "Decayer's Drape",
-          ["pct"] = {
-            ["wowsims"] = -0.19,
-          },
-          ["replaces"] = "Arcanoweave Cloak",
-          ["replacesId"] = 272411,
-          ["slot"] = "back",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -1.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Chain of the Dark Elder in place of Soulforge Breastplate changes your simulated DPS by -0.19% (-1.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278314,
-          ["name"] = "Chain of the Dark Elder",
-          ["pct"] = {
-            ["wowsims"] = -0.19,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -1.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Legplates of Predatory Instinct in place of Soulforge Legplates changes your simulated DPS by -0.19% (-1.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278411,
-          ["name"] = "Legplates of Predatory Instinct",
-          ["pct"] = {
-            ["wowsims"] = -0.19,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -1.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Lover's Guile in place of Girdle of the Drowned changes your simulated DPS by -0.20% (-1.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278965,
-          ["name"] = "Lover's Guile",
-          ["pct"] = {
-            ["wowsims"] = -0.2,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Darlissa, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -1.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Inverted Stopwatch in place of Blackhand's Breadth changes your simulated DPS by -0.21% (-1.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278975,
-          ["name"] = "Inverted Stopwatch",
-          ["pct"] = {
-            ["wowsims"] = -0.21,
-          },
-          ["replaces"] = "Blackhand's Breadth",
-          ["replacesId"] = 13965,
-          ["slot"] = "trinket1",
-          ["source"] = "drop: Del'lynar's Effects, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -2.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Vest of the Lightless Sky in place of Soulforge Breastplate changes your simulated DPS by -0.22% (-2.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278509,
-          ["name"] = "Vest of the Lightless Sky",
-          ["pct"] = {
-            ["wowsims"] = -0.22,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -2.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Bearclaw Bracers in place of Soulforge Bracers changes your simulated DPS by -0.28% (-2.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278322,
-          ["name"] = "Bearclaw Bracers",
-          ["pct"] = {
-            ["wowsims"] = -0.28,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -2.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Leggings of the White Summit in place of Soulforge Legplates changes your simulated DPS by -0.31% (-2.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278319,
-          ["name"] = "Leggings of the White Summit",
-          ["pct"] = {
-            ["wowsims"] = -0.31,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -2.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "The Uncertain Circle in place of Channeler's Ring changes your simulated DPS by -0.31% (-2.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278945,
-          ["name"] = "The Uncertain Circle",
-          ["pct"] = {
-            ["wowsims"] = -0.31,
-          },
-          ["replaces"] = "Channeler's Ring",
-          ["replacesId"] = 272406,
-          ["slot"] = "finger2",
-          ["source"] = "drop: Del'lynar's Effects, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Loop of Lingering Echoes in place of Channeler's Ring changes your simulated DPS by -0.32% (-3.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278433,
-          ["name"] = "Loop of Lingering Echoes",
-          ["pct"] = {
-            ["wowsims"] = -0.32,
-          },
-          ["replaces"] = "Channeler's Ring",
-          ["replacesId"] = 272406,
-          ["slot"] = "finger2",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -1896,11 +893,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -3.2,
           },
+          ["enchantNote"] = "carries over Arcanum of Rapidity",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Legwraps of Gathering Flame in place of Soulforge Legplates changes your simulated DPS by -0.35% (-3.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
           ["itemId"] = 278970,
+          ["itemLevel"] = 72,
           ["name"] = "Legwraps of Gathering Flame",
           ["pct"] = {
             ["wowsims"] = -0.35,
@@ -1912,81 +911,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -3.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "The Hanging Thread in place of Blackhand's Breadth changes your simulated DPS by -0.36% (-3.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278939,
-          ["name"] = "The Hanging Thread",
-          ["pct"] = {
-            ["wowsims"] = -0.36,
-          },
-          ["replaces"] = "Blackhand's Breadth",
-          ["replacesId"] = 13965,
-          ["slot"] = "trinket1",
-          ["source"] = "drop: Khalith the Dreadspinner, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -3.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.04,
-          },
-          ["explanation"] = "Winterhide Cinch in place of Girdle of the Drowned changes your simulated DPS by -0.36% (-3.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278616,
-          ["name"] = "Winterhide Cinch",
-          ["pct"] = {
-            ["wowsims"] = -0.36,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Chillhowl, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -3.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Bracers of Natural Order in place of Soulforge Bracers changes your simulated DPS by -0.38% (-3.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278458,
-          ["name"] = "Bracers of Natural Order",
-          ["pct"] = {
-            ["wowsims"] = -0.38,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -1999,6 +931,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Ring of Root and Star in place of Channeler's Ring changes your simulated DPS by -0.38% (-3.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 278506,
+          ["itemLevel"] = 75,
           ["name"] = "Ring of Root and Star",
           ["pct"] = {
             ["wowsims"] = -0.38,
@@ -2009,33 +942,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Council of Thorns, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -3.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Stillwater Striders in place of Soulforge Warboots changes your simulated DPS by -0.41% (-3.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278930,
-          ["name"] = "Stillwater Striders",
-          ["pct"] = {
-            ["wowsims"] = -0.41,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Well of Sorrow, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -2043,11 +957,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -4.4,
           },
+          ["enchantNote"] = "carries over Enchant Necklace - Spell Power",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Hunter's Trophy in place of Onyxia Tooth Pendant changes your simulated DPS by -0.47% (-4.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Necklace - Spell Power.",
           ["itemId"] = 278980,
+          ["itemLevel"] = 72,
           ["name"] = "Hunter's Trophy",
           ["pct"] = {
             ["wowsims"] = -0.47,
@@ -2058,234 +974,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Cache of the Warden, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
-            "Future set progression",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -4.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Justice Sabatons in place of Soulforge Warboots changes your simulated DPS by -0.48% (-4.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battleplate goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 280939,
-          ["name"] = "Justice Sabatons",
-          ["pct"] = {
-            ["wowsims"] = -0.48,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece; Justice Battleplate 0 to 1",
-          ["slot"] = "feet",
-          ["source"] = "drop: Tracker Stillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -4.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Scarletfang Vest in place of Soulforge Breastplate changes your simulated DPS by -0.48% (-4.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278935,
-          ["name"] = "Scarletfang Vest",
-          ["pct"] = {
-            ["wowsims"] = -0.48,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Khalith the Dreadspinner, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -4.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Flickerstep Treads in place of Soulforge Warboots changes your simulated DPS by -0.49% (-4.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278937,
-          ["name"] = "Flickerstep Treads",
-          ["pct"] = {
-            ["wowsims"] = -0.49,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Del'lynar's Effects, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -4.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Pulsewalker Boots in place of Soulforge Warboots changes your simulated DPS by -0.49% (-4.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278919,
-          ["name"] = "Pulsewalker Boots",
-          ["pct"] = {
-            ["wowsims"] = -0.49,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Amethrax, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -4.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Footpads of Secret Trysts in place of Soulforge Warboots changes your simulated DPS by -0.51% (-4.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278966,
-          ["name"] = "Footpads of Secret Trysts",
-          ["pct"] = {
-            ["wowsims"] = -0.51,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Darlissa, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -4.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Cabochon-Stitched Leggings in place of Soulforge Legplates changes your simulated DPS by -0.52% (-4.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278663,
-          ["name"] = "Cabochon-Stitched Leggings",
-          ["pct"] = {
-            ["wowsims"] = -0.52,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Amethrax, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -4.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Kaldorei Resistance Leggings in place of Soulforge Legplates changes your simulated DPS by -0.53% (-4.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278511,
-          ["name"] = "Kaldorei Resistance Leggings",
-          ["pct"] = {
-            ["wowsims"] = -0.53,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -5.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Foreststalker Treads in place of Soulforge Warboots changes your simulated DPS by -0.59% (-5.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278480,
-          ["name"] = "Foreststalker Treads",
-          ["pct"] = {
-            ["wowsims"] = -0.59,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -5.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Dreadspun Legwraps in place of Soulforge Legplates changes your simulated DPS by -0.59% (-5.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278934,
-          ["name"] = "Dreadspun Legwraps",
-          ["pct"] = {
-            ["wowsims"] = -0.59,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Khalith the Dreadspinner, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -2293,35 +989,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -5.6,
           },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Nighthunt Signet in place of Channeler's Ring changes your simulated DPS by -0.60% (-5.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278547,
-          ["name"] = "Nighthunt Signet",
-          ["pct"] = {
-            ["wowsims"] = -0.6,
-          },
-          ["replaces"] = "Channeler's Ring",
-          ["replacesId"] = 272406,
-          ["slot"] = "finger2",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -5.6,
-          },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Bracers of Unending Watch in place of Soulforge Bracers changes your simulated DPS by -0.60% (-5.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 278978,
+          ["itemLevel"] = 72,
           ["name"] = "Bracers of Unending Watch",
           ["pct"] = {
             ["wowsims"] = -0.6,
@@ -2333,8 +1007,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Cache of the Warden, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -2342,11 +1022,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -5.6,
           },
+          ["enchantNote"] = "carries over Enchant Cloak - Agility",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Drape of the Black March in place of Arcanoweave Cloak changes your simulated DPS by -0.61% (-5.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Cloak - Agility.",
           ["itemId"] = 278917,
+          ["itemLevel"] = 72,
           ["name"] = "Drape of the Black March",
           ["pct"] = {
             ["wowsims"] = -0.61,
@@ -2357,33 +1039,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -5.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Helm of the Unbreakable in place of Soulforge Greathelm changes your simulated DPS by -0.61% (-5.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278315,
-          ["name"] = "Helm of the Unbreakable",
-          ["pct"] = {
-            ["wowsims"] = -0.61,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -2391,11 +1054,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -5.7,
           },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Kindred Bands in place of Soulforge Bracers changes your simulated DPS by -0.62% (-5.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 278499,
+          ["itemLevel"] = 75,
           ["name"] = "Kindred Bands",
           ["pct"] = {
             ["wowsims"] = -0.62,
@@ -2407,8 +1072,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -2416,11 +1087,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -5.8,
           },
+          ["enchantNote"] = "carries over Enchant Boots - Greater Agility",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Boots of Emerald Lightning in place of Soulforge Warboots changes your simulated DPS by -0.62% (-5.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
           ["itemId"] = 278444,
+          ["itemLevel"] = 72,
           ["name"] = "Boots of Emerald Lightning",
           ["pct"] = {
             ["wowsims"] = -0.62,
@@ -2432,181 +1105,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
+            "published_bis_candidate",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -5.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Kilt of Eternal Devotion in place of Soulforge Legplates changes your simulated DPS by -0.63% (-5.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278967,
-          ["name"] = "Kilt of Eternal Devotion",
-          ["pct"] = {
-            ["wowsims"] = -0.63,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Darlissa, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Rootbreaker Boots in place of Soulforge Warboots changes your simulated DPS by -0.65% (-6.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278214,
-          ["name"] = "Rootbreaker Boots",
-          ["pct"] = {
-            ["wowsims"] = -0.65,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -6.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Waistband of Ala'ro in place of Girdle of the Drowned changes your simulated DPS by -0.67% (-6.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278320,
-          ["name"] = "Waistband of Ala'ro",
-          ["pct"] = {
-            ["wowsims"] = -0.67,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -6.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Leggings of Forgotten Duty in place of Soulforge Legplates changes your simulated DPS by -0.69% (-6.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278248,
-          ["name"] = "Leggings of Forgotten Duty",
-          ["pct"] = {
-            ["wowsims"] = -0.69,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -6.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Great Bear's Mark in place of Onyxia Tooth Pendant changes your simulated DPS by -0.69% (-6.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Necklace - Spell Power.",
-          ["itemId"] = 278323,
-          ["name"] = "Great Bear's Mark",
-          ["pct"] = {
-            ["wowsims"] = -0.69,
-          },
-          ["replaces"] = "Onyxia Tooth Pendant",
-          ["replacesId"] = 18404,
-          ["slot"] = "neck",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -6.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Moonscribe Trousers in place of Soulforge Legplates changes your simulated DPS by -0.70% (-6.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278520,
-          ["name"] = "Moonscribe Trousers",
-          ["pct"] = {
-            ["wowsims"] = -0.7,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -6.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Deepwell Armguards in place of Soulforge Bracers changes your simulated DPS by -0.71% (-6.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278657,
-          ["name"] = "Deepwell Armguards",
-          ["pct"] = {
-            ["wowsims"] = -0.71,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Chillhowl, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
             "Published BiS candidate",
@@ -2620,6 +1127,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Worldbreaker Belt in place of Girdle of the Drowned changes your simulated DPS by -0.72% (-6.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. It is listed in WoWSims Phase 1 Unsealed Wrath preset (wowsims/forever@3081201d834c). With your current gear it still simulates lower.",
           ["itemId"] = 278989,
+          ["itemLevel"] = 72,
           ["name"] = "Worldbreaker Belt",
           ["pct"] = {
             ["wowsims"] = -0.72,
@@ -2630,328 +1138,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
-            "Future set progression",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -6.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Justice Treads in place of Soulforge Warboots changes your simulated DPS by -0.74% (-6.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Armor goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 280932,
-          ["name"] = "Justice Treads",
-          ["pct"] = {
-            ["wowsims"] = -0.74,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece; Justice Armor 0 to 1",
-          ["slot"] = "feet",
-          ["source"] = "drop: Tracker Stillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -6.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Snowdrift Bindings in place of Soulforge Bracers changes your simulated DPS by -0.74% (-6.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278321,
-          ["name"] = "Snowdrift Bindings",
-          ["pct"] = {
-            ["wowsims"] = -0.74,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -6.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Legionstriders in place of Soulforge Warboots changes your simulated DPS by -0.74% (-6.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278266,
-          ["name"] = "Legionstriders",
-          ["pct"] = {
-            ["wowsims"] = -0.74,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Wildkeeper's Cord in place of Girdle of the Drowned changes your simulated DPS by -0.75% (-7.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278204,
-          ["name"] = "Wildkeeper's Cord",
-          ["pct"] = {
-            ["wowsims"] = -0.75,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Ring of Feral Hunger in place of Channeler's Ring changes your simulated DPS by -0.77% (-7.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 279512,
-          ["name"] = "Ring of Feral Hunger",
-          ["pct"] = {
-            ["wowsims"] = -0.77,
-          },
-          ["replaces"] = "Channeler's Ring",
-          ["replacesId"] = 272406,
-          ["slot"] = "finger2",
-          ["source"] = "drop: Trash, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Dynastic Breastplate in place of Soulforge Breastplate changes your simulated DPS by -0.78% (-7.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 279486,
-          ["name"] = "Dynastic Breastplate",
-          ["pct"] = {
-            ["wowsims"] = -0.78,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Footwraps of Serenity in place of Soulforge Warboots changes your simulated DPS by -0.78% (-7.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278455,
-          ["name"] = "Footwraps of Serenity",
-          ["pct"] = {
-            ["wowsims"] = -0.78,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Tempestwing Circlet in place of Soulforge Greathelm changes your simulated DPS by -0.79% (-7.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278280,
-          ["name"] = "Tempestwing Circlet",
-          ["pct"] = {
-            ["wowsims"] = -0.79,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Seed of Unreason in place of Onyxia Tooth Pendant changes your simulated DPS by -0.79% (-7.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Necklace - Spell Power.",
-          ["itemId"] = 278271,
-          ["name"] = "Seed of Unreason",
-          ["pct"] = {
-            ["wowsims"] = -0.79,
-          },
-          ["replaces"] = "Onyxia Tooth Pendant",
-          ["replacesId"] = 18404,
-          ["slot"] = "neck",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Bands of the Abyss in place of Soulforge Bracers changes your simulated DPS by -0.80% (-7.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278435,
-          ["name"] = "Bands of the Abyss",
-          ["pct"] = {
-            ["wowsims"] = -0.8,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Shattering Star Girdle in place of Girdle of the Drowned changes your simulated DPS by -0.80% (-7.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278303,
-          ["name"] = "Shattering Star Girdle",
-          ["pct"] = {
-            ["wowsims"] = -0.8,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Grips of Fading Life in place of Huntmaster's Gauntlets changes your simulated DPS by -0.81% (-7.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278239,
-          ["name"] = "Grips of Fading Life",
-          ["pct"] = {
-            ["wowsims"] = -0.81,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Prism of Duality in place of Blackhand's Breadth changes your simulated DPS by -0.81% (-7.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278304,
-          ["name"] = "Prism of Duality",
-          ["pct"] = {
-            ["wowsims"] = -0.81,
-          },
-          ["replaces"] = "Blackhand's Breadth",
-          ["replacesId"] = 13965,
-          ["slot"] = "trinket1",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -2959,11 +1153,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -7.6,
           },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Nightwarden Bindings in place of Soulforge Bracers changes your simulated DPS by -0.82% (-7.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 278977,
+          ["itemLevel"] = 72,
           ["name"] = "Nightwarden Bindings",
           ["pct"] = {
             ["wowsims"] = -0.82,
@@ -2975,33 +1171,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Cache of the Warden, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Phasewalkers in place of Soulforge Warboots changes your simulated DPS by -0.82% (-7.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278301,
-          ["name"] = "Phasewalkers",
-          ["pct"] = {
-            ["wowsims"] = -0.82,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -3014,6 +1191,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Left Tusk of Umbrinoth in place of Blackhand's Breadth changes your simulated DPS by -0.82% (-7.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 278990,
+          ["itemLevel"] = 72,
           ["name"] = "Left Tusk of Umbrinoth",
           ["pct"] = {
             ["wowsims"] = -0.82,
@@ -3024,8 +1202,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -3033,36 +1217,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -7.7,
           },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Grovewalker Treads in place of Soulforge Warboots changes your simulated DPS by -0.82% (-7.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278211,
-          ["name"] = "Grovewalker Treads",
-          ["pct"] = {
-            ["wowsims"] = -0.82,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.7,
-          },
+          ["enchantNote"] = "carries over Enchant Gloves - Holy Power",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Starbreaker Gauntlets in place of Huntmaster's Gauntlets changes your simulated DPS by -0.83% (-7.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
           ["itemId"] = 278496,
+          ["itemLevel"] = 75,
           ["name"] = "Starbreaker Gauntlets",
           ["pct"] = {
             ["wowsims"] = -0.83,
@@ -3073,179 +1234,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Cuirass of the Broken Oath in place of Soulforge Breastplate changes your simulated DPS by -0.83% (-7.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278275,
-          ["name"] = "Cuirass of the Broken Oath",
-          ["pct"] = {
-            ["wowsims"] = -0.83,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Drape of the Black Thorn in place of Arcanoweave Cloak changes your simulated DPS by -0.83% (-7.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Cloak - Agility.",
-          ["itemId"] = 278215,
-          ["name"] = "Drape of the Black Thorn",
-          ["pct"] = {
-            ["wowsims"] = -0.83,
-          },
-          ["replaces"] = "Arcanoweave Cloak",
-          ["replacesId"] = 272411,
-          ["slot"] = "back",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Gloves of Distant Self in place of Huntmaster's Gauntlets changes your simulated DPS by -0.85% (-7.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278971,
-          ["name"] = "Gloves of Distant Self",
-          ["pct"] = {
-            ["wowsims"] = -0.85,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Del'lynar's Effects, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -7.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Webwoven Sash in place of Girdle of the Drowned changes your simulated DPS by -0.85% (-7.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278659,
-          ["name"] = "Webwoven Sash",
-          ["pct"] = {
-            ["wowsims"] = -0.85,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Khalith the Dreadspinner, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -8.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Breastplate of the Drowned Moon in place of Soulforge Breastplate changes your simulated DPS by -0.87% (-8.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278931,
-          ["name"] = "Breastplate of the Drowned Moon",
-          ["pct"] = {
-            ["wowsims"] = -0.87,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Well of Sorrow, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -8.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Wildweave Pants in place of Soulforge Legplates changes your simulated DPS by -0.88% (-8.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278389,
-          ["name"] = "Wildweave Pants",
-          ["pct"] = {
-            ["wowsims"] = -0.88,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Tracker Stillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -8.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Blackmaw Chopper in place of The Blackrock Slicer changes your simulated DPS by -0.88% (-8.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Weapon - Crusader.",
-          ["itemId"] = 278669,
-          ["name"] = "Blackmaw Chopper",
-          ["pct"] = {
-            ["wowsims"] = -0.88,
-          },
-          ["replaces"] = "The Blackrock Slicer",
-          ["replacesId"] = 13285,
-          ["slot"] = "mainHand",
-          ["source"] = "drop: Elder Tangleclaw, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -3253,11 +1249,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -8.3,
           },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Bracers of the Unmade King in place of Soulforge Bracers changes your simulated DPS by -0.89% (-8.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 280208,
+          ["itemLevel"] = 72,
           ["name"] = "Bracers of the Unmade King",
           ["pct"] = {
             ["wowsims"] = -0.89,
@@ -3269,32 +1267,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -8.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Riptide Pendant in place of Onyxia Tooth Pendant changes your simulated DPS by -0.90% (-8.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Necklace - Spell Power.",
-          ["itemId"] = 278933,
-          ["name"] = "Riptide Pendant",
-          ["pct"] = {
-            ["wowsims"] = -0.9,
-          },
-          ["replaces"] = "Onyxia Tooth Pendant",
-          ["replacesId"] = 18404,
-          ["slot"] = "neck",
-          ["source"] = "drop: Well of Sorrow, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -3302,11 +1282,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -8.5,
           },
+          ["enchantNote"] = "carries over Enchant Gloves - Holy Power",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Gloves of Stolen Divinity in place of Huntmaster's Gauntlets changes your simulated DPS by -0.91% (-8.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
           ["itemId"] = 280209,
+          ["itemLevel"] = 72,
           ["name"] = "Gloves of Stolen Divinity",
           ["pct"] = {
             ["wowsims"] = -0.91,
@@ -3317,57 +1299,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
+            "future_set_progression",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -8.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Shroud of Bygone Thrones in place of Arcanoweave Cloak changes your simulated DPS by -0.92% (-8.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Cloak - Agility.",
-          ["itemId"] = 278514,
-          ["name"] = "Shroud of Bygone Thrones",
-          ["pct"] = {
-            ["wowsims"] = -0.92,
-          },
-          ["replaces"] = "Arcanoweave Cloak",
-          ["replacesId"] = 272411,
-          ["slot"] = "back",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -8.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Stormroot Bindings in place of Soulforge Bracers changes your simulated DPS by -0.93% (-8.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278213,
-          ["name"] = "Stormroot Bindings",
-          ["pct"] = {
-            ["wowsims"] = -0.93,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
             "Future set progression",
@@ -3376,11 +1316,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -8.7,
           },
+          ["enchantNote"] = "carries over Arcanum of Rapidity",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Justice Legplates in place of Soulforge Legplates changes your simulated DPS by -0.94% (-8.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Armor goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
           ["itemId"] = 280933,
+          ["itemLevel"] = 72,
           ["name"] = "Justice Legplates",
           ["pct"] = {
             ["wowsims"] = -0.94,
@@ -3392,8 +1334,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Cache of the Warden, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -3401,11 +1349,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -8.7,
           },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Sky-Shorn Bracers in place of Soulforge Bracers changes your simulated DPS by -0.94% (-8.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 278473,
+          ["itemLevel"] = 72,
           ["name"] = "Sky-Shorn Bracers",
           ["pct"] = {
             ["wowsims"] = -0.94,
@@ -3417,33 +1367,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -8.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Overgrowth Leggings in place of Soulforge Legplates changes your simulated DPS by -0.94% (-8.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 279516,
-          ["name"] = "Overgrowth Leggings",
-          ["pct"] = {
-            ["wowsims"] = -0.94,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Trash, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -3456,6 +1387,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Mantle of Malignant Ascension in place of Soulforge Spaulders changes your simulated DPS by -0.95% (-8.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
           ["itemId"] = 279482,
+          ["itemLevel"] = 72,
           ["name"] = "Mantle of Malignant Ascension",
           ["pct"] = {
             ["wowsims"] = -0.95,
@@ -3467,33 +1399,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Summitrider Footpads in place of Soulforge Warboots changes your simulated DPS by -0.97% (-9.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278274,
-          ["name"] = "Summitrider Footpads",
-          ["pct"] = {
-            ["wowsims"] = -0.97,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -3501,11 +1414,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -9.1,
           },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Dream Prison Shackles in place of Soulforge Bracers changes your simulated DPS by -0.97% (-9.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 278507,
+          ["itemLevel"] = 75,
           ["name"] = "Dream Prison Shackles",
           ["pct"] = {
             ["wowsims"] = -0.97,
@@ -3517,8 +1432,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -3526,11 +1447,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -9.1,
           },
+          ["enchantNote"] = "carries over Enchant Chest - Stats",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Ritualforged Breastplate in place of Soulforge Breastplate changes your simulated DPS by -0.98% (-9.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
           ["itemId"] = 280210,
+          ["itemLevel"] = 72,
           ["name"] = "Ritualforged Breastplate",
           ["pct"] = {
             ["wowsims"] = -0.98,
@@ -3542,107 +1465,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -9.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Starshaper Vestments in place of Soulforge Breastplate changes your simulated DPS by -0.98% (-9.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278307,
-          ["name"] = "Starshaper Vestments",
-          ["pct"] = {
-            ["wowsims"] = -0.98,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -9.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Hood of Twisted Renewal in place of Soulforge Greathelm changes your simulated DPS by -0.98% (-9.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278247,
-          ["name"] = "Hood of Twisted Renewal",
-          ["pct"] = {
-            ["wowsims"] = -0.98,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -9.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Dreamsap Wristguards in place of Soulforge Bracers changes your simulated DPS by -0.99% (-9.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278542,
-          ["name"] = "Dreamsap Wristguards",
-          ["pct"] = {
-            ["wowsims"] = -0.99,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -9.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Rootbound Girdle in place of Girdle of the Drowned changes your simulated DPS by -0.99% (-9.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278240,
-          ["name"] = "Rootbound Girdle",
-          ["pct"] = {
-            ["wowsims"] = -0.99,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -3650,11 +1480,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -9.3,
           },
+          ["enchantNote"] = "carries over Enchant Boots - Greater Agility",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Footpads of Final Judgment in place of Soulforge Warboots changes your simulated DPS by -1.00% (-9.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
           ["itemId"] = 278976,
+          ["itemLevel"] = 72,
           ["name"] = "Footpads of Final Judgment",
           ["pct"] = {
             ["wowsims"] = -1,
@@ -3666,8 +1498,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Cache of the Warden, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -3675,11 +1513,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -9.5,
           },
+          ["enchantNote"] = "carries over Enchant Boots - Greater Agility",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Boots of Hidden Tracks in place of Soulforge Warboots changes your simulated DPS by -1.02% (-9.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
           ["itemId"] = 278503,
+          ["itemLevel"] = 75,
           ["name"] = "Boots of Hidden Tracks",
           ["pct"] = {
             ["wowsims"] = -1.02,
@@ -3691,8 +1531,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -3700,11 +1546,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -9.6,
           },
+          ["enchantNote"] = "carries over Enchant Cloak - Agility",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Cloak of Wild Majesty in place of Arcanoweave Cloak changes your simulated DPS by -1.03% (-9.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Cloak - Agility.",
           ["itemId"] = 280205,
+          ["itemLevel"] = 72,
           ["name"] = "Cloak of Wild Majesty",
           ["pct"] = {
             ["wowsims"] = -1.03,
@@ -3715,81 +1563,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
+            "future_set_progression",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -9.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Ashleaf Treads in place of Soulforge Warboots changes your simulated DPS by -1.03% (-9.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278409,
-          ["name"] = "Ashleaf Treads",
-          ["pct"] = {
-            ["wowsims"] = -1.03,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -9.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Seed of Eternity in place of Blackhand's Breadth changes your simulated DPS by -1.03% (-9.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278208,
-          ["name"] = "Seed of Eternity",
-          ["pct"] = {
-            ["wowsims"] = -1.03,
-          },
-          ["replaces"] = "Blackhand's Breadth",
-          ["replacesId"] = 13965,
-          ["slot"] = "trinket1",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -9.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Old Gloomlurker Eye in place of Blackhand's Breadth changes your simulated DPS by -1.06% (-9.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278419,
-          ["name"] = "Old Gloomlurker Eye",
-          ["pct"] = {
-            ["wowsims"] = -1.06,
-          },
-          ["replaces"] = "Blackhand's Breadth",
-          ["replacesId"] = 13965,
-          ["slot"] = "trinket1",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
             "Future set progression",
@@ -3803,6 +1585,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Bark of the Scale in place of Blackhand's Breadth changes your simulated DPS by -1.06% (-9.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Scale of the Gods goes from 0 to 1 pieces; 1 more for the 2-piece bonus.",
           ["itemId"] = 278476,
+          ["itemLevel"] = 72,
           ["name"] = "Bark of the Scale",
           ["pct"] = {
             ["wowsims"] = -1.06,
@@ -3814,8 +1597,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -3828,6 +1617,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Wild God's Favor in place of Blackhand's Breadth changes your simulated DPS by -1.06% (-9.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 278487,
+          ["itemLevel"] = 72,
           ["name"] = "Wild God's Favor",
           ["pct"] = {
             ["wowsims"] = -1.06,
@@ -3838,8 +1628,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -3852,6 +1648,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Wild God's Blessing in place of Blackhand's Breadth changes your simulated DPS by -1.06% (-9.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 291869,
+          ["itemLevel"] = 72,
           ["name"] = "Wild God's Blessing",
           ["pct"] = {
             ["wowsims"] = -1.06,
@@ -3862,8 +1659,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -3871,11 +1674,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -9.9,
           },
+          ["enchantNote"] = "carries over Enchant Boots - Greater Agility",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Broodweaver's Sabatons in place of Soulforge Warboots changes your simulated DPS by -1.07% (-9.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
           ["itemId"] = 279496,
+          ["itemLevel"] = 75,
           ["name"] = "Broodweaver's Sabatons",
           ["pct"] = {
             ["wowsims"] = -1.07,
@@ -3887,8 +1692,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Khalith the Dreadspinner, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -3896,36 +1707,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -10,
           },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Roostkeeper's Visage in place of Soulforge Greathelm changes your simulated DPS by -1.07% (-10.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278273,
-          ["name"] = "Roostkeeper's Visage",
-          ["pct"] = {
-            ["wowsims"] = -1.07,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10,
-          },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Stillwind's Bindings in place of Soulforge Bracers changes your simulated DPS by -1.08% (-10.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 278502,
+          ["itemLevel"] = 75,
           ["name"] = "Stillwind's Bindings",
           ["pct"] = {
             ["wowsims"] = -1.08,
@@ -3937,82 +1725,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Tracker Stillwind, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Sayaadstep Sandals in place of Soulforge Warboots changes your simulated DPS by -1.10% (-10.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278556,
-          ["name"] = "Sayaadstep Sandals",
-          ["pct"] = {
-            ["wowsims"] = -1.1,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Darlissa, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Bracers of Elsewhere in place of Soulforge Bracers changes your simulated DPS by -1.11% (-10.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278943,
-          ["name"] = "Bracers of Elsewhere",
-          ["pct"] = {
-            ["wowsims"] = -1.11,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Del'lynar's Effects, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Belt of Faded Steps in place of Girdle of the Drowned changes your simulated DPS by -1.11% (-10.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278416,
-          ["name"] = "Belt of Faded Steps",
-          ["pct"] = {
-            ["wowsims"] = -1.11,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -4020,85 +1740,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -10.4,
           },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Longwatch Handguards in place of Huntmaster's Gauntlets changes your simulated DPS by -1.12% (-10.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278205,
-          ["name"] = "Longwatch Handguards",
-          ["pct"] = {
-            ["wowsims"] = -1.12,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Twin Fang Mantle in place of Soulforge Spaulders changes your simulated DPS by -1.12% (-10.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278660,
-          ["name"] = "Twin Fang Mantle",
-          ["pct"] = {
-            ["wowsims"] = -1.12,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Khalith the Dreadspinner, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Snowrunners in place of Soulforge Warboots changes your simulated DPS by -1.12% (-10.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278656,
-          ["name"] = "Snowrunners",
-          ["pct"] = {
-            ["wowsims"] = -1.12,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Chillhowl, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.4,
-          },
+          ["enchantNote"] = "carries over Enchant Gloves - Holy Power",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Grips of Tortured Worlds in place of Huntmaster's Gauntlets changes your simulated DPS by -1.12% (-10.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
           ["itemId"] = 278923,
+          ["itemLevel"] = 72,
           ["name"] = "Grips of Tortured Worlds",
           ["pct"] = {
             ["wowsims"] = -1.12,
@@ -4109,8 +1757,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -4118,11 +1772,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -10.4,
           },
+          ["enchantNote"] = "carries over Enchant Gloves - Holy Power",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Mooncrusher Handguards in place of Huntmaster's Gauntlets changes your simulated DPS by -1.12% (-10.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
           ["itemId"] = 278924,
+          ["itemLevel"] = 72,
           ["name"] = "Mooncrusher Handguards",
           ["pct"] = {
             ["wowsims"] = -1.12,
@@ -4133,81 +1789,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Moonwake Bands in place of Soulforge Bracers changes your simulated DPS by -1.14% (-10.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278210,
-          ["name"] = "Moonwake Bands",
-          ["pct"] = {
-            ["wowsims"] = -1.14,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Waistguard of Hidden Splendor in place of Girdle of the Drowned changes your simulated DPS by -1.14% (-10.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278916,
-          ["name"] = "Waistguard of Hidden Splendor",
-          ["pct"] = {
-            ["wowsims"] = -1.14,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Darlissa, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Purified Loop in place of Channeler's Ring changes your simulated DPS by -1.14% (-10.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278927,
-          ["name"] = "Purified Loop",
-          ["pct"] = {
-            ["wowsims"] = -1.14,
-          },
-          ["replaces"] = "Channeler's Ring",
-          ["replacesId"] = 272406,
-          ["slot"] = "finger2",
-          ["source"] = "drop: Well of Sorrow, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -4215,35 +1804,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -10.7,
           },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Phantom Commander Cloak in place of Arcanoweave Cloak changes your simulated DPS by -1.15% (-10.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Cloak - Agility.",
-          ["itemId"] = 278259,
-          ["name"] = "Phantom Commander Cloak",
-          ["pct"] = {
-            ["wowsims"] = -1.15,
-          },
-          ["replaces"] = "Arcanoweave Cloak",
-          ["replacesId"] = 272411,
-          ["slot"] = "back",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.7,
-          },
+          ["enchantNote"] = "carries over Enchant Gloves - Holy Power",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Gloves of Bitter Service in place of Huntmaster's Gauntlets changes your simulated DPS by -1.15% (-10.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
           ["itemId"] = 278464,
+          ["itemLevel"] = 72,
           ["name"] = "Gloves of Bitter Service",
           ["pct"] = {
             ["wowsims"] = -1.15,
@@ -4254,32 +1821,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Great-Horn Gauntlets in place of Huntmaster's Gauntlets changes your simulated DPS by -1.15% (-10.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278537,
-          ["name"] = "Great-Horn Gauntlets",
-          ["pct"] = {
-            ["wowsims"] = -1.15,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -4292,6 +1841,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Deepburn Mantle in place of Soulforge Spaulders changes your simulated DPS by -1.16% (-10.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
           ["itemId"] = 278946,
+          ["itemLevel"] = 72,
           ["name"] = "Deepburn Mantle",
           ["pct"] = {
             ["wowsims"] = -1.16,
@@ -4303,107 +1853,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Monolith Sabatons in place of Soulforge Warboots changes your simulated DPS by -1.17% (-10.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278439,
-          ["name"] = "Monolith Sabatons",
-          ["pct"] = {
-            ["wowsims"] = -1.17,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -10.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Frost Giant Belt in place of Girdle of the Drowned changes your simulated DPS by -1.17% (-10.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 279517,
-          ["name"] = "Frost Giant Belt",
-          ["pct"] = {
-            ["wowsims"] = -1.17,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Trash, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -11,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Dawnbloom Bracers in place of Soulforge Bracers changes your simulated DPS by -1.18% (-11.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278545,
-          ["name"] = "Dawnbloom Bracers",
-          ["pct"] = {
-            ["wowsims"] = -1.18,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -11.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Footwraps of the Fallen Watch in place of Soulforge Warboots changes your simulated DPS by -1.19% (-11.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278254,
-          ["name"] = "Footwraps of the Fallen Watch",
-          ["pct"] = {
-            ["wowsims"] = -1.19,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -4416,6 +1873,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Darklash Girdle in place of Girdle of the Drowned changes your simulated DPS by -1.22% (-11.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 278951,
+          ["itemLevel"] = 72,
           ["name"] = "Darklash Girdle",
           ["pct"] = {
             ["wowsims"] = -1.22,
@@ -4426,8 +1884,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -4435,11 +1899,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -11.3,
           },
+          ["enchantNote"] = "carries over Enchant Chest - Stats",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Dreambound Husk in place of Soulforge Breastplate changes your simulated DPS by -1.22% (-11.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
           ["itemId"] = 278429,
+          ["itemLevel"] = 72,
           ["name"] = "Dreambound Husk",
           ["pct"] = {
             ["wowsims"] = -1.22,
@@ -4451,34 +1917,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
-            "Future set progression",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -11.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Justice Spaulders in place of Soulforge Spaulders changes your simulated DPS by -1.22% (-11.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battlegear goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 280929,
-          ["name"] = "Justice Spaulders",
-          ["pct"] = {
-            ["wowsims"] = -1.22,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece; Justice Battlegear 0 to 1",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Kathris, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -4486,11 +1932,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -11.6,
           },
+          ["enchantNote"] = "carries over Arcanum of Rapidity",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Chaps of Faded Reverie in place of Soulforge Legplates changes your simulated DPS by -1.25% (-11.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
           ["itemId"] = 278408,
+          ["itemLevel"] = 72,
           ["name"] = "Chaps of Faded Reverie",
           ["pct"] = {
             ["wowsims"] = -1.25,
@@ -4502,206 +1950,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
+            "future_set_progression",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -11.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Talusguard Legplates in place of Soulforge Legplates changes your simulated DPS by -1.26% (-11.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278920,
-          ["name"] = "Talusguard Legplates",
-          ["pct"] = {
-            ["wowsims"] = -1.26,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Amethrax, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -11.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Froststride Sabatons in place of Soulforge Warboots changes your simulated DPS by -1.27% (-11.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278316,
-          ["name"] = "Froststride Sabatons",
-          ["pct"] = {
-            ["wowsims"] = -1.27,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -11.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Girdle of Living Granite in place of Girdle of the Drowned changes your simulated DPS by -1.27% (-11.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278268,
-          ["name"] = "Girdle of Living Granite",
-          ["pct"] = {
-            ["wowsims"] = -1.27,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -11.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Spiritbound Wristguards in place of Soulforge Bracers changes your simulated DPS by -1.27% (-11.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278257,
-          ["name"] = "Spiritbound Wristguards",
-          ["pct"] = {
-            ["wowsims"] = -1.27,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -11.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Rootsilk Cuffs in place of Soulforge Bracers changes your simulated DPS by -1.27% (-11.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 279511,
-          ["name"] = "Rootsilk Cuffs",
-          ["pct"] = {
-            ["wowsims"] = -1.27,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Trash, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -11.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Spritewing Mantle in place of Soulforge Spaulders changes your simulated DPS by -1.28% (-11.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278263,
-          ["name"] = "Spritewing Mantle",
-          ["pct"] = {
-            ["wowsims"] = -1.28,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -11.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Shockseed Amulet in place of Onyxia Tooth Pendant changes your simulated DPS by -1.28% (-11.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Necklace - Spell Power.",
-          ["itemId"] = 278546,
-          ["name"] = "Shockseed Amulet",
-          ["pct"] = {
-            ["wowsims"] = -1.28,
-          },
-          ["replaces"] = "Onyxia Tooth Pendant",
-          ["replacesId"] = 18404,
-          ["slot"] = "neck",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -11.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Specterskin Bracers in place of Soulforge Bracers changes your simulated DPS by -1.28% (-11.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278434,
-          ["name"] = "Specterskin Bracers",
-          ["pct"] = {
-            ["wowsims"] = -1.28,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
             "Future set progression",
@@ -4710,11 +1967,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -12,
           },
+          ["enchantNote"] = "carries over Arcanum of Rapidity",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Justice Legguards in place of Soulforge Legplates changes your simulated DPS by -1.29% (-12.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battleplate goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
           ["itemId"] = 280940,
+          ["itemLevel"] = 72,
           ["name"] = "Justice Legguards",
           ["pct"] = {
             ["wowsims"] = -1.29,
@@ -4726,157 +1985,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Cache of the Warden, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -12.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Nightsaber Leggings in place of Soulforge Legplates changes your simulated DPS by -1.30% (-12.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 279488,
-          ["name"] = "Nightsaber Leggings",
-          ["pct"] = {
-            ["wowsims"] = -1.3,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -12.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Vambraces of Bound Spirit in place of Soulforge Bracers changes your simulated DPS by -1.32% (-12.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278445,
-          ["name"] = "Vambraces of Bound Spirit",
-          ["pct"] = {
-            ["wowsims"] = -1.32,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Kathris, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -12.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Gloves of Unbound Thought in place of Huntmaster's Gauntlets changes your simulated DPS by -1.33% (-12.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 279485,
-          ["name"] = "Gloves of Unbound Thought",
-          ["pct"] = {
-            ["wowsims"] = -1.33,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -12.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Footpads of the Sisterhood in place of Soulforge Warboots changes your simulated DPS by -1.33% (-12.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278522,
-          ["name"] = "Footpads of the Sisterhood",
-          ["pct"] = {
-            ["wowsims"] = -1.33,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -12.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Crown of Vigilance in place of Soulforge Greathelm changes your simulated DPS by -1.33% (-12.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278451,
-          ["name"] = "Crown of Vigilance",
-          ["pct"] = {
-            ["wowsims"] = -1.33,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Tracker Stillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -12.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Sporebloom Bracers in place of Soulforge Bracers changes your simulated DPS by -1.34% (-12.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278250,
-          ["name"] = "Sporebloom Bracers",
-          ["pct"] = {
-            ["wowsims"] = -1.34,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -4884,11 +2000,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -12.6,
           },
+          ["enchantNote"] = "carries over Enchant Bracer - Greater Spellpower",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Shackles of Lost Sisters in place of Soulforge Bracers changes your simulated DPS by -1.36% (-12.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
           ["itemId"] = 278505,
+          ["itemLevel"] = 75,
           ["name"] = "Shackles of Lost Sisters",
           ["pct"] = {
             ["wowsims"] = -1.36,
@@ -4900,132 +2018,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Kathris, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -12.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Boots of Gentle Rain in place of Soulforge Warboots changes your simulated DPS by -1.36% (-12.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 279492,
-          ["name"] = "Boots of Gentle Rain",
-          ["pct"] = {
-            ["wowsims"] = -1.36,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -12.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Gemcutter's Grips in place of Huntmaster's Gauntlets changes your simulated DPS by -1.37% (-12.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278918,
-          ["name"] = "Gemcutter's Grips",
-          ["pct"] = {
-            ["wowsims"] = -1.37,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Amethrax, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -13,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Crown of the Blackmaw in place of Soulforge Greathelm changes your simulated DPS by -1.39% (-13.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278960,
-          ["name"] = "Crown of the Blackmaw",
-          ["pct"] = {
-            ["wowsims"] = -1.39,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Elder Tangleclaw, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -13,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Legguards of the Last Stand in place of Soulforge Legplates changes your simulated DPS by -1.40% (-13.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278267,
-          ["name"] = "Legguards of the Last Stand",
-          ["pct"] = {
-            ["wowsims"] = -1.4,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -13,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Greathelm of the Colossus in place of Soulforge Greathelm changes your simulated DPS by -1.40% (-13.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278258,
-          ["name"] = "Greathelm of the Colossus",
-          ["pct"] = {
-            ["wowsims"] = -1.4,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -5038,6 +2038,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Drake Root Pauldrons in place of Soulforge Spaulders changes your simulated DPS by -1.40% (-13.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
           ["itemId"] = 278394,
+          ["itemLevel"] = 72,
           ["name"] = "Drake Root Pauldrons",
           ["pct"] = {
             ["wowsims"] = -1.4,
@@ -5049,8 +2050,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -5063,6 +2070,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Astraea's Promise in place of Channeler's Ring changes your simulated DPS by -1.43% (-13.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 278498,
+          ["itemLevel"] = 75,
           ["name"] = "Astraea's Promise",
           ["pct"] = {
             ["wowsims"] = -1.43,
@@ -5073,8 +2081,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Vaelorian, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -5082,11 +2096,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -13.3,
           },
+          ["enchantNote"] = "carries over Arcanum of Rapidity",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Lucid Slumber Leggings in place of Soulforge Legplates changes your simulated DPS by -1.43% (-13.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
           ["itemId"] = 278448,
+          ["itemLevel"] = 72,
           ["name"] = "Lucid Slumber Leggings",
           ["pct"] = {
             ["wowsims"] = -1.43,
@@ -5098,132 +2114,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -13.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Sunken Spaulders in place of Soulforge Spaulders changes your simulated DPS by -1.44% (-13.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278442,
-          ["name"] = "Sunken Spaulders",
-          ["pct"] = {
-            ["wowsims"] = -1.44,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-            "Future set progression",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -13.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Justice Gauntlets in place of Huntmaster's Gauntlets changes your simulated DPS by -1.46% (-13.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Justice Battlegear goes from 0 to 1 pieces; 1 more for the 2-piece bonus. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 280925,
-          ["name"] = "Justice Gauntlets",
-          ["pct"] = {
-            ["wowsims"] = -1.46,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["setChange"] = "Justice Battlegear 0 to 1",
-          ["slot"] = "hands",
-          ["source"] = "drop: Ravus, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -13.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Moonstep Slippers in place of Soulforge Warboots changes your simulated DPS by -1.46% (-13.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278306,
-          ["name"] = "Moonstep Slippers",
-          ["pct"] = {
-            ["wowsims"] = -1.46,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -13.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Godhunter Grips in place of Huntmaster's Gauntlets changes your simulated DPS by -1.47% (-13.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278390,
-          ["name"] = "Godhunter Grips",
-          ["pct"] = {
-            ["wowsims"] = -1.47,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Tracker Stillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -13.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Grovemender's Cinch in place of Girdle of the Drowned changes your simulated DPS by -1.47% (-13.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278392,
-          ["name"] = "Grovemender's Cinch",
-          ["pct"] = {
-            ["wowsims"] = -1.47,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -5236,6 +2134,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Darkened Apotheosis Signet in place of Channeler's Ring changes your simulated DPS by -1.47% (-13.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 280213,
+          ["itemLevel"] = 72,
           ["name"] = "Darkened Apotheosis Signet",
           ["pct"] = {
             ["wowsims"] = -1.47,
@@ -5246,82 +2145,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -13.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Gloomhide Chestguard in place of Soulforge Breastplate changes your simulated DPS by -1.49% (-13.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278422,
-          ["name"] = "Gloomhide Chestguard",
-          ["pct"] = {
-            ["wowsims"] = -1.49,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -13.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Girdle of Soothing Winds in place of Girdle of the Drowned changes your simulated DPS by -1.49% (-13.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278295,
-          ["name"] = "Girdle of Soothing Winds",
-          ["pct"] = {
-            ["wowsims"] = -1.49,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -13.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Shriekstep Slippers in place of Soulforge Warboots changes your simulated DPS by -1.50% (-13.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278463,
-          ["name"] = "Shriekstep Slippers",
-          ["pct"] = {
-            ["wowsims"] = -1.5,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Kathris, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -5329,11 +2160,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -14,
           },
+          ["enchantNote"] = "carries over Enchant Gloves - Holy Power",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Legionmaster's Handgrips in place of Huntmaster's Gauntlets changes your simulated DPS by -1.51% (-14.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
           ["itemId"] = 278988,
+          ["itemLevel"] = 72,
           ["name"] = "Legionmaster's Handgrips",
           ["pct"] = {
             ["wowsims"] = -1.51,
@@ -5344,357 +2177,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Votive Ring in place of Channeler's Ring changes your simulated DPS by -1.51% (-14.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278519,
-          ["name"] = "Votive Ring",
-          ["pct"] = {
-            ["wowsims"] = -1.51,
-          },
-          ["replaces"] = "Channeler's Ring",
-          ["replacesId"] = 272406,
-          ["slot"] = "finger2",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Crown of the Crescent Hunt in place of Soulforge Greathelm changes your simulated DPS by -1.51% (-14.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278302,
-          ["name"] = "Crown of the Crescent Hunt",
-          ["pct"] = {
-            ["wowsims"] = -1.51,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Whisperchain Amulet in place of Onyxia Tooth Pendant changes your simulated DPS by -1.52% (-14.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Necklace - Spell Power.",
-          ["itemId"] = 278453,
-          ["name"] = "Whisperchain Amulet",
-          ["pct"] = {
-            ["wowsims"] = -1.52,
-          },
-          ["replaces"] = "Onyxia Tooth Pendant",
-          ["replacesId"] = 18404,
-          ["slot"] = "neck",
-          ["source"] = "drop: Kathris, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Fallen Grove Sabatons in place of Soulforge Warboots changes your simulated DPS by -1.54% (-14.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278253,
-          ["name"] = "Fallen Grove Sabatons",
-          ["pct"] = {
-            ["wowsims"] = -1.54,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Legplates of Mourning in place of Soulforge Legplates changes your simulated DPS by -1.55% (-14.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278474,
-          ["name"] = "Legplates of Mourning",
-          ["pct"] = {
-            ["wowsims"] = -1.55,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Kathris, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Manaflow Bracers in place of Soulforge Bracers changes your simulated DPS by -1.56% (-14.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Bracer - Greater Spellpower.",
-          ["itemId"] = 278928,
-          ["name"] = "Manaflow Bracers",
-          ["pct"] = {
-            ["wowsims"] = -1.56,
-          },
-          ["replaces"] = "Soulforge Bracers",
-          ["replacesId"] = 226970,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "wrist",
-          ["source"] = "drop: Well of Sorrow, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Phantomspeaker Mask in place of Soulforge Greathelm changes your simulated DPS by -1.57% (-14.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278450,
-          ["name"] = "Phantomspeaker Mask",
-          ["pct"] = {
-            ["wowsims"] = -1.57,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Kathris, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Thornrot Treads in place of Soulforge Warboots changes your simulated DPS by -1.58% (-14.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278238,
-          ["name"] = "Thornrot Treads",
-          ["pct"] = {
-            ["wowsims"] = -1.58,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Patient Terror Pauldrons in place of Soulforge Spaulders changes your simulated DPS by -1.58% (-14.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278425,
-          ["name"] = "Patient Terror Pauldrons",
-          ["pct"] = {
-            ["wowsims"] = -1.58,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Mask of Festering Madness in place of Soulforge Greathelm changes your simulated DPS by -1.58% (-14.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278237,
-          ["name"] = "Mask of Festering Madness",
-          ["pct"] = {
-            ["wowsims"] = -1.58,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Auroral Epaulets in place of Soulforge Spaulders changes your simulated DPS by -1.59% (-14.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278607,
-          ["name"] = "Auroral Epaulets",
-          ["pct"] = {
-            ["wowsims"] = -1.59,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Chillhowl, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Rootbinder's Boots in place of Soulforge Warboots changes your simulated DPS by -1.60% (-14.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Boots - Greater Agility.",
-          ["itemId"] = 278456,
-          ["name"] = "Rootbinder's Boots",
-          ["pct"] = {
-            ["wowsims"] = -1.6,
-          },
-          ["replaces"] = "Soulforge Warboots",
-          ["replacesId"] = 226974,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "feet",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -14.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Cowl of Winter's Grace in place of Soulforge Greathelm changes your simulated DPS by -1.60% (-14.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278313,
-          ["name"] = "Cowl of Winter's Grace",
-          ["pct"] = {
-            ["wowsims"] = -1.6,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-            "Future set progression",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -15,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Justice Epaulets in place of Soulforge Spaulders changes your simulated DPS by -1.62% (-15.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Armor goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 280935,
-          ["name"] = "Justice Epaulets",
-          ["pct"] = {
-            ["wowsims"] = -1.62,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece; Justice Armor 0 to 1",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Kathris, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -5707,6 +2197,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Dreamless Sky Epaulets in place of Soulforge Spaulders changes your simulated DPS by -1.62% (-15.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
           ["itemId"] = 278441,
+          ["itemLevel"] = 72,
           ["name"] = "Dreamless Sky Epaulets",
           ["pct"] = {
             ["wowsims"] = -1.62,
@@ -5718,130 +2209,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Nythus the Dreambound, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -15.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Shroud of Vitality in place of Arcanoweave Cloak changes your simulated DPS by -1.64% (-15.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Cloak - Agility.",
-          ["itemId"] = 278317,
-          ["name"] = "Shroud of Vitality",
-          ["pct"] = {
-            ["wowsims"] = -1.64,
-          },
-          ["replaces"] = "Arcanoweave Cloak",
-          ["replacesId"] = 272411,
-          ["slot"] = "back",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -15.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Basaltus' Seal in place of Channeler's Ring changes your simulated DPS by -1.64% (-15.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278269,
-          ["name"] = "Basaltus' Seal",
-          ["pct"] = {
-            ["wowsims"] = -1.64,
-          },
-          ["replaces"] = "Channeler's Ring",
-          ["replacesId"] = 272406,
-          ["slot"] = "finger2",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -15.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Pauldrons of the Hollow God in place of Soulforge Spaulders changes your simulated DPS by -1.65% (-15.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278431,
-          ["name"] = "Pauldrons of the Hollow God",
-          ["pct"] = {
-            ["wowsims"] = -1.65,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -15.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Moon Guard Warhelm in place of Soulforge Greathelm changes your simulated DPS by -1.65% (-15.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278524,
-          ["name"] = "Moon Guard Warhelm",
-          ["pct"] = {
-            ["wowsims"] = -1.65,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -15.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Songwood Grasps in place of Huntmaster's Gauntlets changes your simulated DPS by -1.67% (-15.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278941,
-          ["name"] = "Songwood Grasps",
-          ["pct"] = {
-            ["wowsims"] = -1.67,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Del'lynar's Effects, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -5854,6 +2229,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Skullforged Pauldrons in place of Soulforge Spaulders changes your simulated DPS by -1.68% (-15.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
           ["itemId"] = 278925,
+          ["itemLevel"] = 72,
           ["name"] = "Skullforged Pauldrons",
           ["pct"] = {
             ["wowsims"] = -1.68,
@@ -5865,107 +2241,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
+            "future_set_progression",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -15.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Primeval Beast Girdle in place of Girdle of the Drowned changes your simulated DPS by -1.69% (-15.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278393,
-          ["name"] = "Primeval Beast Girdle",
-          ["pct"] = {
-            ["wowsims"] = -1.69,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Tracker Stillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -15.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Skyhowl Spaulder in place of Soulforge Spaulders changes your simulated DPS by -1.70% (-15.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278959,
-          ["name"] = "Skyhowl Spaulder",
-          ["pct"] = {
-            ["wowsims"] = -1.7,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Elder Tangleclaw, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -15.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Spaulders of the King's Hunt in place of Soulforge Spaulders changes your simulated DPS by -1.71% (-15.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278410,
-          ["name"] = "Spaulders of the King's Hunt",
-          ["pct"] = {
-            ["wowsims"] = -1.71,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Tracker Stillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -15.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Howling Peak Helm in place of Soulforge Greathelm changes your simulated DPS by -1.71% (-15.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 279515,
-          ["name"] = "Howling Peak Helm",
-          ["pct"] = {
-            ["wowsims"] = -1.71,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Trash, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
             "Future set progression",
@@ -5974,11 +2258,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -16,
           },
+          ["enchantNote"] = "carries over Enchant Chest - Stats",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Justice Tunic in place of Soulforge Breastplate changes your simulated DPS by -1.72% (-16.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Armor goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
           ["itemId"] = 280934,
+          ["itemLevel"] = 72,
           ["name"] = "Justice Tunic",
           ["pct"] = {
             ["wowsims"] = -1.72,
@@ -5990,156 +2276,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -16,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Nordrassil's Ward in place of Channeler's Ring changes your simulated DPS by -1.72% (-16.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 279518,
-          ["name"] = "Nordrassil's Ward",
-          ["pct"] = {
-            ["wowsims"] = -1.72,
-          },
-          ["replaces"] = "Channeler's Ring",
-          ["replacesId"] = 272406,
-          ["slot"] = "finger2",
-          ["source"] = "drop: Trash, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -16.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Circlet of Preserved Moments in place of Soulforge Greathelm changes your simulated DPS by -1.73% (-16.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278940,
-          ["name"] = "Circlet of Preserved Moments",
-          ["pct"] = {
-            ["wowsims"] = -1.73,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Del'lynar Songwood, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -16.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Crown of the Hollow Queen in place of Soulforge Greathelm changes your simulated DPS by -1.74% (-16.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278615,
-          ["name"] = "Crown of the Hollow Queen",
-          ["pct"] = {
-            ["wowsims"] = -1.74,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Chillhowl, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -16.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Gloves of Flourishing Grace in place of Huntmaster's Gauntlets changes your simulated DPS by -1.74% (-16.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278407,
-          ["name"] = "Gloves of Flourishing Grace",
-          ["pct"] = {
-            ["wowsims"] = -1.74,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -16.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Mask of the Dreadmother in place of Soulforge Greathelm changes your simulated DPS by -1.74% (-16.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278936,
-          ["name"] = "Mask of the Dreadmother",
-          ["pct"] = {
-            ["wowsims"] = -1.74,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Khalith the Dreadspinner, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -16.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Starsong Circlet in place of Soulforge Greathelm changes your simulated DPS by -1.77% (-16.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278457,
-          ["name"] = "Starsong Circlet",
-          ["pct"] = {
-            ["wowsims"] = -1.77,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -6152,6 +2296,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Defiance Waistcord in place of Girdle of the Drowned changes your simulated DPS by -1.79% (-16.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 278986,
+          ["itemLevel"] = 72,
           ["name"] = "Defiance Waistcord",
           ["pct"] = {
             ["wowsims"] = -1.79,
@@ -6162,32 +2307,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -16.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Belt of Endless Marches in place of Girdle of the Drowned changes your simulated DPS by -1.79% (-16.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278256,
-          ["name"] = "Belt of Endless Marches",
-          ["pct"] = {
-            ["wowsims"] = -1.79,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -6195,11 +2322,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -16.8,
           },
+          ["enchantNote"] = "carries over Enchant Chest - Stats",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Warhide Vest in place of Soulforge Breastplate changes your simulated DPS by -1.81% (-16.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
           ["itemId"] = 278973,
+          ["itemLevel"] = 72,
           ["name"] = "Warhide Vest",
           ["pct"] = {
             ["wowsims"] = -1.81,
@@ -6211,8 +2340,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -6225,6 +2360,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Cord of Ancient Burden in place of Girdle of the Drowned changes your simulated DPS by -1.82% (-17.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 278497,
+          ["itemLevel"] = 75,
           ["name"] = "Cord of Ancient Burden",
           ["pct"] = {
             ["wowsims"] = -1.82,
@@ -6235,8 +2371,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Ancient of Decay, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
+          ["classIds"] = {
+            "current_downgrade",
+          },
           ["classes"] = {
             "Current downgrade",
           },
@@ -6244,61 +2386,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -17.4,
           },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Starfall Leggings in place of Soulforge Legplates changes your simulated DPS by -1.87% (-17.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278309,
-          ["name"] = "Starfall Leggings",
-          ["pct"] = {
-            ["wowsims"] = -1.87,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -17.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Robe of Withered Boughs in place of Soulforge Breastplate changes your simulated DPS by -1.87% (-17.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278236,
-          ["name"] = "Robe of Withered Boughs",
-          ["pct"] = {
-            ["wowsims"] = -1.87,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -17.4,
-          },
+          ["enchantNote"] = "carries over Enchant Necklace - Spell Power",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Umbrinoth's Heart in place of Onyxia Tooth Pendant changes your simulated DPS by -1.87% (-17.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Necklace - Spell Power.",
           ["itemId"] = 278913,
+          ["itemLevel"] = 72,
           ["name"] = "Umbrinoth's Heart",
           ["pct"] = {
             ["wowsims"] = -1.87,
@@ -6309,57 +2403,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -17.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Wildfang Chainmail in place of Soulforge Breastplate changes your simulated DPS by -1.89% (-17.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278544,
-          ["name"] = "Wildfang Chainmail",
-          ["pct"] = {
-            ["wowsims"] = -1.89,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -17.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Dreampiercer in place of The Blackrock Slicer changes your simulated DPS by -1.89% (-17.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Weapon - Crusader.",
-          ["itemId"] = 278202,
-          ["name"] = "Dreampiercer",
-          ["pct"] = {
-            ["wowsims"] = -1.89,
-          },
-          ["replaces"] = "The Blackrock Slicer",
-          ["replacesId"] = 13285,
-          ["slot"] = "mainHand",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -6367,11 +2418,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -17.7,
           },
+          ["enchantNote"] = "carries over Enchant Chest - Stats",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Demonhide Harness in place of Soulforge Breastplate changes your simulated DPS by -1.90% (-17.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
           ["itemId"] = 278608,
+          ["itemLevel"] = 72,
           ["name"] = "Demonhide Harness",
           ["pct"] = {
             ["wowsims"] = -1.9,
@@ -6383,83 +2436,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -17.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Helm of the Murkwatch in place of Soulforge Greathelm changes your simulated DPS by -1.91% (-17.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278417,
-          ["name"] = "Helm of the Murkwatch",
-          ["pct"] = {
-            ["wowsims"] = -1.91,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -18,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Vest of Unshackled Beasts in place of Soulforge Breastplate changes your simulated DPS by -1.93% (-18.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278541,
-          ["name"] = "Vest of Unshackled Beasts",
-          ["pct"] = {
-            ["wowsims"] = -1.93,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -18,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Moonwoven Leggings in place of Soulforge Legplates changes your simulated DPS by -1.94% (-18.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278203,
-          ["name"] = "Moonwoven Leggings",
-          ["pct"] = {
-            ["wowsims"] = -1.94,
-          },
-          ["replaces"] = "Soulforge Legplates",
-          ["replacesId"] = 226972,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "legs",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -6472,6 +2456,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Final Bloom Spaulders in place of Soulforge Spaulders changes your simulated DPS by -1.94% (-18.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
           ["itemId"] = 278481,
+          ["itemLevel"] = 72,
           ["name"] = "Final Bloom Spaulders",
           ["pct"] = {
             ["wowsims"] = -1.94,
@@ -6483,32 +2468,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -18.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Soulwake Gauntlets in place of Huntmaster's Gauntlets changes your simulated DPS by -1.95% (-18.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278438,
-          ["name"] = "Soulwake Gauntlets",
-          ["pct"] = {
-            ["wowsims"] = -1.95,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -6516,11 +2483,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -18.3,
           },
+          ["enchantNote"] = "carries over Enchant Gloves - Holy Power",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Chillhowl's Dominion in place of Huntmaster's Gauntlets changes your simulated DPS by -1.97% (-18.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
           ["itemId"] = 279493,
+          ["itemLevel"] = 75,
           ["name"] = "Chillhowl's Dominion",
           ["pct"] = {
             ["wowsims"] = -1.97,
@@ -6531,32 +2500,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Chillhowl, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -18.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Starcaller Cord in place of Girdle of the Drowned changes your simulated DPS by -1.98% (-18.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 279489,
-          ["name"] = "Starcaller Cord",
-          ["pct"] = {
-            ["wowsims"] = -1.98,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -6564,36 +2515,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -18.5,
           },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Blightbark Hauberk in place of Soulforge Breastplate changes your simulated DPS by -1.98% (-18.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278251,
-          ["name"] = "Blightbark Hauberk",
-          ["pct"] = {
-            ["wowsims"] = -1.98,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -18.5,
-          },
+          ["enchantNote"] = "carries over Arcanum of Rapidity",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Leggings of Overwhelming Power in place of Soulforge Legplates changes your simulated DPS by -1.99% (-18.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
           ["itemId"] = 279495,
+          ["itemLevel"] = 75,
           ["name"] = "Leggings of Overwhelming Power",
           ["pct"] = {
             ["wowsims"] = -1.99,
@@ -6605,58 +2533,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Well of Sorrow, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -18.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Vanguard Greathelm in place of Soulforge Greathelm changes your simulated DPS by -2.00% (-18.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 279490,
-          ["name"] = "Vanguard Greathelm",
-          ["pct"] = {
-            ["wowsims"] = -2,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Council of Thorns, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -18.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Mantle of the Greatstag in place of Soulforge Spaulders changes your simulated DPS by -2.01% (-18.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278212,
-          ["name"] = "Mantle of the Greatstag",
-          ["pct"] = {
-            ["wowsims"] = -2.01,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -6669,6 +2553,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Legion Commander Mantle in place of Soulforge Spaulders changes your simulated DPS by -2.01% (-18.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
           ["itemId"] = 278922,
+          ["itemLevel"] = 72,
           ["name"] = "Legion Commander Mantle",
           ["pct"] = {
             ["wowsims"] = -2.01,
@@ -6680,181 +2565,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -19,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Tunic of the Restless in place of Soulforge Breastplate changes your simulated DPS by -2.05% (-19.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278449,
-          ["name"] = "Tunic of the Restless",
-          ["pct"] = {
-            ["wowsims"] = -2.05,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Kathris, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -19,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Vaelorian's Clutches in place of Huntmaster's Gauntlets changes your simulated DPS by -2.05% (-19.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278264,
-          ["name"] = "Vaelorian's Clutches",
-          ["pct"] = {
-            ["wowsims"] = -2.05,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -19.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Thunderwake Handguards in place of Huntmaster's Gauntlets changes your simulated DPS by -2.07% (-19.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278510,
-          ["name"] = "Thunderwake Handguards",
-          ["pct"] = {
-            ["wowsims"] = -2.07,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -19.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Garb of Endless Gleam in place of Soulforge Breastplate changes your simulated DPS by -2.09% (-19.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278662,
-          ["name"] = "Garb of Endless Gleam",
-          ["pct"] = {
-            ["wowsims"] = -2.09,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Amethrax, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -19.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Venomclasp Gauntlets in place of Huntmaster's Gauntlets changes your simulated DPS by -2.10% (-19.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278938,
-          ["name"] = "Venomclasp Gauntlets",
-          ["pct"] = {
-            ["wowsims"] = -2.1,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Khalith the Dreadspinner, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-            "Future set progression",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -19.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Justice Handguards in place of Huntmaster's Gauntlets changes your simulated DPS by -2.11% (-19.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Justice Battleplate goes from 0 to 1 pieces; 1 more for the 2-piece bonus. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 280938,
-          ["name"] = "Justice Handguards",
-          ["pct"] = {
-            ["wowsims"] = -2.11,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["setChange"] = "Justice Battleplate 0 to 1",
-          ["slot"] = "hands",
-          ["source"] = "drop: Ravus, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -19.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Aerieguard Breastplate in place of Soulforge Breastplate changes your simulated DPS by -2.13% (-19.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278296,
-          ["name"] = "Aerieguard Breastplate",
-          ["pct"] = {
-            ["wowsims"] = -2.13,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -6867,6 +2585,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Paradox Band in place of Channeler's Ring changes your simulated DPS by -2.15% (-20.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 279499,
+          ["itemLevel"] = 75,
           ["name"] = "Paradox Band",
           ["pct"] = {
             ["wowsims"] = -2.15,
@@ -6877,57 +2596,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Del'lynar's Effects, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -20.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Oath of Elune in place of Onyxia Tooth Pendant changes your simulated DPS by -2.16% (-20.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Necklace - Spell Power.",
-          ["itemId"] = 278538,
-          ["name"] = "Oath of Elune",
-          ["pct"] = {
-            ["wowsims"] = -2.16,
-          },
-          ["replaces"] = "Onyxia Tooth Pendant",
-          ["replacesId"] = 18404,
-          ["slot"] = "neck",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -20.3,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Spaulders of Lost Paths in place of Soulforge Spaulders changes your simulated DPS by -2.19% (-20.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278421,
-          ["name"] = "Spaulders of Lost Paths",
-          ["pct"] = {
-            ["wowsims"] = -2.19,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -6940,6 +2616,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Waistguard of the Inexorable in place of Girdle of the Drowned changes your simulated DPS by -2.19% (-20.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 278944,
+          ["itemLevel"] = 72,
           ["name"] = "Waistguard of the Inexorable",
           ["pct"] = {
             ["wowsims"] = -2.19,
@@ -6950,304 +2627,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Cache of the Warden, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -20.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Belt of Restorative Gales in place of Girdle of the Drowned changes your simulated DPS by -2.21% (-20.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278272,
-          ["name"] = "Belt of Restorative Gales",
-          ["pct"] = {
-            ["wowsims"] = -2.21,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Sylvestris Dusksong, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -20.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Crystalheart Skullcap in place of Soulforge Greathelm changes your simulated DPS by -2.21% (-20.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278914,
-          ["name"] = "Crystalheart Skullcap",
-          ["pct"] = {
-            ["wowsims"] = -2.21,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Amethrax, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-            "Future set progression",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -20.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Justice Pauldrons in place of Soulforge Spaulders changes your simulated DPS by -2.23% (-20.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battleplate goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 280942,
-          ["name"] = "Justice Pauldrons",
-          ["pct"] = {
-            ["wowsims"] = -2.23,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece; Justice Battleplate 0 to 1",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Kathris, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -20.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Gravesilk Mantle in place of Soulforge Spaulders changes your simulated DPS by -2.24% (-20.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278942,
-          ["name"] = "Gravesilk Mantle",
-          ["pct"] = {
-            ["wowsims"] = -2.24,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Khalith the Dreadspinner, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -20.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Hands of the Ancestors in place of Huntmaster's Gauntlets changes your simulated DPS by -2.24% (-20.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278947,
-          ["name"] = "Hands of the Ancestors",
-          ["pct"] = {
-            ["wowsims"] = -2.24,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Elder Tangleclaw, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -21,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Springtide Sash in place of Girdle of the Drowned changes your simulated DPS by -2.26% (-21.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 279514,
-          ["name"] = "Springtide Sash",
-          ["pct"] = {
-            ["wowsims"] = -2.26,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Trash, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-            "Future set progression",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -21,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Justice Gloves in place of Huntmaster's Gauntlets changes your simulated DPS by -2.26% (-21.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Justice Armor goes from 0 to 1 pieces; 1 more for the 2-piece bonus. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 280931,
-          ["name"] = "Justice Gloves",
-          ["pct"] = {
-            ["wowsims"] = -2.26,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["setChange"] = "Justice Armor 0 to 1",
-          ["slot"] = "hands",
-          ["source"] = "drop: Ravus, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -21.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Cincture of Possession in place of Girdle of the Drowned changes your simulated DPS by -2.32% (-21.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278428,
-          ["name"] = "Cincture of Possession",
-          ["pct"] = {
-            ["wowsims"] = -2.32,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -21.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Last Seer's Handwraps in place of Huntmaster's Gauntlets changes your simulated DPS by -2.32% (-21.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278508,
-          ["name"] = "Last Seer's Handwraps",
-          ["pct"] = {
-            ["wowsims"] = -2.32,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -21.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Moonmist Mask in place of Soulforge Greathelm changes your simulated DPS by -2.33% (-21.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278929,
-          ["name"] = "Moonmist Mask",
-          ["pct"] = {
-            ["wowsims"] = -2.33,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Well of Sorrow, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -22.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Shoulders of the First Priestess in place of Soulforge Spaulders changes your simulated DPS by -2.38% (-22.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 279487,
-          ["name"] = "Shoulders of the First Priestess",
-          ["pct"] = {
-            ["wowsims"] = -2.38,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -22.1,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Suffocating Gauntlets in place of Huntmaster's Gauntlets changes your simulated DPS by -2.38% (-22.1 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278418,
-          ["name"] = "Suffocating Gauntlets",
-          ["pct"] = {
-            ["wowsims"] = -2.38,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -7255,11 +2642,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -22.2,
           },
+          ["enchantNote"] = "carries over Enchant Chest - Stats",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Warden's Resolve in place of Soulforge Breastplate changes your simulated DPS by -2.38% (-22.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
           ["itemId"] = 278979,
+          ["itemLevel"] = 72,
           ["name"] = "Warden's Resolve",
           ["pct"] = {
             ["wowsims"] = -2.38,
@@ -7271,33 +2660,15 @@ RaidIQ_Results = {
           ["source"] = "drop: Cache of the Warden, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "The Barrow Deeps",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
+            "future_set_progression",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -22.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Echoesworn Brigandine in place of Soulforge Breastplate changes your simulated DPS by -2.42% (-22.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278255,
-          ["name"] = "Echoesworn Brigandine",
-          ["pct"] = {
-            ["wowsims"] = -2.42,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Vaelorian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
             "Future set progression",
@@ -7306,11 +2677,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -22.5,
           },
+          ["enchantNote"] = "carries over Enchant Chest - Stats",
           ["err"] = {
             ["wowsims"] = 0.09,
           },
           ["explanation"] = "Justice Chestguard in place of Soulforge Breastplate changes your simulated DPS by -2.42% (-22.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. Justice Battleplate goes from 0 to 1 pieces; 1 more for the 2-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
           ["itemId"] = 280941,
+          ["itemLevel"] = 72,
           ["name"] = "Justice Chestguard",
           ["pct"] = {
             ["wowsims"] = -2.42,
@@ -7322,204 +2695,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Valdrus Blackthorne, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -22.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Belt of Fallen Kingdoms in place of Girdle of the Drowned changes your simulated DPS by -2.45% (-22.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 278513,
-          ["name"] = "Belt of Fallen Kingdoms",
-          ["pct"] = {
-            ["wowsims"] = -2.45,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -22.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Rothide Handguards in place of Huntmaster's Gauntlets changes your simulated DPS by -2.47% (-22.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278430,
-          ["name"] = "Rothide Handguards",
-          ["pct"] = {
-            ["wowsims"] = -2.47,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -23,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Headdress of Enduring Faith in place of Soulforge Greathelm changes your simulated DPS by -2.48% (-23.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278318,
-          ["name"] = "Headdress of Enduring Faith",
-          ["pct"] = {
-            ["wowsims"] = -2.48,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -23.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Frozen Shoulderpads in place of Soulforge Spaulders changes your simulated DPS by -2.49% (-23.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number.",
-          ["itemId"] = 278312,
-          ["name"] = "Frozen Shoulderpads",
-          ["pct"] = {
-            ["wowsims"] = -2.49,
-          },
-          ["replaces"] = "Soulforge Spaulders",
-          ["replacesId"] = 226969,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "shoulder",
-          ["source"] = "drop: Elder Minderel, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -23.2,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Robe of Unseen Whispers in place of Soulforge Breastplate changes your simulated DPS by -2.49% (-23.2 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278420,
-          ["name"] = "Robe of Unseen Whispers",
-          ["pct"] = {
-            ["wowsims"] = -2.49,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -23.5,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Gauntlets of Lunar Resolve in place of Huntmaster's Gauntlets changes your simulated DPS by -2.52% (-23.5 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278310,
-          ["name"] = "Gauntlets of Lunar Resolve",
-          ["pct"] = {
-            ["wowsims"] = -2.52,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -23.8,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Stagspeaker Sash in place of Girdle of the Drowned changes your simulated DPS by -2.56% (-23.8 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
-          ["itemId"] = 279491,
-          ["name"] = "Stagspeaker Sash",
-          ["pct"] = {
-            ["wowsims"] = -2.56,
-          },
-          ["replaces"] = "Girdle of the Drowned",
-          ["replacesId"] = 278424,
-          ["slot"] = "waist",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -23.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Darlissa's Embrace in place of Soulforge Breastplate changes your simulated DPS by -2.57% (-23.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278964,
-          ["name"] = "Darlissa's Embrace",
-          ["pct"] = {
-            ["wowsims"] = -2.57,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Darlissa, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -7527,11 +2710,13 @@ RaidIQ_Results = {
           ["dps"] = {
             ["wowsims"] = -24.3,
           },
+          ["enchantNote"] = "carries over Enchant Necklace - Spell Power",
           ["err"] = {
             ["wowsims"] = 0.1,
           },
           ["explanation"] = "Gharalis' Nightmare in place of Onyxia Tooth Pendant changes your simulated DPS by -2.62% (-24.3 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Necklace - Spell Power.",
           ["itemId"] = 278504,
+          ["itemLevel"] = 75,
           ["name"] = "Gharalis' Nightmare",
           ["pct"] = {
             ["wowsims"] = -2.62,
@@ -7542,82 +2727,14 @@ RaidIQ_Results = {
           ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
+          ["zones"] = {
+            "Hyjal Summit",
+          },
         },
         {
-          ["classes"] = {
-            "Current downgrade",
+          ["classIds"] = {
+            "current_downgrade",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -24.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Dreamcaller's Visage in place of Soulforge Greathelm changes your simulated DPS by -2.62% (-24.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 278206,
-          ["name"] = "Dreamcaller's Visage",
-          ["pct"] = {
-            ["wowsims"] = -2.62,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -25.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.1,
-          },
-          ["explanation"] = "Mirewoven Mitts in place of Huntmaster's Gauntlets changes your simulated DPS by -2.73% (-25.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Gloves - Holy Power.",
-          ["itemId"] = 278413,
-          ["name"] = "Mirewoven Mitts",
-          ["pct"] = {
-            ["wowsims"] = -2.73,
-          },
-          ["replaces"] = "Huntmaster's Gauntlets",
-          ["replacesId"] = 278277,
-          ["slot"] = "hands",
-          ["source"] = "drop: Old Gloomlurker, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -25.9,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Robe of Veiled Stars in place of Soulforge Breastplate changes your simulated DPS by -2.78% (-25.9 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278299,
-          ["name"] = "Robe of Veiled Stars",
-          ["pct"] = {
-            ["wowsims"] = -2.78,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Anara Chillwind, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
           ["classes"] = {
             "Current downgrade",
           },
@@ -7630,6 +2747,7 @@ RaidIQ_Results = {
           },
           ["explanation"] = "Fallen World Girdle in place of Girdle of the Drowned changes your simulated DPS by -2.90% (-27.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked.",
           ["itemId"] = 278926,
+          ["itemLevel"] = 72,
           ["name"] = "Fallen World Girdle",
           ["pct"] = {
             ["wowsims"] = -2.9,
@@ -7640,104 +2758,9 @@ RaidIQ_Results = {
           ["source"] = "drop: Umbrinoth, The Barrow Deeps",
           ["verdict"] = "single_engine",
           ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
+          ["zones"] = {
+            "The Barrow Deeps",
           },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -27.4,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Ironoak Breastplate in place of Soulforge Breastplate changes your simulated DPS by -2.95% (-27.4 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Enchant Chest - Stats.",
-          ["itemId"] = 278207,
-          ["name"] = "Ironoak Breastplate",
-          ["pct"] = {
-            ["wowsims"] = -2.95,
-          },
-          ["replaces"] = "Soulforge Breastplate",
-          ["replacesId"] = 226973,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "chest",
-          ["source"] = "drop: Bandalar, Summit Guardian, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -28,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Ancient Verdict in place of The Blackrock Slicer changes your simulated DPS by -3.01% (-28.0 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Weapon - Crusader.",
-          ["itemId"] = 278991,
-          ["name"] = "Ancient Verdict",
-          ["pct"] = {
-            ["wowsims"] = -3.01,
-          },
-          ["replaces"] = "The Blackrock Slicer",
-          ["replacesId"] = 13285,
-          ["slot"] = "mainHand",
-          ["source"] = "drop: Trash, The Barrow Deeps",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -29.6,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Shawl of the Seventh Vision in place of Soulforge Greathelm changes your simulated DPS by -3.18% (-29.6 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Soulforge Armor goes from 6 to 5 pieces: you lose the 6-piece bonus and keep the 2-, 3- and 4-piece bonus. The simulation ran the whole loadout, so the set change is already in the number. Enchant: carries over Arcanum of Rapidity.",
-          ["itemId"] = 279484,
-          ["name"] = "Shawl of the Seventh Vision",
-          ["pct"] = {
-            ["wowsims"] = -3.18,
-          },
-          ["replaces"] = "Soulforge Greathelm",
-          ["replacesId"] = 226976,
-          ["setChange"] = "Soulforge Armor 6 to 5, loses 6-piece",
-          ["slot"] = "head",
-          ["source"] = "drop: Ancient of Decay, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
-        },
-        {
-          ["classes"] = {
-            "Current downgrade",
-          },
-          ["direction"] = "downgrade",
-          ["dps"] = {
-            ["wowsims"] = -60.7,
-          },
-          ["err"] = {
-            ["wowsims"] = 0.09,
-          },
-          ["explanation"] = "Halberd of Regret in place of The Blackrock Slicer changes your simulated DPS by -6.53% (-60.7 DPS) in WoWSims. It is a downgrade now. Only one engine was available, so this is not cross-checked. Enchant: carries over Enchant Weapon - Crusader.",
-          ["itemId"] = 278228,
-          ["name"] = "Halberd of Regret",
-          ["pct"] = {
-            ["wowsims"] = -6.53,
-          },
-          ["replaces"] = "The Blackrock Slicer",
-          ["replacesId"] = 13285,
-          ["slot"] = "mainHand",
-          ["source"] = "drop: Gharalis the Abyssal, Hyjal Summit",
-          ["verdict"] = "single_engine",
-          ["verdictText"] = "Single engine only",
         },
       },
       ["name"] = "Waza",
@@ -7750,13 +2773,13 @@ RaidIQ_Results = {
       ["sets"] = {
         "Soulforge Armor: 6 pieces (bonuses active at 2, 3, 4, 6)",
       },
-      ["skippedCount"] = 121,
+      ["skippedCount"] = 30,
       ["snapshotAt"] = "2026-12-28T08:30:00Z",
       ["status"] = "complete",
-      ["statusText"] = "50 items that were not clear downgrades in WoWSims were cross-checked in MythicSim. Clear downgrades were simulated in WoWSims only.",
+      ["statusText"] = "20 items that were not clear downgrades in WoWSims were cross-checked in MythicSim. Clear downgrades were simulated in WoWSims only.",
     },
   },
   ["companionVersion"] = "0.1.0",
-  ["generatedAt"] = "2026-12-28T12:10:39Z",
+  ["generatedAt"] = "2026-12-28T12:20:56Z",
   ["schema"] = 1,
 }

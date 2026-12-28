@@ -8,64 +8,500 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
-// Loads the addon in a stand-in client (testdata/wowstub.lua), with a results
-// file the companion really wrote, and opens every page. This catches Lua
-// errors on those paths. It is not a test in the real game client.
-func TestAddonRunsInStubClient(t *testing.T) {
-	L := lua.NewState()
-	defer L.Close()
-	stub, err := os.ReadFile("testdata/wowstub.lua")
-	if err != nil {
-		t.Fatal(err)
+// These tests run the addon in a stand-in client (testdata/wowstub.lua). They
+// catch Lua errors, wrong text and rough layout mistakes. They are not a test
+// in the real game client.
+
+type client struct {
+	t *testing.T
+	L *lua.LState
+}
+
+const entryLua = `RaidIQ_Results.characters["Player-9999-0TEST001"]`
+
+// start loads the addon with a results file and logs the character in. setup
+// is Lua that runs before the addon loads, with ENTRY set to the character's
+// results when there are any.
+func start(t *testing.T, resultsFile, setup string) *client {
+	t.Helper()
+	c := &client{t, lua.NewState()}
+	t.Cleanup(c.L.Close)
+	c.file("testdata/wowstub.lua")
+	if resultsFile != "" {
+		c.file(resultsFile)
+		c.run(`ENTRY = ` + entryLua)
 	}
-	if err := L.DoString(string(stub)); err != nil {
-		t.Fatal(err)
-	}
-	results, err := os.ReadFile("testdata/Results.sample.lua")
-	if err != nil {
-		t.Skip("no testdata/Results.sample.lua")
-	}
-	if err := L.DoString(string(results)); err != nil {
-		t.Fatalf("sample results: %v", err)
-	}
+	c.run(setup)
 	toc, _ := Files.ReadFile("RaidIQ/RaidIQ.toc")
-	ns := L.NewTable()
+	ns := c.L.NewTable()
+	c.L.SetGlobal("NS", ns)
 	for _, line := range strings.Split(string(toc), "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
 		src, _ := Files.ReadFile("RaidIQ/" + line)
-		fn, err := L.LoadString(string(src))
+		fn, err := c.L.Load(strings.NewReader(string(src)), line)
 		if err != nil {
 			t.Fatalf("%s: %v", line, err)
 		}
-		L.Push(fn)
-		L.Push(lua.LString("RaidIQ"))
-		L.Push(ns)
-		if err := L.PCall(2, 0, nil); err != nil {
+		c.L.Push(fn)
+		c.L.Push(lua.LString("RaidIQ"))
+		c.L.Push(ns)
+		if err := c.L.PCall(2, 0, nil); err != nil {
 			t.Fatalf("loading %s: %v", line, err)
 		}
 	}
-	run := func(what, code string) {
-		if err := L.DoString(code); err != nil {
-			t.Errorf("%s: %v", what, err)
+	// The hash the addon would have stored for the worn gear.
+	c.run(`if ENTRY and ENTRY.gearHash == "set by the test" then ENTRY.gearHash = NS.GearHash(NS.CollectEquipment()) end`)
+	c.run(`STUB.fire("ADDON_LOADED", "RaidIQ")`)
+	c.run(`STUB.now = STUB.now + 1`)
+	c.run(`STUB.fire("PLAYER_LOGIN")`)
+	c.run(`STUB.fire("PLAYER_ENTERING_WORLD", true, false)`)
+	return c
+}
+
+func (c *client) file(path string) {
+	c.t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		c.t.Fatal(err)
+	}
+	if err := c.L.DoString(string(b)); err != nil {
+		c.t.Fatalf("%s: %v", path, err)
+	}
+}
+
+func (c *client) run(code string) {
+	c.t.Helper()
+	if err := c.L.DoString(code); err != nil {
+		c.t.Fatalf("%s\n%v", code, err)
+	}
+}
+
+func (c *client) slash(command string) {
+	c.t.Helper()
+	c.run(`SlashCmdList["RAIDIQ"]("` + command + `")`)
+}
+
+func (c *client) click(text string) {
+	c.t.Helper()
+	c.run(`STUB.click("` + text + `")`)
+}
+
+// choose picks an entry of a drop-down list.
+func (c *client) choose(dropdown, option string) {
+	c.t.Helper()
+	c.click(dropdown + ":")
+	c.click(option)
+}
+
+func (c *client) eval(expr string) string {
+	c.t.Helper()
+	c.run(`RESULT = tostring(` + expr + `)`)
+	return c.L.GetGlobal("RESULT").String()
+}
+
+// shows checks the text on the screen; an entry starting with "!" must not be there.
+func (c *client) shows(wants ...string) {
+	c.t.Helper()
+	c.check(c.eval(`STUB.text()`), wants...)
+}
+
+func (c *client) check(text string, wants ...string) {
+	c.t.Helper()
+	failed := false
+	for _, want := range wants {
+		absent := strings.HasPrefix(want, "!")
+		if strings.Contains(text, strings.TrimPrefix(want, "!")) == absent {
+			c.t.Errorf("expected %q", want)
+			failed = true
 		}
 	}
-	run("ADDON_LOADED", `STUB.fire("ADDON_LOADED", "RaidIQ")`)
-	run("PLAYER_LOGIN", `STUB.fire("PLAYER_LOGIN")`)
-	run("PLAYER_ENTERING_WORLD", `STUB.fire("PLAYER_ENTERING_WORLD", true, false)`)
-	for _, page := range []string{"", "upgrades", "bis", "loot", "settings", "export", "sync", "nonsense"} {
-		run("/raidiq "+page, `SlashCmdList["RAIDIQ"]("`+page+`")`)
+	if failed {
+		c.t.Logf("text:\n%.6000s", text)
 	}
-	run("alltext", `ALLTEXT = STUB.alltext() .. "\n" .. table.concat(STUB.printed, "\n")`)
-	text := L.GetGlobal("ALLTEXT").String()
-	for _, want := range []string{"Wyr'raendor, the Rotcleaver", "WoWSims", "MythicSim", "Confirmed upgrade", "Soulforge Armor"} {
-		if !strings.Contains(text, want) {
-			t.Errorf("the pages never showed %q", want)
+}
+
+// rows returns the first cells of the visible table rows, top to bottom.
+func (c *client) rows() string {
+	c.t.Helper()
+	return c.eval(`(function()
+		local out = {}
+		for _, f in ipairs(STUB.frames) do
+			if f.cells and STUB.visible(f) then
+				out[#out + 1] = f.group.__text ~= "" and "[" .. STUB.plain(f.group.__text) .. "]" or STUB.plain(f.cells[1].__text)
+			end
+		end
+		return table.concat(out, ", ")
+	end)()`)
+}
+
+func (c *client) wantRows(prefix string) {
+	c.t.Helper()
+	if got := c.rows(); !strings.HasPrefix(got, prefix) {
+		c.t.Errorf("rows are %q, want them to start with %q", got, prefix)
+	}
+}
+
+// layout checks for overlapping or misplaced text. With RAIDIQ_PICTURE set it
+// also logs a rough picture of the window.
+func (c *client) layout(what string) {
+	c.t.Helper()
+	if p := c.eval(`table.concat(STUB.layoutProblems(), "\n")`); p != "" {
+		c.t.Errorf("%s:\n%.3000s", what, p)
+	}
+	if os.Getenv("RAIDIQ_PICTURE") != "" {
+		c.t.Logf("%s\n%s", what, c.eval(`STUB.picture()`))
+	}
+}
+
+const synthetic = "testdata/Results.synthetic.lua"
+
+// Worn gear: an enchanted sword and a helm; the rest is empty.
+const wearing = `STUB.gear[16] = STUB.link(901, "Worn Sword", 1900); STUB.gear[1] = STUB.link(902, "Worn Helm")`
+
+var pages = []string{"overview", "upgrades", "bis", "owned", "sets", "loot", "export", "settings", "about"}
+
+func TestEveryPageWithSyntheticResults(t *testing.T) {
+	c := start(t, synthetic, wearing)
+	want := map[string][]string{
+		"overview": {"Waza (Wuwu)", "Level 60 Paladin", "Worn Sword", "ID 1900", "none", "empty", "Ranged", "FRESH",
+			"WoWSims: 1000.5 DPS \u00b1 0.25, 1234 iterations", "version ms-test-2", "Preset: Test preset",
+			"Test Armor: 6 pieces", "5. Results shown [done]", "Take snapshot", "Reload UI", "Bank: not read yet"},
+		"upgrades": {"Showing 3 of 49", "best average percent first", "Test Blade", "+4.00%", "71", "Main hand", "Confirmed upgrade",
+			"no figure", "drop: Boss One, Alpha Halls", "Click an item", "Status sentence", "Computed 2026-12-28 10:59 UTC (1 hour ago)"},
+		"bis": {"Worn Helm", "Test Crown", "Personal BiS", "Keep what you wear", "Compared in Finger 2 only", "Nothing simulated for this slot",
+			"not a proven optimum", "WoWSims +6.75%", "MythicSim no figure", "Verbatim note about the best configuration.",
+			"Head: Worn Helm -> Test Crown", "Neck: empty slot -> Test Amulet"},
+		"owned": {"2 simulated, 1 is an upgrade now", "Test Helm", "Test Ring", "!Test Blade", "opened your bank once"},
+		"sets": {"Test Armor: 6 pieces", "Would lose a bonus (1)", "Would gain a bonus (1)", "Would lose one bonus and gain another (1)",
+			"Other set change (1)", "Other Set 1 to 2, gains 2-piece", "-1.25%"},
+		"loot":     {"Not available yet", "guild server"},
+		"export":   {"raidiq.character", "Ctrl+C", "> RaidIQ"},
+		"settings": {"[x] Show results in item tooltips", "[x] Show the minimap button", "Window scale: 100%", "Show at first: Upgrades only", "Reset window position"},
+		"about": {"RaidIQ addon 0.1.0", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
+			"Not simulated: 17", "Status sentence from the companion.", "THIRD_PARTY.md", "MIT"},
+	}
+	for _, page := range pages {
+		c.slash(page)
+		if len(want[page]) == 0 {
+			t.Errorf("no expectations for %s", page)
 		}
+		c.shows(want[page]...)
+		c.shows("Snapshot: less than a minute ago, not saved to disk yet", "Results: FRESH", "Next: Optional")
+		c.layout(page)
 	}
-	if t.Failed() {
-		t.Logf("text shown:\n%.3000s", text)
+	c.slash("nonsense")
+	printed := c.eval(`table.concat(STUB.printed, "\n")`)
+	c.check(printed, "Results ready: 3 upgrades", "owned, sets, loot, export, settings, about")
+	// Navigation by its own buttons.
+	for _, label := range []string{"Overview", "Upgrades", "Best in slot", "Owned", "Sets", "Loot council", "Export", "Settings", "About"} {
+		c.click(label)
+		c.shows("> " + label)
+	}
+}
+
+func TestUpgradesSortFilterSelect(t *testing.T) {
+	c := start(t, synthetic, wearing)
+	c.slash("upgrades")
+	c.wantRows("Test Blade, Test Crown, Test Helm")
+
+	// Every verdict group.
+	c.choose("Verdict", "Confirmed upgrades")
+	c.shows("Showing 2 of 49")
+	c.wantRows("Test Blade, Test Helm")
+	c.choose("Verdict", "Uncertain")
+	c.shows("Showing 3 of 49", "Engines disagree (unclear)", "Not enough confidence (unclear)", "Negligible difference")
+	c.choose("Verdict", "Downgrades")
+	c.shows("Showing 42 of 49", "Single engine only (downgrade)")
+	c.choose("Verdict", "All")
+	c.shows("Showing 49 of 49")
+
+	// Every column, both directions. Rows without a value stay last.
+	for _, s := range []struct{ header, first, second string }{
+		{"Item", "Filler 01, Filler 02", "Test Ring, Test Helm, Test Gloves"},
+		{"iLvl", "Test Blade, Test Helm", "Filler 01"},
+		{"Slot", "Test Crown, Test Helm, Test Cloak", "Test Blade, Test Ring"},
+		{"WoWSims", "Test Blade, Test Crown, Test Helm, Test Band", "Filler 40, Filler 39"},
+		{"MythicSim", "Test Blade, Test Helm, Test Cloak", "Test Gloves, Test Band, Test Ring"},
+		{"Verdict", "Test Blade, Test Helm, Test Crown, Test Band", "Item 109, Test Gloves"},
+		{"Source", "Test Blade, Test Crown, Test Helm", "Test Helm, Test Crown, Test Blade"},
+	} {
+		// Drop-down buttons start with "Slot:" and "Verdict:"; the header is the one in the table.
+		click := `for _, f in ipairs(STUB.frames) do
+			if f.label and STUB.visible(f) and f.__scripts.OnClick then
+				local text = STUB.plain(f.label.__text)
+				if text == "` + s.header + `" or text == "` + s.header + ` ^" or text == "` + s.header + ` v" then f:Click() return end
+			end
+		end error("no header ` + s.header + `")`
+		c.run(click)
+		c.wantRows(s.first)
+		c.shows("sorted by " + s.header + ", ")
+		c.run(click)
+		c.wantRows(s.second)
+		c.layout("sorted by " + s.header)
+	}
+	c.shows("Source v")
+	c.click("Best first")
+	c.wantRows("Test Blade, Test Crown, Test Helm")
+	c.shows("best average percent first", "!Source v")
+
+	// Scrolling reuses the same frames and keeps rows without figures last.
+	before := c.eval(`#STUB.frames`)
+	c.run(`for i = 1, 40 do STUB.wheel("Filler", -1) end`)
+	c.shows("Filler 40", "Item 109", "!Test Blade")
+	c.run(`for i = 1, 40 do STUB.wheel("Filler", 1) end`)
+	c.wantRows("Test Blade")
+	if after := c.eval(`#STUB.frames`); after != before {
+		t.Errorf("scrolling made frames: %s before, %s after", before, after)
+	}
+
+	// Slot, zone, owned and name filters.
+	c.choose("Slot", "Head")
+	c.shows("Slot: Head", "Showing 2 of 49")
+	c.click("Slot:")
+	c.shows("> Head", "Finger 2", "Waist", "!Trinket 1")
+	c.layout("slot list open")
+	c.click("Slot:") // the same button closes it
+	c.shows("!Waist")
+	c.choose("Slot", "All")
+	c.choose("Zone", "Beta Depths")
+	c.shows("Showing 2 of 49")
+	c.wantRows("Test Crown, Test Helm")
+	c.click("[  ] Owned only")
+	c.shows("[x] Owned only", "Showing 1 of 49")
+	c.choose("Zone", "Alpha Halls")
+	c.wantRows("Test Helm")
+	c.choose("Zone", "All")
+	c.shows("Showing 2 of 49")
+	c.click("[x] Owned only")
+	c.run(`STUB.type("search", " BAND ")`)
+	c.shows("Showing 1 of 49", "Test Band")
+	c.run(`STUB.type("search", "zzz")`)
+	c.shows("Showing 0 of 49", "No item matches these filters")
+	c.layout("no match")
+	c.run(`STUB.type("search", "")`)
+	c.shows("Showing 49 of 49", "Search by name")
+
+	// Selection and the detail panel.
+	c.click("Test Blade")
+	c.shows("Slot: Main hand \u00b7 Item level: 71", "Replaces: Worn Sword", "WoWSims: +4.00% \u00b1 0.10, +40.5 DPS",
+		"MythicSim: +3.00% \u00b1 0.20, +30.5 DPS", "Verdict: Confirmed upgrade", "Owned: no", "Classed as: Immediate upgrade, Personal BiS",
+		"Set change: none", "Enchant: carries over Test Enchant", "Source: drop: Boss One", "Test Blade explanation text.", "!Click an item")
+	c.layout("detail")
+	c.click("Test Crown")
+	c.shows("MythicSim: not simulated in this engine", "Test Crown explanation text.", "!Test Blade explanation")
+	c.click("Test Ring")
+	c.shows("Replaces: nothing, the slot was empty", "Owned: yes", "Classed as: nothing")
+	c.click("Test Band")
+	c.shows("WoWSims: +0.90% (error not given)")
+	c.run(`STUB.type("search", "109")`)
+	c.shows("Showing 0 of 49", "Click an item") // the name is missing from the file, and the selection is gone
+	c.run(`STUB.type("search", "")`)
+	c.choose("Slot", "Waist")
+	c.click("Item 109")
+	c.shows("Item level: not given", "WoWSims: not simulated in this engine", "The results give no explanation.", "Verdict: Not simulated")
+	c.choose("Slot", "All")
+
+	// Hover, and chat links.
+	c.run(`STUB.hover("Test Blade")`)
+	c.check(c.eval(`STUB.tooltip()`), "item 101", "RaidIQ: ", "Confirmed upgrade", "replaces Worn Sword")
+	c.run(`STUB.shift = true; STUB.click("Test Helm")`)
+	c.shows("Test Helm explanation text.") // no chat box open: a normal click
+	c.run(`STUB.chatOpen = true; STUB.click("Test Blade")`)
+	c.check(c.eval(`table.concat(STUB.printed, "\n")`), "has not loaded this item yet")
+	c.run(`STUB.items[101] = "Test Blade"; STUB.fire("GET_ITEM_INFO_RECEIVED", 101, true); STUB.click("[Test Blade]")`)
+	c.check(c.eval(`table.concat(STUB.inserted)`), "|Hitem:101")
+	c.shows("Test Helm explanation text.")
+}
+
+func TestOtherPagesInteract(t *testing.T) {
+	c := start(t, synthetic, wearing)
+	c.slash("owned")
+	c.wantRows("Test Helm, Test Ring")
+	c.click("Test Helm")
+	c.shows("Test Helm explanation text.")
+	c.choose("Verdict", "Uncertain")
+	c.wantRows("Test Ring")
+	c.slash("sets")
+	c.wantRows("[Would lose a bonus (1)], Test Helm, [Would gain a bonus (1)], Test Boots")
+	c.click("Would lose a bonus") // headings do nothing
+	c.shows("Click an item")
+	c.click("Test Gloves")
+	c.shows("Test Gloves explanation text.")
+	c.slash("bis")
+	c.run(`STUB.hover("Head")`)
+	c.check(c.eval(`STUB.tooltip()`), "item 102")
+	c.slash("overview")
+	c.run(`STUB.hover("Main hand")`)
+	c.check(c.eval(`STUB.tooltip()`), "worn 16")
+	c.click("Reload UI")
+	if c.eval(`STUB.reloaded`) != "true" {
+		t.Error("Reload UI did nothing")
+	}
+	// Export tabs, and the text can't be changed by typing.
+	c.slash("export")
+	for _, tab := range []string{"WoWSims", "MythicSim", "RaidIQ"} {
+		c.click(tab)
+		c.shows("> " + tab)
+	}
+	c.run(`local box = STUB.focus; local text = box:GetText(); box.__text = "typed"; box.__scripts.OnTextChanged(box, true)
+		assert(box:GetText() == text and #text > 100, "typing changed the export")`)
+	c.run(`STUB.combat = true`)
+	c.slash("export")
+	c.shows("You are in combat")
+}
+
+func TestSettingsAndWindow(t *testing.T) {
+	c := start(t, synthetic, wearing)
+	c.slash("upgrades")
+	c.shows("Verdict: Upgrades only")
+	c.slash("settings")
+	c.click("[x] Show results in item tooltips")
+	c.click("[x] Show the minimap button")
+	c.shows("[  ] Show results in item tooltips", "[  ] Show the minimap button")
+	c.check(c.eval(`tostring(RaidIQDB.settings.showTooltips) .. tostring(RaidIQMinimapButton:IsShown())`), "falsefalse")
+	c.choose("Show at first", "Downgrades")
+	c.run(`for i = 1, 9 do STUB.click("Larger") end`)
+	c.shows("Window scale: 120% (largest)")
+	c.run(`for i = 1, 12 do STUB.click("Smaller") end`)
+	c.shows("Window scale: 80% (smallest)")
+	c.check(c.eval(`RaidIQFrame:GetScale()`), "0.8")
+	c.slash("upgrades")
+	c.shows("Verdict: Downgrades", "Showing 42 of 49")
+
+	// Dragging saves the position; Reset clears it.
+	c.run(`RaidIQFrame:ClearAllPoints(); RaidIQFrame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 30, -40)
+		RaidIQFrame:GetScript("OnDragStop")(RaidIQFrame)
+		local p = RaidIQDB.settings.windowPosition
+		assert(p.point == "TOPLEFT" and p.x == 30 and p.y == -40)`)
+	c.slash("settings")
+	c.click("Reset window position")
+	c.check(c.eval(`tostring(RaidIQDB.settings.windowPosition) .. (RaidIQFrame:GetPoint())`), "nilCENTER")
+
+	// Close, and open again on the last page. The age ticker only runs while the window is open.
+	c.run(`assert(STUB.ticker); STUB.ticker.fn()`)
+	c.click("Close X")
+	c.run(`assert(not RaidIQFrame:IsShown() and not STUB.ticker and UISpecialFrames[1] == "RaidIQFrame")`)
+	c.slash("")
+	c.shows("> Settings")
+	c.slash("")
+	c.run(`assert(not RaidIQFrame:IsShown())`)
+}
+
+func TestSavedWindowSettings(t *testing.T) {
+	c := start(t, synthetic, `RaidIQDB = { settings = { lastPage = "sets", windowScale = 5,
+		windowPosition = { point = "TOPLEFT", relativePoint = "TOPLEFT", x = 7, y = -8 } } }`)
+	c.slash("")
+	c.shows("> Sets")
+	c.check(c.eval(`table.concat({ RaidIQFrame:GetScale(), (RaidIQFrame:GetPoint()) }, " ")`), "1.2 TOPLEFT")
+
+	c = start(t, synthetic, `RaidIQDB = { settings = { lastPage = "gone", windowScale = "x", upgradesFilter = "?",
+		windowPosition = { point = "NOWHERE", relativePoint = "TOPLEFT", x = 7, y = -8 } } }`)
+	c.slash("")
+	c.shows("> Overview")
+	c.check(c.eval(`(RaidIQFrame:GetPoint())`), "CENTER")
+	c.slash("upgrades")
+	c.shows("Verdict: Upgrades only")
+}
+
+// Every condition of the results is said in words on every results page and in the status strip.
+func TestStates(t *testing.T) {
+	onDisk := `RaidIQDB = { settings = { autoSnapshot = false }, characters = { ["Player-9999-0TEST001"] = {
+		snapshotAt = "2026-12-28T09:00:00Z", gearHash = HASH } } };`
+	for _, s := range []struct {
+		name, file, setup, after string
+		want                     []string // on every page, in the status strip
+		sentence                 string   // on the pages about results
+		usable                   bool
+	}{
+		{"no snapshot", "", `RaidIQDB = { settings = { autoSnapshot = false } }`, "",
+			[]string{"Snapshot: none yet", "MISSING", "Next: Press Take snapshot"}, "There are no results for this character yet.", false},
+		{"snapshot not on disk", "", wearing, "",
+			[]string{"not saved to disk yet", "MISSING", "Next: Type /reload so the companion can read your snapshot."}, "There are no results", false},
+		{"companion at work", "", onDisk, `RaidIQDB.characters["Player-9999-0TEST001"].gearHash = NS.WornGearHash()`,
+			[]string{"Snapshot: 3 hours ago", "MISSING", "Next: Keep the RaidIQ companion running"}, "There are no results", false},
+		{"damaged file", "", `RaidIQ_Results = 5`, "", []string{"UNREADABLE", "damaged"}, "damaged", false},
+		{"newer format", synthetic, `RaidIQ_Results.schema = 2`, "", []string{"UNREADABLE", "needs updating"}, "needs updating", false},
+		{"unsupported", synthetic, `ENTRY.status, ENTRY.items, ENTRY.statusText = "unsupported", {}, "No settings for Holy."`, "",
+			[]string{"NOT SUPPORTED"}, "No settings for Holy.", false},
+		{"error", synthetic, `ENTRY.status, ENTRY.items, ENTRY.gearHash, ENTRY.statusText = "error", {}, nil, "It broke because."; ENTRY.snapshotAt = "2027"`, "",
+			[]string{"ERROR", "companion.log"}, "It broke because.", false},
+		{"stale", synthetic, `ENTRY.gearHash = "old"`, "",
+			[]string{"STALE", "Next: Type /reload so the companion can read your snapshot."}, "The figures below are for your old gear.", true},
+		{"partial", synthetic, `ENTRY.status = "partial"`, "", []string{"PARTIAL", "Next: Keep the RaidIQ companion running"}, "Status sentence", true},
+		{"stale and partial", synthetic, `ENTRY.status, ENTRY.gearHash = "partial", "old"`, "", []string{"STALE and PARTIAL"}, "old gear", true},
+		{"gear unreadable", synthetic, wearing, `issecretvalue = function(v) return type(v) == "string" and v:find("Hitem", 1, true) ~= nil end`,
+			[]string{"NOT CHECKED"}, "could not be compared", true},
+		{"complete but empty", synthetic, `ENTRY.items, ENTRY.best = {}, nil`, "", []string{"FRESH"}, "Status sentence", true},
+	} {
+		t.Run(s.name, func(t *testing.T) {
+			c := start(t, s.file, s.setup)
+			c.run(s.after)
+			for _, page := range pages {
+				c.slash(page)
+				c.shows(s.want...)
+				c.layout(page)
+				switch page {
+				case "overview", "about":
+					c.shows(s.sentence)
+				case "upgrades", "bis", "owned", "sets":
+					c.shows(s.sentence)
+					if s.usable {
+						c.shows("!No item results to show")
+					} else {
+						c.shows("No item results to show", "What to do next: ")
+					}
+				}
+			}
+			switch s.name {
+			case "gear unreadable":
+				c.slash("overview")
+				c.shows("hidden by the game right now")
+			case "stale":
+				c.slash("bis")
+				c.shows("Stale: old gear", "Nothing beat your old item", "!Keep what you wear")
+				c.slash("overview")
+				c.shows("2. Reload, so the game saves the snapshot [YOU ARE HERE]", "Baseline of your OLD gear")
+			case "complete but empty":
+				c.slash("upgrades")
+				c.shows("The results list no items.", "Showing 0 of 0")
+				c.slash("owned")
+				c.shows("No simulated item is in your bags or bank.")
+				c.slash("sets")
+				c.shows("No simulated item changes")
+				c.slash("bis")
+				c.shows("The results hold no combined configuration.")
+			}
+		})
+	}
+}
+
+// The file the companion really wrote. It may be replaced by a newer one, so
+// what to expect is read from the file itself.
+func TestRealResultsFile(t *testing.T) {
+	const sample = "testdata/Results.sample.lua"
+	if _, err := os.Stat(sample); err != nil {
+		t.Skip("no " + sample)
+	}
+	c := start(t, sample, "")
+	for _, page := range pages {
+		c.slash(page)
+		c.layout(page)
+	}
+	c.slash("about")
+	c.run(`local text = STUB.text()
+		for _, e in ipairs(ENTRY.engines) do assert(text:find(e.name, 1, true) and text:find(e.version, 1, true), e.name) end`)
+	c.slash("upgrades")
+	c.choose("Verdict", "All")
+	c.run(`local n = #ENTRY.items
+		local text = STUB.text()
+		assert(text:find(("Showing %d of %d"):format(n, n), 1, true), "count")
+		assert(n == 0 or text:find(ENTRY.items[1].name, 1, true), "the best item is not on the first screen")`)
+	if c.eval(`#ENTRY.items > 0`) == "true" {
+		c.run(`STUB.click(ENTRY.items[1].name)`)
+		c.run(`assert(STUB.text():find(ENTRY.items[1].explanation, 1, true))`)
+		c.layout("detail")
 	}
 }

@@ -66,6 +66,10 @@ in `statusText`.
 | `err` | table | Standard error of `pct`, in percentage points, per engine id |
 | `dps` | table | DPS change per engine id |
 | `classes` | list of string | Classifications in words, for example `Personal BiS` |
+| `classIds` | list of string | The same classifications as stable ids: `personal_bis`, `published_bis_candidate`, `near_bis`, `temporary_upgrade`, `future_set_progression`, `current_downgrade`, `already_owned`, `not_evaluated`, `immediate_upgrade`. Use these for logic, `classes` for display |
+| `itemLevel` | number or nil | |
+| `zones` | list of string or nil | Zone names the item comes from, for filtering |
+| `enchantNote` | string or nil | What happened to the worn enchant in the comparison |
 | `setChange` | string or nil | For example `Soulforge Armor 6 to 5, loses 6-piece` |
 | `source` | string or nil | Where it drops |
 | `owned` | boolean or nil | True when the item is in the character's bags or bank |

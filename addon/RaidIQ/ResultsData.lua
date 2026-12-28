@@ -72,14 +72,21 @@ function ns.Results()
     return entry
 end
 
----Whether the results were computed for other gear than the character wears now.
----@return boolean|nil stale nil when the client can't tell the worn gear yet
-function ns.ResultsStale(entry)
+---Hash of the gear worn now, or nil while the client can't tell.
+function ns.WornGearHash()
     if not ns.EquipmentReady() then return nil end
     for _, slot in ipairs(ns.SLOTS) do
         if ns.IsSecret(GetInventoryItemLink("player", slot.id)) then return nil end
     end
-    return entry.gearHash ~= ns.GearHash(ns.CollectEquipment())
+    return ns.GearHash(ns.CollectEquipment())
+end
+
+---Whether the results were computed for other gear than the character wears now.
+---@return boolean|nil stale nil when the client can't tell the worn gear yet, or the results name no gear
+function ns.ResultsStale(entry)
+    local hash = ns.WornGearHash()
+    if not hash or not ns.String(entry.gearHash) then return nil end
+    return entry.gearHash ~= hash
 end
 
 ---The usable item entries, in file order.
@@ -144,14 +151,27 @@ function ns.PercentText(entry, percents)
     return table.concat(parts, ns.DOT)
 end
 
----Percentages and verdict of one item. The direction is always there in words, not only as a color.
-function ns.ResultLine(entry, item)
+---The verdict in words, and its color. The direction is always there as a word too, unless short is true.
+local function Verdict(item, short)
     local verdict = ns.Text(item.verdictText) or VERDICT_TEXT[item.verdict] or "No verdict"
     local color = DIRECTION_COLORS[item.direction]
-    if color and not verdict:lower():find(item.direction, 1, true) then
+    if color and not short and not verdict:lower():find(item.direction, 1, true) then
         verdict = verdict .. " (" .. item.direction .. ")"
     end
-    return (color or "|cffffffff") .. ns.PercentText(entry, item.pct) .. ns.DASH .. verdict .. "|r"
+    return verdict, color or "|cffffffff"
+end
+
+---The colored verdict of one item.
+---@param short boolean|nil leave the direction out, where the page already says it
+function ns.VerdictText(item, short)
+    local verdict, color = Verdict(item, short)
+    return color .. verdict .. "|r"
+end
+
+---Percentages and verdict of one item.
+function ns.ResultLine(entry, item)
+    local verdict, color = Verdict(item)
+    return color .. ns.PercentText(entry, item.pct) .. ns.DASH .. verdict .. "|r"
 end
 
 ns.pendingItems = {}  -- [itemId] = true while the client is loading the item's data

@@ -3,7 +3,8 @@
 Collects your character and exports it for RaidIQ, WoWSims and MythicSim. It needs no other addon and no guild.
 It never equips items, casts anything or hands out loot.
 
-None of this has been run in a game client yet: not the export, not the results pages, not the tooltips.
+The interface has only been run in the project's stand-in client, a test program that imitates the game's window
+functions. It has never been run in the game. The same goes for the export and the tooltips.
 
 ## Install
 
@@ -17,12 +18,42 @@ None of this has been run in a game client yet: not the export, not the results 
 
 | Command | What it does |
 | --- | --- |
-| `/raidiq` | Open or close the window |
-| `/raidiq export` | Export text for RaidIQ, WoWSims or MythicSim |
+| `/raidiq` | Open or close the window, on the page you used last |
 | `/raidiq sync` | Store a fresh snapshot for the companion app |
-| `/raidiq bis`, `/raidiq upgrades` | Show the results the companion wrote |
-| `/raidiq loot` | Not available yet |
-| `/raidiq settings` | Minimap button, automatic snapshots, bag scan, tooltips |
+| `/raidiq overview` | Your gear, the baselines and which step comes next |
+| `/raidiq upgrades` | Every simulated item, with sorting and filters |
+| `/raidiq bis` | Best simulated item per slot, and the best configuration evaluated |
+| `/raidiq owned` | Simulated items in your bags or bank |
+| `/raidiq sets` | Items that change a set you wear |
+| `/raidiq loot` | Loot council: not available yet |
+| `/raidiq export` | Export text for RaidIQ, WoWSims or MythicSim |
+| `/raidiq settings` | Settings |
+| `/raidiq about` | Engine versions, limitations, credits |
+
+## The window
+
+Drag it anywhere; the position and the last page are remembered. Escape or Close X closes it. The strip at the bottom
+always says how old your snapshot is, the condition of the results and what to do next. The condition is one of FRESH,
+STALE (your gear changed), PARTIAL (cross-check still running), NOT CHECKED (the game has not shown your gear yet),
+MISSING, NOT SUPPORTED, ERROR or UNREADABLE.
+
+On Upgrades, Owned and Sets:
+
+- Click a column header to sort, again to reverse. `^` is ascending, `v` descending. **Best first** goes back to the
+  average percent over the engines that ran the item. Items without a value are always last.
+- Filter by slot, verdict and name; Upgrades also by zone and "Owned only". "Uncertain" holds items where the engines
+  disagree, the difference is negligible or the confidence is too low.
+- Scroll with the mouse wheel or the bar. Hover a row for the game's item tooltip.
+- Click a row for the details: every engine's figure with its standard error, what the item replaces, set change,
+  enchant, source and the explanation. Shift-click puts the item link into an open chat box.
+
+"no figure" or "not simulated" means that engine did not run the item. The addon never fills in a number.
+
+Rings and trinkets are listed for the slot of the pair the companion compared; Best in slot says so for the other one.
+Enchants on the Overview page are shown by ID, because the game gives the addon no name for them.
+
+Settings: automatic snapshots, bag scan, tooltips, minimap button, the verdict filter Upgrades starts with, window
+scale (80% to 120%) and Reset window position.
 
 ## Copy and paste (no companion app)
 
@@ -58,8 +89,8 @@ The companion writes results into a second, data-only addon folder, `RaidIQ_Resu
 1. Run `/raidiq sync`, then reload. The game now writes the snapshot to disk.
 2. Keep the RaidIQ companion running. It simulates the snapshot and writes the results.
 3. Reload again when the companion says results are ready. A chat message says how many upgrades there are.
-4. `/raidiq upgrades` lists every simulated item, `/raidiq bis` shows the best configuration, and item tooltips show the
-   result for that item. Tooltips can be turned off in `/raidiq settings`.
+4. Open `/raidiq upgrades` or `/raidiq bis`, or hover an item: its tooltip shows the result. Tooltips can be turned off
+   in `/raidiq settings`.
 
 Results are marked STALE in words when you wear different gear than they were computed for. Sync and reload to renew
-them. Items without a result get no tooltip line. The loot page is not available yet.
+them. Items without a result get no tooltip line.

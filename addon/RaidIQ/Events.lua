@@ -213,17 +213,18 @@ local function AnnounceResults()
     end
 
     local stale = ns.ResultsStale(entry)
-    if stale == nil and announceTries < ANNOUNCE_RETRIES then
+    local failed = entry.status == "unsupported" or entry.status == "error"
+    if stale == nil and not failed and announceTries < ANNOUNCE_RETRIES then
         -- Item links arrive late after a login.
         announceTries = announceTries + 1
         ns.Debounce("announce", DEBOUNCE_SECONDS, AnnounceResults)
         return
     end
     announced = true
-    if stale == nil then return end
+    if stale == nil and not failed then return end
     if stale then
         ns.Print("Your gear changed since the last results. /raidiq sync then reload.")
-    elseif entry.status == "unsupported" or entry.status == "error" then
+    elseif failed then
         ns.Print((ns.Text(entry.statusText) or "The last simulation gave no results.") .. " /raidiq upgrades")
     else
         local count = ns.CountUpgrades(entry)
@@ -304,12 +305,11 @@ local function HandleSlash(input)
         ns.ToggleWindow()
     elseif command == "sync" then
         ns.Sync()
-    elseif command == "export" or command == "bis" or command == "upgrades" or command == "loot"
-        or command == "settings" then
+    elseif ns.IsPage(command) then
         ns.OpenWindow(command)
     else
-        ns.Print("Commands: /raidiq, /raidiq export, /raidiq sync, /raidiq bis, /raidiq upgrades, "
-            .. "/raidiq loot, /raidiq settings")
+        ns.Print("Commands: /raidiq opens or closes the window. /raidiq sync takes a snapshot. "
+            .. "Pages: /raidiq overview, upgrades, bis, owned, sets, loot, export, settings, about.")
     end
 end
 

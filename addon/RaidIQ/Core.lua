@@ -40,6 +40,8 @@ local defaultSettings = {
     autoSnapshot = true,
     scanBags = true,
     showTooltips = true,
+    upgradesFilter = "upgrades",  -- see UI.VERDICT_FILTERS
+    windowScale = 1,
 }
 
 ---Create or repair the saved variables. Called once, after the addon's saved variables loaded.
@@ -54,6 +56,8 @@ function ns.InitDB()
         if db.settings[key] == nil then db.settings[key] = value end
     end
     ns.db = db
+    -- Snapshots from before this moment are on disk; later ones wait for the next reload.
+    ns.loadedAt = ns.UtcNow()
 end
 
 function ns.Print(text)

@@ -15,6 +15,15 @@ adapters/raidiq.lua
 adapters/wowsims.lua
 adapters/mythicsim.lua
 ResultsData.lua
+ui/Widgets.lua
+ui/State.lua
+ui/Table.lua
+ui/ItemPage.lua
+ui/Overview.lua
+ui/BestInSlot.lua
+ui/Export.lua
+ui/Settings.lua
+ui/About.lua
 UI.lua
 Tooltip.lua
 Minimap.lua
