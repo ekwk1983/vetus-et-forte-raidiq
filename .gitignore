@@ -1,0 +1,6 @@
+/engines/
+/tools/bin/
+/out/
+/bin/
+*.exe
+.env

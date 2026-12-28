@@ -1,0 +1,46 @@
+{
+  "schema": "raidiq.character",
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-28T08:30:00Z",
+  "addonVersion": "0.1.0",
+  "source": "reconstructed",
+  "client": { "flavor": "forever" },
+  "character": {
+    "name": "Waza",
+    "realm": "Wuwu",
+    "region": "us",
+    "faction": "Horde",
+    "race": { "name": "Undead", "file": "Scourge" },
+    "class": { "id": 2, "file": "PALADIN" },
+    "level": 60
+  },
+  "profiles": [
+    {
+      "id": "active",
+      "label": "Retribution (worn)",
+      "active": true,
+      "spec": "retribution",
+      "talents": { "string": "05005000200000000-50300000000000000-05233011201301351", "points": [12, 8, 31] },
+      "equipment": {
+        "head":     { "itemId": 226976, "name": "Soulforge Greathelm", "enchantId": 2543, "enchantName": "Arcanum of Rapidity" },
+        "neck":     { "itemId": 18404,  "name": "Onyxia Tooth Pendant", "enchantId": 8218, "enchantName": "Enchant Necklace - Spell Power" },
+        "shoulder": { "itemId": 226969, "name": "Soulforge Spaulders" },
+        "back":     { "itemId": 272411, "name": "Arcanoweave Cloak", "enchantId": 7667, "enchantName": "Enchant Cloak - Agility" },
+        "chest":    { "itemId": 226973, "name": "Soulforge Breastplate", "enchantId": 928, "enchantName": "Enchant Chest - Stats" },
+        "wrist":    { "itemId": 226970, "name": "Soulforge Bracers", "enchantId": 7665, "enchantName": "Enchant Bracer - Greater Spellpower" },
+        "hands":    { "itemId": 278277, "name": "Huntmaster's Gauntlets", "enchantId": 7646, "enchantName": "Enchant Gloves - Holy Power" },
+        "waist":    { "itemId": 278424, "name": "Girdle of the Drowned" },
+        "legs":     { "itemId": 226972, "name": "Soulforge Legplates", "enchantId": 2543, "enchantName": "Arcanum of Rapidity" },
+        "feet":     { "itemId": 226974, "name": "Soulforge Warboots", "enchantId": 1887, "enchantName": "Enchant Boots - Greater Agility" },
+        "finger1":  { "itemId": 19325,  "name": "Don Julio's Band" },
+        "finger2":  { "itemId": 272406, "name": "Channeler's Ring" },
+        "trinket1": { "itemId": 13965,  "name": "Blackhand's Breadth" },
+        "trinket2": { "itemId": 22321,  "name": "Heart of Wyrmthalak" },
+        "mainHand": { "itemId": 13285,  "name": "The Blackrock Slicer", "enchantId": 1900, "enchantName": "Enchant Weapon - Crusader" },
+        "ranged":   { "itemId": 23203,  "name": "Libram of Fervor" }
+      }
+    }
+  ],
+  "inventory": { "bags": [], "bank": [], "bankScannedAt": null },
+  "professions": []
+}

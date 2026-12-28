@@ -1,0 +1,288 @@
+-- Slash commands, event tracking and combat deferral.
+
+local _, ns = ...
+
+local DEBOUNCE_SECONDS = 2
+local ROSTER_DEBOUNCE_SECONDS = 5
+local ROSTER_MIN_INTERVAL = 60
+local MAX_RETRIES = 3
+
+local bankOpen = false
+local autoDeferred, bankDeferred, syncDeferred = false, false, false
+local retries = 0
+local lastRosterScan
+
+--------------------------------------------------------------------------------
+-- Snapshots
+--------------------------------------------------------------------------------
+
+local ScheduleUpdate
+
+local function RunUpdate()
+    if InCombatLockdown() then
+        autoDeferred = true
+        return
+    end
+    if not ns.EquipmentReady() then
+        if retries < MAX_RETRIES then
+            retries = retries + 1
+            ScheduleUpdate()
+        end
+        return
+    end
+
+    ns.TrackEquipment()
+    local missing = 0
+    if ns.db.settings.autoSnapshot then
+        local _
+        _, missing = ns.StoreSnapshot("auto")
+    end
+    -- Item data arrives late after a login; look again so the sets are complete.
+    if missing > 0 and retries < MAX_RETRIES then
+        retries = retries + 1
+        ScheduleUpdate()
+    end
+    ns.RefreshWindow()
+end
+
+function ScheduleUpdate()
+    ns.Debounce("update", DEBOUNCE_SECONDS, RunUpdate)
+end
+
+local function OnCharacterChanged()
+    retries = 0
+    ScheduleUpdate()
+end
+
+---Take a snapshot now and store it for the companion app.
+function ns.Sync()
+    if InCombatLockdown() then
+        syncDeferred = true
+        ns.Print("You are in combat. The snapshot will be taken when combat ends.")
+        return
+    end
+    ns.TrackEquipment()
+    ns.StoreSnapshot("sync")
+    ns.Print("Snapshot stored. The game only writes it to disk at the next /reload or logout, "
+        .. "so the companion app sees it after that. Use the Reload UI button when you are ready.")
+    ns.OpenWindow("overview")
+end
+
+--------------------------------------------------------------------------------
+-- Bank
+--------------------------------------------------------------------------------
+
+local function IsBankOpen()
+    return bankOpen or (BankFrame ~= nil and BankFrame:IsShown())
+end
+
+local function RunBankScan()
+    if not IsBankOpen() then return end
+    if InCombatLockdown() then
+        bankDeferred = true
+        return
+    end
+    if ns.ScanBank() then OnCharacterChanged() end
+end
+
+--------------------------------------------------------------------------------
+-- Loot
+--------------------------------------------------------------------------------
+
+---Turn a client format string such as "%s receives loot: %s." into a Lua pattern.
+local function ToPattern(format)
+    if type(format) ~= "string" then return nil end
+    local pattern = format:gsub("%%%d%$", "%%")
+    pattern = pattern:gsub("[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0")
+    pattern = pattern:gsub("%%s", ".+"):gsub("%%d", "%%d+")
+    return "^" .. pattern .. "$"
+end
+
+local function Patterns(names)
+    local patterns = {}
+    for _, name in ipairs(names) do
+        patterns[#patterns + 1] = ToPattern(_G[name])
+    end
+    return patterns
+end
+
+-- CHAT_MSG_LOOT also carries roll and pass messages. Only these mean that somebody got the item.
+local selfPatterns = Patterns({
+    "LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_PUSHED_SELF", "LOOT_ITEM_PUSHED_SELF_MULTIPLE",
+    "LOOT_ITEM_BONUS_ROLL_SELF", "LOOT_ITEM_BONUS_ROLL_SELF_MULTIPLE",
+})
+local otherPatterns = Patterns({
+    "LOOT_ITEM", "LOOT_ITEM_MULTIPLE", "LOOT_ITEM_PUSHED", "LOOT_ITEM_PUSHED_MULTIPLE",
+    "LOOT_ITEM_BONUS_ROLL", "LOOT_ITEM_BONUS_ROLL_MULTIPLE",
+})
+
+local function MatchesAny(text, patterns)
+    for _, pattern in ipairs(patterns) do
+        if text:find(pattern) then return true end
+    end
+    return false
+end
+
+---Record a looted item. This never says anything about it being equipped.
+local function OnLoot(message, playerName, _, _, _, _, _, _, _, _, _, guid)
+    message = ns.String(message)
+    if not message then return end
+    local link = message:match("|H(item:[^|]+)|h")
+    if not link then return end
+
+    local isPlayer
+    if MatchesAny(message, selfPatterns) then
+        isPlayer = true
+    elseif MatchesAny(message, otherPatterns) then
+        isPlayer = false
+    else
+        return
+    end
+
+    guid = ns.String(guid)
+    local item = ns.ParseItemLink(message)
+    ns.AddHistory({
+        type = "loot",
+        itemId = item and item.itemId,
+        itemString = link,
+        name = item and item.name,
+        count = tonumber(message:match("|h|rx(%d+)")) or 1,
+        isPlayer = isPlayer,
+        player = isPlayer and UnitName("player") or ns.String(playerName),
+        playerGuid = isPlayer and UnitGUID("player") or guid,
+    })
+end
+
+--------------------------------------------------------------------------------
+-- Guild roster
+--------------------------------------------------------------------------------
+
+---Store names, ranks, classes and levels. Notes are never read.
+local function ScanRoster()
+    if InCombatLockdown() then return end
+    if not GetNumGuildMembers or not GetGuildRosterInfo then return end
+    local guildName = ns.String((ns.Try(GetGuildInfo, "player")))
+    if not guildName then return end
+
+    local members = {}
+    for i = 1, GetNumGuildMembers() or 0 do
+        local name, rankName, rankIndex, level, _, _, _, _, _, _, classFile, _, _, _, _, _, guid = GetGuildRosterInfo(i)
+        if ns.String(name) then
+            members[#members + 1] = {
+                name = name,
+                rankName = ns.String(rankName),
+                rankIndex = ns.Number(rankIndex),
+                level = ns.Number(level),
+                class = ns.String(classFile),
+                guid = ns.String(guid),
+            }
+        end
+    end
+    if #members == 0 then return end
+    lastRosterScan = GetTime()
+    local realm = ns.String(ns.Try(GetNormalizedRealmName)) or ns.String(ns.Try(GetRealmName)) or "Unknown"
+    ns.db.rosters[guildName .. "-" .. realm] = {
+        guild = guildName,
+        realm = realm,
+        scannedAt = ns.UtcNow(),
+        members = members,
+    }
+end
+
+local function OnRosterUpdate()
+    if lastRosterScan and GetTime() - lastRosterScan < ROSTER_MIN_INTERVAL then return end
+    ns.Debounce("roster", ROSTER_DEBOUNCE_SECONDS, function() ns.Try(ScanRoster) end)
+end
+
+--------------------------------------------------------------------------------
+-- Events
+--------------------------------------------------------------------------------
+
+local handlers = {
+    PLAYER_ENTERING_WORLD = OnCharacterChanged,
+    PLAYER_EQUIPMENT_CHANGED = OnCharacterChanged,
+    -- Talent and enchant events wowsims/exporter registers on Forever.
+    PLAYER_TALENT_UPDATE = OnCharacterChanged,
+    TRAIT_CONFIG_UPDATED = OnCharacterChanged,
+    ACTIVE_COMBAT_CONFIG_CHANGED = OnCharacterChanged,
+    ENCHANT_SPELL_COMPLETED = OnCharacterChanged,
+    CHAT_MSG_LOOT = OnLoot,
+    GUILD_ROSTER_UPDATE = OnRosterUpdate,
+}
+
+function handlers.BAG_UPDATE_DELAYED()
+    if IsBankOpen() then ns.Debounce("bank", DEBOUNCE_SECONDS, RunBankScan) end
+    if ns.db.settings.scanBags then OnCharacterChanged() end
+end
+
+function handlers.BANKFRAME_OPENED()
+    bankOpen = true
+    -- Shorter than the usual delay, so a quick visit to the bank still counts.
+    ns.Debounce("bank", 0.5, RunBankScan)
+end
+
+function handlers.BANKFRAME_CLOSED()
+    bankOpen = false
+end
+
+function handlers.PLAYER_REGEN_ENABLED()
+    if bankDeferred then
+        bankDeferred = false
+        ns.Debounce("bank", 0.5, RunBankScan)
+    end
+    if autoDeferred then
+        autoDeferred = false
+        ScheduleUpdate()
+    end
+    if syncDeferred then
+        syncDeferred = false
+        ns.Sync()
+    end
+end
+
+local frame = CreateFrame("Frame")
+
+local function RegisterEventIfValid(event)
+    if C_EventUtils and C_EventUtils.IsEventValid and not C_EventUtils.IsEventValid(event) then return end
+    pcall(frame.RegisterEvent, frame, event)
+end
+
+local function HandleSlash(input)
+    local command = strtrim(input or ""):lower()
+    if command == "" then
+        ns.ToggleWindow()
+    elseif command == "sync" then
+        ns.Sync()
+    elseif command == "export" or command == "bis" or command == "upgrades" or command == "loot"
+        or command == "settings" then
+        ns.OpenWindow(command)
+    else
+        ns.Print("Commands: /raidiq, /raidiq export, /raidiq sync, /raidiq bis, /raidiq upgrades, "
+            .. "/raidiq loot, /raidiq settings")
+    end
+end
+
+local function Start()
+    if not ns.IS_FOREVER then
+        ns.Print("RaidIQ only supports World of Warcraft: Forever. It stays off on this client.")
+        return
+    end
+    ns.InitDB()
+    for event in pairs(handlers) do RegisterEventIfValid(event) end
+    ns.UpdateMinimapButton()
+    SLASH_RAIDIQ1 = "/raidiq"
+    SlashCmdList["RAIDIQ"] = HandleSlash
+end
+
+frame:RegisterEvent("ADDON_LOADED")
+frame:SetScript("OnEvent", function(self, event, ...)
+    if event == "ADDON_LOADED" then
+        if ... == ns.name then
+            self:UnregisterEvent("ADDON_LOADED")
+            Start()
+        end
+        return
+    end
+    local handler = handlers[event]
+    if handler then handler(...) end
+end)

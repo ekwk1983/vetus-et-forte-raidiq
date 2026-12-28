@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raidiq.dev/schemas/raidiq-character.v1.schema.json",
+  "title": "RaidIQ canonical character snapshot, version 1",
+  "description": "Engine-neutral snapshot written by the RaidIQ addon. Adapters turn it into WoWSims and MythicSim input. Unknown fields must be preserved by readers and ignored by adapters.",
+  "type": "object",
+  "required": ["schema", "schemaVersion", "snapshotAt", "addonVersion", "client", "character", "profiles"],
+  "properties": {
+    "schema": { "const": "raidiq.character" },
+    "schemaVersion": { "const": 1 },
+    "snapshotAt": { "type": "string", "format": "date-time", "description": "UTC time the snapshot was taken." },
+    "addonVersion": { "type": "string" },
+    "source": { "enum": ["addon", "manual", "reconstructed"], "description": "addon = written in game; reconstructed = rebuilt from another report, enchant IDs may be inferred." },
+    "client": {
+      "type": "object",
+      "required": ["flavor"],
+      "properties": {
+        "flavor": { "const": "forever" },
+        "version": { "type": "string" },
+        "build": { "type": "string" },
+        "interface": { "type": "integer" },
+        "locale": { "type": "string" }
+      }
+    },
+    "character": {
+      "type": "object",
+      "required": ["name", "realm", "class", "race", "level"],
+      "properties": {
+        "guid": { "type": "string", "description": "UnitGUID, e.g. Player-1234-0ABCDEF0. With realm and region this identifies the character." },
+        "name": { "type": "string" },
+        "realm": { "type": "string" },
+        "region": { "type": "string", "description": "us, eu, kr, tw, cn" },
+        "faction": { "enum": ["Alliance", "Horde", "Neutral"] },
+        "guild": {
+          "type": ["object", "null"],
+          "properties": {
+            "name": { "type": "string" },
+            "rankName": { "type": "string" },
+            "rankIndex": { "type": "integer" }
+          }
+        },
+        "race": {
+          "type": "object", "required": ["name"],
+          "properties": {
+            "id": { "type": "integer", "description": "Client race ID." },
+            "name": { "type": "string", "description": "Sim name: Human, Dwarf, NightElf, Gnome, Orc, Undead, Tauren, Troll, BloodElf, HighOrderSkyborne, WindshaperSkyborne." },
+            "file": { "type": "string", "description": "Client file name, e.g. Scourge." }
+          }
+        },
+        "class": {
+          "type": "object", "required": ["file"],
+          "properties": {
+            "id": { "type": "integer" },
+            "file": { "type": "string", "description": "Upper case client class token, e.g. PALADIN." }
+          }
+        },
+        "level": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "profiles": {
+      "type": "array", "minItems": 1,
+      "description": "One entry per specialization or saved equipment profile. Exactly one has active = true: what the character wears and has talented now.",
+      "items": { "$ref": "#/$defs/profile" }
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "bags": { "type": "array", "items": { "$ref": "#/$defs/ownedItem" } },
+        "bank": { "type": "array", "items": { "$ref": "#/$defs/ownedItem" } },
+        "bankScannedAt": { "type": ["string", "null"], "format": "date-time", "description": "null when the bank has never been opened with the addon loaded." }
+      }
+    },
+    "stats": { "type": "object", "description": "Character sheet numbers as the client reports them, for checking a sim's own stat calculation. Keys are free-form.", "additionalProperties": { "type": "number" } },
+    "knownSpells": { "type": "array", "items": { "type": "integer" } },
+    "professions": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "description": "English name, e.g. Enchanting." },
+          "skillLine": { "type": "integer" },
+          "level": { "type": "integer" },
+          "maxLevel": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "required": ["id", "active", "spec", "talents", "equipment"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "active": { "type": "boolean" },
+        "spec": { "type": "string", "description": "Lower case, e.g. retribution." },
+        "talents": {
+          "type": "object", "required": ["string"],
+          "properties": {
+            "string": { "type": "string", "pattern": "^[0-9]*-[0-9]*-[0-9]*$", "description": "Positional rank digits per tree in WoWSims order, trees joined by '-'." },
+            "points": { "type": "array", "items": { "type": "integer" }, "minItems": 3, "maxItems": 3 },
+            "ranks": {
+              "type": "array",
+              "items": {
+                "type": "object", "required": ["rank"],
+                "properties": {
+                  "tree": { "type": "integer" },
+                  "index": { "type": "integer" },
+                  "definitionId": { "type": "integer" },
+                  "spellId": { "type": "integer" },
+                  "name": { "type": "string" },
+                  "rank": { "type": "integer" },
+                  "maxRank": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "equipment": {
+          "type": "object",
+          "description": "Keys are slot names. A missing key is an empty slot.",
+          "propertyNames": { "enum": ["head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet", "finger1", "finger2", "trinket1", "trinket2", "mainHand", "offHand", "ranged"] },
+          "additionalProperties": { "$ref": "#/$defs/item" }
+        },
+        "sets": {
+          "type": "array",
+          "description": "Item sets as the client reports them for the worn items. The backend recomputes sets from its own item database and reports any difference.",
+          "items": {
+            "type": "object", "required": ["setId", "equipped"],
+            "properties": {
+              "setId": { "type": "integer" },
+              "name": { "type": "string" },
+              "equipped": { "type": "integer" },
+              "itemIds": { "type": "array", "items": { "type": "integer" } }
+            }
+          }
+        }
+      }
+    },
+    "item": {
+      "type": "object", "required": ["itemId"],
+      "properties": {
+        "itemId": { "type": "integer" },
+        "enchantId": { "type": "integer", "description": "Permanent enchant ID from the item link (0 or absent = none)." },
+        "enchantName": { "type": "string", "description": "Only for source = reconstructed, where the ID was looked up by name." },
+        "gems": { "type": "array", "items": { "type": "integer" } },
+        "suffixId": { "type": "integer", "description": "Random suffix or property ID from the item link." },
+        "uniqueId": { "type": "integer" },
+        "modifiers": { "type": "array", "items": { "type": "integer" }, "description": "Bonus IDs and other link modifiers, in link order." },
+        "itemString": { "type": "string", "description": "The raw item:... string from the link, kept so nothing is lost." },
+        "name": { "type": "string" }
+      }
+    },
+    "ownedItem": {
+      "allOf": [ { "$ref": "#/$defs/item" } ],
+      "properties": {
+        "count": { "type": "integer" },
+        "bag": { "type": "integer" },
+        "slot": { "type": "integer" }
+      }
+    }
+  }
+}

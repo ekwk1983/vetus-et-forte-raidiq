@@ -1,0 +1,13 @@
+{
+  "note": "Gear sets published in the WoWSims Forever repository (ui/specs/paladin/retribution/gear_sets). Read with `wowsimcli siml parse -json`. They are guide lists, not results for any one character.",
+  "sourceRevision": "wowsims/forever@3081201d834c",
+  "readOn": "2026-12-28",
+  "lists": [
+    { "id": "wowsims:p1_unsealed_wrath", "label": "WoWSims Phase 1 Unsealed Wrath preset", "talentsPrefix": "050050002-503-05233011201301351",
+      "items": [278488, 279498, 278915, 278446, 278452, 278948, 279503, 278989, 278932, 278459, 278921, 280212, 11815, 22321, 278678, 23203] },
+    { "id": "wowsims:p1_holy_shock", "label": "WoWSims Phase 1 Holy Shock preset",
+      "items": [278488, 279498, 278915, 278412, 278500, 278948, 279503, 278308, 278932, 278459, 278921, 280212, 22321, 270275, 278678, 23203] },
+    { "id": "wowsims:default", "label": "WoWSims pre-raid Unsealed Wrath preset",
+      "items": [12640, 15411, 226969, 272411, 226973, 226970, 226975, 226971, 252606, 226974, 19325, 272406, 22321, 272437, 647, 23203] }
+  ]
+}

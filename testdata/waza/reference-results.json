@@ -1,0 +1,21 @@
+{
+  "note": "Historical results observed on the public sites, quoted from the project brief. For comparison only; never used as an output.",
+  "conditions": "4 minute single target, Judgement of the Crusader and Judgement of Wisdom on the boss",
+  "baseline": { "mythicsim": 956.3, "wowsims": 939.57 },
+  "mythicsimEngine": "MythicSim Rust engine 02a5dd876 (10,000 iterations)",
+  "items": [
+    { "name": "Wyr'raendor, the Rotcleaver", "mythicsim": 3.02, "wowsims": 3.83 },
+    { "name": "Drazhuul, Harvester of Empires", "mythicsim": 2.54, "wowsims": 2.86 },
+    { "name": "Mortal King Legguards", "mythicsim": 1.57, "wowsims": 1.71 },
+    { "name": "Undertow Legplates", "mythicsim": 1.19, "wowsims": 1.31 },
+    { "name": "Thaloruun, Crown of the Wild King", "mythicsim": 1.10, "wowsims": 1.29 },
+    { "name": "Direclaw Greaves", "mythicsim": 0.80, "wowsims": 0.91 },
+    { "name": "Band of Fallen Ambition", "mythicsim": 0.75, "wowsims": 0.69 },
+    { "name": "Armplates of Dominion", "mythicsim": 0.58, "wowsims": 0.66 },
+    { "name": "Pauldrons of Shattered Summits", "mythicsim": -0.51, "wowsims": -0.13 },
+    { "name": "Justice Spaulders", "mythicsim": -1.08, "wowsims": -1.37 },
+    { "name": "Deepburn Mantle", "mythicsim": -1.06, "wowsims": -1.21 },
+    { "name": "Destructive Bindings", "mythicsim": -0.36, "wowsims": -0.68 },
+    { "name": "Worldbreaker Belt", "mythicsim": -0.61, "wowsims": -0.63 }
+  ]
+}
