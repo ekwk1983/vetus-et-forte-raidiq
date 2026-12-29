@@ -51,7 +51,7 @@ Simulations use every core Go is given. On a shared PC set `GOMAXPROCS=6` (or lo
 
 ## In-game results
 
-`bin/raidiq-companion.exe` is a tray program that simulates each character on the player's own PC and feeds the addon, which shows results with `/raidiq upgrades`, `/raidiq bis` and in item tooltips. See [docs/companion.md](docs/companion.md) and [docs/results-file.md](docs/results-file.md).
+`bin/raidiq-companion.exe` is a tray program that simulates each character on the player's own PC and feeds the addon, which shows results with `/raidiq upgrades`, `/raidiq bis` and in item tooltips. See [docs/companion.md](docs/companion.md) and [docs/results-file.md](docs/results-file.md). For how to read the Best in slot page, see [docs/reading-best-in-slot.md](docs/reading-best-in-slot.md).
 
 ## Layout
 
