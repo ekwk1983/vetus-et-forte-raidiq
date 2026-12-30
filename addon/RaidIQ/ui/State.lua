@@ -53,6 +53,27 @@ function UI.When(text)
     return age and (shown .. " (" .. age .. ")") or shown
 end
 
+local MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
+
+---"29 Dec 03:45" in GMT+8 (the guild's time) for a UTC time of the results, or nil when it can't be read.
+function UI.StampGmt8(text)
+    local seconds = IsoSeconds(text)
+    if not seconds then return nil end
+    seconds = seconds + 8 * 3600
+    local days = math.floor(seconds / 86400)
+    local rest = seconds - days * 86400
+    -- Days since 1970 to a calendar date.
+    local z = days + 719468
+    local era = math.floor(z / 146097)
+    local doe = z - era * 146097
+    local yoe = math.floor((doe - math.floor(doe / 1460) + math.floor(doe / 36524) - math.floor(doe / 146096)) / 365)
+    local doy = doe - (365 * yoe + math.floor(yoe / 4) - math.floor(yoe / 100))
+    local mp = math.floor((5 * doy + 2) / 153)
+    local day = doy - math.floor((153 * mp + 2) / 5) + 1
+    local month = mp < 10 and mp + 3 or mp - 9
+    return ("%d %s %02d:%02d"):format(day, MONTHS[month], math.floor(rest / 3600), math.floor(rest % 3600 / 60))
+end
+
 --------------------------------------------------------------------------------
 -- State
 --------------------------------------------------------------------------------

@@ -128,13 +128,19 @@ end
 --------------------------------------------------------------------------------
 
 local function SubmittedCell(row)
+    return row.result and UI.Color(UI.GREEN, "Yes") or UI.Color(UI.RED, "NO")
+end
+
+---When the member's results were last simulated, in GMT+8, and how long ago; orange when older than a week.
+local function UpdatedCell(row)
     local result = row.result
-    if not result then return UI.Color(UI.RED, "NO") end
-    local age = UI.Age(result.computedAt)
-    if not age then return UI.Color(UI.GREEN, "Yes") end
-    age = age:gsub("less than a minute", "1 minute")
-    if UI.AgeSeconds(result.computedAt) > OLD_SECONDS then return UI.Color(UI.ORANGE, "Yes, OLD: " .. age) end
-    return UI.Color(UI.GREEN, "Yes") .. ", " .. age
+    if not result then return "-" end
+    local stamp, age = UI.StampGmt8(result.computedAt), UI.Age(result.computedAt)
+    if not stamp then return UI.Color(UI.ORANGE, "unknown") end
+    local text = stamp
+    if age then text = text .. " (" .. age:gsub("less than a minute", "1 minute"):gsub(" ago$", "") .. ")" end
+    if (UI.AgeSeconds(result.computedAt) or 0) > OLD_SECONDS then return UI.Color(UI.ORANGE, "OLD " .. text) end
+    return text
 end
 
 local function SpecCell(row)
@@ -226,12 +232,13 @@ UI.pages.roster = function(page)
     local hint = UI.CreateText(grid, UI.PAGE_WIDTH - 60)
     hint:SetPoint("TOPLEFT", 14, -34)
     local columns = {
-        { key = "name", label = "Character", width = 120, text = function(row) return row.name end },
-        { key = "rank", label = "Rank", width = 100, text = function(row) return row.rank end },
-        { key = "class", label = "Class", width = 76, text = function(row) return row.class end },
-        { key = "spec", label = "Spec", width = 96, text = SpecCell },
-        { key = "submitted", label = "Submitted", width = 150, text = SubmittedCell },
-        { key = "raidiq", label = "RaidIQ", width = 60, text = RaidIQCell },
+        { key = "name", label = "Character", width = 100, text = function(row) return row.name end },
+        { key = "rank", label = "Rank", width = 80, text = function(row) return row.rank end },
+        { key = "class", label = "Class", width = 62, text = function(row) return row.class end },
+        { key = "spec", label = "Spec", width = 80, text = SpecCell },
+        { key = "submitted", label = "Sent", width = 36, text = SubmittedCell },
+        { key = "updated", label = "Last updated (GMT+8)", width = 176, text = UpdatedCell },
+        { key = "raidiq", label = "RaidIQ", width = 50, text = RaidIQCell },
     }
     local used = 30
     for _, column in ipairs(columns) do used = used + column.width end

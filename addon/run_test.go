@@ -882,6 +882,10 @@ func TestRosterCheck(t *testing.T) {
 		t.Errorf("rows are %q", got)
 	}
 	c.shows("NO", "same as yours", "differs: bbbb2222", "0.3.0", "Retribution", "Combat")
+	// When each member's results were last simulated, in GMT+8.
+	c.shows("Last updated (GMT+8)")
+	c.check(c.eval(`NS.UI.StampGmt8("2026-12-28T19:45:05Z") .. " / " .. NS.UI.StampGmt8("2026-02-28T16:00:00Z") .. " / " .. NS.UI.StampGmt8("2024-02-28T16:05:00Z") .. " / " .. tostring(NS.UI.StampGmt8("x"))`),
+		"29 Dec 03:45 / 1 Mar 00:00 / 29 Feb 00:05 / nil")
 	c.layout("two ranks ticked")
 
 	c.click("[  ] Show only who has not submitted")
