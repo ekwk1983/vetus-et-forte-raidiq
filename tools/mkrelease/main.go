@@ -34,14 +34,15 @@ func main() {
 	keyFile := flag.String("key", "", "file holding the private half of the release key")
 	ws := flag.String("wowsims", "", "WoWSims revision built in")
 	ms := flag.String("mythicsim", "", "MythicSim revision built in")
+	notes := flag.String("notes", "", "text file saying what changed, shown by the companion")
 	flag.Parse()
-	if err := run(*genkey, *dir, *version, *keyFile, *ws, *ms); err != nil {
+	if err := run(*genkey, *dir, *version, *keyFile, *ws, *ms, *notes); err != nil {
 		fmt.Fprintln(os.Stderr, "mkrelease:", err)
 		os.Exit(1)
 	}
 }
 
-func run(genkey, dir, version, keyFile, ws, ms string) error {
+func run(genkey, dir, version, keyFile, ws, ms, notes string) error {
 	if genkey != "" {
 		if _, err := os.Stat(genkey); err == nil {
 			return fmt.Errorf("%s exists already; a new key would lock every installed companion out of updates", genkey)
@@ -78,6 +79,16 @@ func run(genkey, dir, version, keyFile, ws, ms string) error {
 	}
 	if ms != "" {
 		m.Engines["mythicsim"] = ms
+	}
+	if notes != "" {
+		text, err := os.ReadFile(notes)
+		if err != nil {
+			return err
+		}
+		if len(text) > 60000 {
+			text = append(text[:60000], []byte("\n...")...)
+		}
+		m.Notes = strings.TrimSpace(strings.ReplaceAll(string(text), "\r\n", "\n"))
 	}
 	entries, err := os.ReadDir(dir)
 	if err != nil {

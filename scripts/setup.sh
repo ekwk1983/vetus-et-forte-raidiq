@@ -2,9 +2,9 @@
 # Fetches the pinned engines and prepares them for RaidIQ. Run from the repo root.
 # Needs: git, Go 1.27+. The MythicSim engine also needs Rust 1.100.1 (optional).
 set -euo pipefail
-WOWSIMS_REV=f9b04ca8d9530e7becf244c803d5d301c684ba6a # short form is what reports show
-WOWSIMS_SHORT=f9b04ca8d953
-MYTHIC_REV=6015392c959a49aa58511789a14aaa20ead7cc26
+WOWSIMS_REV=e1c20d155a2fde6d464bc6ec6a6201cea15168b6 # short form is what reports show
+WOWSIMS_SHORT=e1c20d155a2f
+MYTHIC_REV=f4e200697e54dcaa82abfe834b37398d552cf0bb
 export DO_NOT_TRACK=1          # the WoWSims CLI sends telemetry unless this is set
 export GOFLAGS="${GOFLAGS:--p=4}"  # keep the build off most cores
 

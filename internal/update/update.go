@@ -50,6 +50,8 @@ type Manifest struct {
 	Tag     string            `json:"tag"`
 	Engines map[string]string `json:"engines,omitempty"`
 	Files   []File            `json:"files"`
+	// Notes says what changed, for people: RaidIQ's own changes and each engine's change list.
+	Notes string `json:"notes,omitempty"`
 }
 
 var (

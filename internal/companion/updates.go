@@ -26,6 +26,8 @@ type updateState struct {
 
 	release  *update.Manifest // a published build newer than this one, signed with the release key
 	updating bool             // a self-update is being downloaded or put in place
+	notesFor string           // the newest published version, and what its release says changed
+	notes    string
 }
 
 const updateEvery = 6 * time.Hour
@@ -119,6 +121,7 @@ func (s *Service) checkRelease(ctx context.Context) {
 	}
 	s.mu.Lock()
 	tell := false
+	s.upd.notesFor, s.upd.notes = m.Version, m.Notes
 	if newer(m.Version, Version) {
 		s.upd.release = &m
 		tell = s.upd.told != m.Version
@@ -133,6 +136,13 @@ func (s *Service) checkRelease(ctx context.Context) {
 		}
 		s.notify("RaidIQ "+m.Version+" is ready", "Open the RaidIQ companion and press UPDATE NOW.")
 	}
+}
+
+// ReleaseNotes is what the newest published release says changed, and its version; "" before the first check.
+func (s *Service) ReleaseNotes() (version, text string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.upd.notesFor, s.upd.notes
 }
 
 // UpdateReady is the version of a newer published build that the companion can install by itself, or "".

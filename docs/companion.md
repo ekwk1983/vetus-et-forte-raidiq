@@ -150,9 +150,10 @@ receives a plain request for a public page.
 ### Publishing a new build
 
 1. Update the engines if wanted (`git pull` in `engines/wowsims-forever` and `engines/mythicsim-engine`, rebuild the
-   MythicSim engine with `scripts/setup.sh`).
-2. Raise `Version` in `internal/companion/companion.go` and `cmd/raidiq-setup/main.go`.
-3. Run `bash scripts/build-installer.sh` and post `bin/RaidIQ-Setup.exe` to the guild.
+   MythicSim engine and the templates as `scripts/setup.sh` does), and run the tests.
+2. Raise the version everywhere it is written (see "Publishing a release" under "Updating itself").
+3. Run `bash scripts/build-installer.sh` (the installer, for new members) and `bash scripts/publish-release.sh`
+   (the files installed companions update themselves from).
 4. Type the new version into "Newest RaidIQ version" in the sheet's `Config` tab.
 
 ## Published best-in-slot lists

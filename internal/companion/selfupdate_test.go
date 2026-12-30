@@ -20,7 +20,7 @@ import (
 func releaseOf(t *testing.T, version string, files map[string]string) *update.Source {
 	t.Helper()
 	pub, priv, _ := ed25519.GenerateKey(nil)
-	m := update.Manifest{Version: version, Tag: "v" + version}
+	m := update.Manifest{Version: version, Tag: "v" + version, Notes: "WoWSims\n- a change"}
 	served := map[string][]byte{}
 	for name, body := range files {
 		sum := sha256.Sum256([]byte(body))
@@ -62,6 +62,9 @@ func TestSelfUpdate(t *testing.T) {
 	}
 	if text, outdated := s.UpdateStatus(); !outdated || !strings.Contains(text, "Version 99.0.0 is ready: press UPDATE NOW") {
 		t.Errorf("status: %q %v", text, outdated)
+	}
+	if v, text := s.ReleaseNotes(); v != "99.0.0" || !strings.Contains(text, "- a change") {
+		t.Errorf("release notes: %q %q", v, text)
 	}
 	if len(notes) != 1 || !strings.Contains(notes[0], "UPDATE NOW") {
 		t.Errorf("notifications: %v", notes)
