@@ -23,6 +23,7 @@ RaidIQ_Results = {
   schema = 1,
   generatedAt = "2026-12-28T10:00:00Z",
   companionVersion = "0.1.0",
+  engineVersions = { wowsims = "f9b04ca8d953", mythicsim = "6015392c959a" }, -- the engines built into that companion; officers compare raiders with these
   characters = {
     ["Player-1234-0ABCDEF0"] = { ... },   -- same key as RaidIQDB.characters (ns.CharacterKey())
   },

@@ -172,3 +172,36 @@ other specs simply carry no published mark until the lists can be read.
 A changed list changes the "published BiS candidate" mark at the next simulation; it does not by itself start one.
 
 `go run -tags with_db ./tools/bischeck` reads the lists for every class and spec and prints what each source gives.
+
+## Updating itself
+
+The companion looks for a newer published RaidIQ when it starts and every six hours: a signed list of files on the
+project's GitHub releases. Nothing about the user is sent.
+
+When a newer version is published:
+
+- The green **Simulate now** button is replaced by a red **UPDATE NOW** button, and the banner says so. Nothing is
+  simulated on a version that is out of date, so the whole guild stays on the same engines. A run that is already in
+  progress finishes first.
+- **UPDATE NOW** downloads the files, checks each against the signed list, swaps them in the install folder and
+  restarts the companion. The window is never brought to the front. If anything fails, nothing is changed.
+- The addon travels inside the companion. After an update the new addon files are copied into the game folder, and
+  the companion says when the game needs a restart to load them.
+- `raidiq-companion.exe -update-now` does the same without a window, then exits.
+
+What is trusted: only a release list signed with the release key, whose public half is built into the program
+(`internal/update/pubkey.go`), and only files whose size and SHA-256 match that list. The files are not signed for
+Windows, so some antivirus programs may question a program that replaces itself.
+
+### Publishing a release (the builder)
+
+1. Raise the version in `internal/companion/companion.go`, `cmd/raidiq-setup/main.go`, the two addon `.toc` files,
+   `addon/RaidIQ/Core.lua` and `assets/*.rc`, `assets/app.manifest`. A release with the same version is not seen as
+   newer.
+2. `scripts/publish-release.sh` builds the companion without any guild invite, copies the MythicSim engine, writes
+   and signs `raidiq-update.json`, and uploads everything as release `v<version>` with the GitHub command line
+   program. `--no-upload` stops before the upload and leaves the files in `out/release/<version>`.
+3. `scripts/build-installer.sh` builds the installer of the same version for new members.
+
+The release key is `update-key.local.txt` at the top of the repository (never committed). Keep a copy somewhere
+safe: without it no installed companion accepts another update, and everyone would need a new installer.

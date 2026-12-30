@@ -22,6 +22,7 @@ import (
 	"raidiq/internal/companion"
 	"raidiq/internal/engine/mythicsim"
 	"raidiq/internal/engine/wowsims"
+	"raidiq/internal/update"
 )
 
 var (
@@ -47,8 +48,10 @@ func main() {
 	hidden := flag.Bool("hidden", false, "start without showing the window (tray icon only)")
 	badgeTest := flag.Bool("badge-test", false, "show the progress badge with sample text for 20 seconds, then exit")
 	notifyTest := flag.Bool("notify-test", false, "show a sample notification, then exit")
+	afterUpdate := flag.Bool("after-update", false, "started by a self-update: wait for the old program to end, then finish the update")
+	updateNow := flag.Bool("update-now", false, "look for a newer RaidIQ, install it if there is one, then exit (no window)")
 	flag.Parse()
-	headless := *once || *install
+	headless := *once || *install || *updateNow
 
 	_ = os.MkdirAll(*data, 0o755)
 	if logFile, err := os.OpenFile(filepath.Join(*data, "companion.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644); err == nil {
@@ -66,7 +69,13 @@ func main() {
 	if !headless && !*notifyTest && !*badgeTest {
 		// One companion at a time: a second start just shows the first one's window.
 		name, _ := windows.UTF16PtrFromString("Local\\RaidIQCompanionSingleInstance")
-		if _, err := windows.CreateMutex(nil, false, name); err == windows.ERROR_ALREADY_EXISTS {
+		_, err := windows.CreateMutex(nil, false, name)
+		// After a self-update the old program is still closing: give it a moment.
+		for i := 0; *afterUpdate && err == windows.ERROR_ALREADY_EXISTS && i < 120; i++ {
+			time.Sleep(250 * time.Millisecond)
+			_, err = windows.CreateMutex(nil, false, name)
+		}
+		if err == windows.ERROR_ALREADY_EXISTS {
 			if !showExisting() {
 				messageBox("RaidIQ companion is already running. Look for its icon in the system tray, next to the clock.", false)
 			}
@@ -78,10 +87,16 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
+	if g := cfg.Guild.WithBuiltInInvite(); g != cfg.Guild {
+		// Saved, so that a later self-update, whose files are public and carry no invite, stays joined.
+		cfg.Guild = g
+		if err := companion.SaveConfig(filepath.Join(*data, "config.json"), cfg); err != nil {
+			log.Printf("the guild invite could not be saved: %v", err)
+		}
+	}
 	if *wow != "" {
 		cfg.WowDir = *wow
 	}
-	cfg.Guild = cfg.Guild.WithBuiltInInvite()
 	presetRoot := *root
 	if presetRoot == "" {
 		if err := companion.ExtractPresets(*data); err != nil {
@@ -96,6 +111,7 @@ func main() {
 	var onStatus func(string)
 	svc := &companion.Service{Root: presetRoot, DataDir: *data, Cfg: cfg, GameRunning: companion.GameRunning, Log: log.Printf,
 		EngineDirs: []string{exeDir, filepath.Dir(exeDir)},
+		InstallDir: exeDir, Updates: updateSource(),
 		EngineSources: []companion.EngineSource{
 			{Name: "WoWSims", Repo: "wowsims/forever", Branch: "master", Pinned: func() string { return wowsims.Version }},
 			{Name: "MythicSim", Repo: "sage3648/mythicsim-forever-engine", Branch: "main", Pinned: func() string { return mythicsim.Rev }},
@@ -116,10 +132,39 @@ func main() {
 		fmt.Println("addon installed in", filepath.Join(cfg.WowDir, "Interface", "AddOns"))
 		return
 	}
+	if *updateNow {
+		svc.CheckUpdates(context.Background(), true)
+		if svc.UpdateReady() == "" {
+			fmt.Println("RaidIQ", companion.Version, "is the newest published version; nothing to do")
+			return
+		}
+		version, err := svc.SelfUpdate(context.Background(), nil)
+		if err != nil {
+			fail(err)
+		}
+		fmt.Println("RaidIQ", version, "is installed in", exeDir, "- start RaidIQ again to use it")
+		return
+	}
 	if err := svc.Init(); err != nil {
 		fail(err)
 	}
 	log.Printf("started; game folder %q; MythicSim engine found: %v", cfg.WowDir, svc.MythicSimAvailable())
+	if !headless {
+		// What an earlier self-update left behind. The old program may need a moment to let go of its file.
+		go func() {
+			time.Sleep(5 * time.Second)
+			update.Cleanup(exeDir)
+		}()
+	}
+	updatedAddon := false
+	if *afterUpdate && svc.AddonInstalled() {
+		// The addon travels inside the program: a new program brings the addon that belongs to it.
+		if err := svc.InstallAddon(); err != nil {
+			log.Printf("update: the addon could not be refreshed: %v", err)
+		} else {
+			updatedAddon = true
+		}
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -138,6 +183,8 @@ func main() {
 	syncKick := make(chan bool, 1)
 	idle := func() {
 		switch {
+		case svc.UpdateReady() != "":
+			svc.Status("RaidIQ " + svc.UpdateReady() + " is ready. Press UPDATE NOW; simulating is off until then.")
 		case cfg.WowDir == "":
 			svc.Status("Game folder not found. Set wowDir in config.json (Settings folder).")
 		case !svc.AddonInstalled():
@@ -189,14 +236,14 @@ func main() {
 			busyMu.Lock()
 			pendingNames = names
 			busyMu.Unlock()
-			want := cfg.AutoSimulate && len(names) > 0
+			want := cfg.AutoSimulate && len(names) > 0 && svc.UpdateReady() == ""
 			if !want {
 				_ = svc.Refresh(ctx)
 				select {
 				case <-ctx.Done():
 					return
 				case <-kick:
-					want = true
+					want = svc.UpdateReady() == "" // nothing is simulated on a build that is out of date
 				case <-time.After(3 * time.Second):
 				}
 			}
@@ -232,6 +279,37 @@ func main() {
 		cancel()
 		systray.Quit()
 	}
+	// selfUpdate downloads the newer build, swaps the files and starts the new program in place of this one.
+	selfUpdate := func() {
+		version, err := svc.SelfUpdate(ctx, func(p int) {
+			win.SetButton(simUpdating, fmt.Sprintf("Updating... %d%%", p))
+			svc.Status(fmt.Sprintf("Downloading the new RaidIQ: %d%%", p))
+		})
+		if err != nil {
+			log.Printf("update failed: %v", err)
+			svc.Status("Update failed, nothing was changed: " + err.Error())
+			return
+		}
+		svc.Status("RaidIQ " + version + " is in place. Restarting...")
+		args := []string{"-after-update"}
+		for _, a := range os.Args[1:] {
+			if a != "-after-update" && a != "--after-update" {
+				args = append(args, a)
+			}
+		}
+		if !win.Visible() {
+			args = append(args, "-hidden")
+		}
+		cmd := exec.Command(exe, args...)
+		cmd.Dir = exeDir
+		if err := cmd.Start(); err != nil {
+			log.Printf("update: the new program could not be started: %v", err)
+			svc.Status("Updated, but the new RaidIQ could not be started. Start RaidIQ again from the Start menu.")
+			return
+		}
+		_ = cmd.Process.Release()
+		quit()
+	}
 	command := func(id int) {
 		switch id {
 		case cmdCheck: // the Simulate now / Stop button
@@ -243,6 +321,10 @@ func main() {
 					svc.Status("Stopping after the simulation in progress...")
 					stop()
 				}
+			} else if svc.Updating() {
+				// the download is under way
+			} else if svc.UpdateReady() != "" {
+				go selfUpdate()
 			} else {
 				select {
 				case kick <- true:
@@ -395,8 +477,18 @@ func main() {
 		default:
 			win.Set(5, "written "+in.ResultsAt.Format("2 Jan 15:04:05")+", loaded by the game")
 		}
-		win.SetSimulate(running.Load())
+		switch {
+		case running.Load():
+			win.SetButton(simStop, "")
+		case svc.Updating():
+			// the progress text is set by the download
+		case svc.UpdateReady() != "":
+			win.SetButton(simUpdate, "")
+		default:
+			win.SetButton(simSimulate, "")
+		}
 		in.NewVersion = outdated
+		in.SelfUpdate, in.Updating = svc.UpdateReady() != "", svc.Updating()
 		kind, text, reload := nextStep(in)
 		win.SetBanner(kind, text)
 		// The prompt over the game stays for five minutes at most; the window keeps saying it.
@@ -437,6 +529,16 @@ func main() {
 		mu.Unlock()
 		go loop()
 		go guildLoop()
+		if *afterUpdate {
+			switch {
+			case updatedAddon && companion.GameRunning():
+				svc.Status("Updated to RaidIQ " + companion.Version + ". Restart the game to load the new addon, then press Simulate now.")
+			case updatedAddon:
+				svc.Status("Updated to RaidIQ " + companion.Version + ". The addon is updated too. Press Simulate now.")
+			default:
+				svc.Status("Updated to RaidIQ " + companion.Version + ".")
+			}
+		}
 		go func() {
 			for {
 				refresh()
@@ -465,4 +567,15 @@ func main() {
 			}
 		}()
 	}, func() {})
+}
+
+// updateSource is where newer builds are read from. RAIDIQ_UPDATE_URL points
+// it at another place for testing; the files must still be signed with the
+// release key, so it cannot be used to install anything else.
+func updateSource() *update.Source {
+	key := update.ParsePublicKey(update.PublicKey)
+	if key == nil {
+		return nil
+	}
+	return &update.Source{Base: os.Getenv("RAIDIQ_UPDATE_URL"), PublicKey: key}
 }

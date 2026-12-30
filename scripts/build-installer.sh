@@ -33,7 +33,7 @@ else
   echo "guild: no guild-invite.local.txt, members paste their invite"
 fi
 
-go build -tags with_db -ldflags "-H windowsgui -s -w $INVITE_FLAG -X raidiq/internal/engine/wowsims.Version=$WS_REV -X raidiq/internal/engine/mythicsim.Rev=$MS_REV" -o "$P/raidiq-companion.exe" ./cmd/raidiq-companion
+go build -trimpath -tags with_db -ldflags "-H windowsgui -s -w $INVITE_FLAG -X raidiq/internal/engine/wowsims.Version=$WS_REV -X raidiq/internal/engine/mythicsim.Rev=$MS_REV" -o "$P/raidiq-companion.exe" ./cmd/raidiq-companion
 ENGINE=engines/mythicsim-engine/target/release/forever-engine.exe
 if [ -f "$ENGINE" ]; then cp "$ENGINE" "$P/"; else echo "warning: no MythicSim engine; the installed companion will use WoWSims only" >&2; fi
 {
@@ -46,5 +46,5 @@ if [ -f "$ENGINE" ]; then cp "$ENGINE" "$P/"; else echo "warning: no MythicSim e
   cat engines/mythicsim-engine/LICENSE
 } > "$P/THIRD-PARTY-NOTICES.txt"
 
-go build -ldflags "-H windowsgui -s -w" -o bin/RaidIQ-Setup.exe ./cmd/raidiq-setup
+go build -trimpath -ldflags "-H windowsgui -s -w" -o bin/RaidIQ-Setup.exe ./cmd/raidiq-setup
 ls -la bin/RaidIQ-Setup.exe
