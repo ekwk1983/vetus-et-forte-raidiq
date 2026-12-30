@@ -99,8 +99,9 @@ The **Roster check** page (`/raidiq roster`) lists the guild's members by rank b
 
 1. Tick the ranks that count, for example Raider, Trial and Officer. The choice is remembered.
 2. The line above the list says how many of them have submitted. Members who have not are listed first, in red.
-3. For each member who submitted it shows the spec, how old the results are (older than 7 days is marked OLD), the
-   RaidIQ version and whether their engines are the same as yours.
+3. For each member who submitted it shows the spec, when the results were last simulated in GMT+8 and how long ago
+   (older than 7 days is marked OLD), the RaidIQ version they were made with and whether their engines are the same
+   as yours.
 4. **Show only who has not submitted** leaves just the names to chase.
 
 The roster is read from the game by the addon (names, ranks, classes and levels; notes are never read) and refreshes
