@@ -155,6 +155,10 @@ receives a plain request for a public page.
 3. Run `bash scripts/build-installer.sh` (the installer, for new members) and `bash scripts/publish-release.sh`
    (the files installed companions update themselves from).
 4. Type the new version into "Newest RaidIQ version" in the sheet's `Config` tab.
+5. To offer the guild installer as a public download, run `python scripts/pack-installer.py` (needs `pip install
+   py7zr`) and add `out/release/RaidIQ-Setup-<version>.7z` to the release with the two SHA-256 values it prints.
+   The installer carries the guild invite, so it is only ever published inside this encrypted archive; the
+   password is in `archive-password.local.txt`, which is never committed, and goes to the guild privately.
 
 ## Published best-in-slot lists
 
