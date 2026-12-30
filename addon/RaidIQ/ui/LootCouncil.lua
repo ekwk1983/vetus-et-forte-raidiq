@@ -217,38 +217,75 @@ local function Versions(member)
     return companion, engines
 end
 
----This officer's own versions, to compare the others with.
+---This officer's own versions, to compare the others with: the engines built into their companion, which the
+---companion writes into the results file, or else the engines their own character was simulated with.
 local function OwnVersions()
     local data = ns.List(RaidIQ_Results)
-    local own = ns.Results()
-    local _, engines = Versions(own or {})
+    local engines = {}
+    for id, version in pairs(ns.List(data.engineVersions)) do
+        if type(id) == "string" and ns.String(version) then engines[id] = ns.String(version) end
+    end
+    if next(engines) == nil then
+        local _, simulated = Versions(ns.Results() or {})
+        engines = simulated
+    end
     return ns.String(data.companionVersion), engines
 end
 
----Orange when it differs from the officer's own build: such results may not be comparable.
-local function VersionCell(row)
-    local version = Versions(row.member)
-    if not version then return UI.Color(UI.ORANGE, "unknown") end
-    local own = OwnVersions()
-    if own and version ~= own then return UI.Color(UI.ORANGE, version .. " (differs)") end
-    return version
+---A short form of an engine version: the first eight characters of its revision.
+local function ShortRevision(version)
+    return (version:match("git%-(%x+)") or version):sub(1, 8)
 end
 
----One line for the detail text: every version, with what differs from the officer's own named.
+---Whether a raider's engines are the ones this officer's own results were made with. The RaidIQ version is not
+---compared: what changes the figures is the engine code, and a new build is a new engine.
+---Returns nil when the raider's engines are unknown, else whether they differ, and a short text of them.
+local function CompareEngines(member)
+    local _, engines = Versions(member)
+    local _, own = OwnVersions()
+    local ids = {}
+    for id in pairs(engines) do ids[#ids + 1] = id end
+    if #ids == 0 then return nil end
+    table.sort(ids, function(a, b) return a > b end) -- WoWSims before MythicSim
+    local parts, differs, compared = {}, false, false
+    for _, id in ipairs(ids) do
+        parts[#parts + 1] = ShortRevision(engines[id])
+        if own[id] then
+            compared = true
+            if ShortRevision(own[id]) ~= ShortRevision(engines[id]) then differs = true end
+        end
+    end
+    return differs, table.concat(parts, " "), compared
+end
+
+---Orange when the engines differ from the officer's own: such results may not be comparable.
+local function VersionCell(row)
+    local differs, text, compared = CompareEngines(row.member)
+    if differs == nil then return UI.Color(UI.ORANGE, "unknown") end
+    if differs then return UI.Color(UI.ORANGE, "differs") end
+    if compared then return "same as yours" end
+    return text
+end
+
+---One line for the detail text: every version, with a warning when the engines differ from the officer's own.
 local function VersionLine(member)
     local version, engines = Versions(member)
-    local own, ownEngines = OwnVersions()
     local parts = { "RaidIQ " .. (version or "version unknown") }
-    local differs = version == nil or (own ~= nil and version ~= own)
     for id, v in pairs(engines) do
         parts[#parts + 1] = ns.EngineName({ id = id }) .. " " .. v
-        if ownEngines[id] and ownEngines[id] ~= v then differs = true end
     end
     table.sort(parts)
     local line = "Made with: " .. table.concat(parts, ", ")
-    if differs then
-        line = line .. ". " .. UI.Color(UI.ORANGE, "DIFFERS from your versions" .. (own and (" (RaidIQ " .. own .. ")") or "")
-            .. ": figures may not be comparable")
+    local differs = CompareEngines(member)
+    if differs == nil then
+        line = line .. ". " .. UI.Color(UI.ORANGE, "Engine versions unknown: figures may not be comparable")
+    elseif differs then
+        local _, own = OwnVersions()
+        local mine = {}
+        for id, v in pairs(own) do mine[#mine + 1] = ns.EngineName({ id = id }) .. " " .. ShortRevision(v) end
+        table.sort(mine)
+        line = line .. ". " .. UI.Color(UI.ORANGE, "DIFFERS from your engines (" .. table.concat(mine, ", ")
+            .. "): figures may not be comparable")
     end
     return line
 end
@@ -437,7 +474,7 @@ UI.pages.loot = function(page)
             text = Split("costPct") }
         columns[#columns + 1] = { key = "verdict", label = "Verdict", width = 104, text = VerdictCell }
         columns[#columns + 1] = { key = "age", label = "Age", width = 62, ascending = true, sortable = true, text = AgeCell }
-        columns[#columns + 1] = { key = "version", label = "Version", width = 86, text = VersionCell }
+        columns[#columns + 1] = { key = "version", label = "Engines", width = 86, text = VersionCell }
         local used = 30
         for _, column in ipairs(columns) do used = used + column.width end
         columns[#columns + 1] = { key = "note", label = "Note", width = UI.PAGE_WIDTH - used, text = NoteCell }

@@ -107,7 +107,8 @@ type statusWindow struct {
 	th                       *theme
 	gold, dim                map[uintptr]bool   // label statics and quiet statics; written only while the window is built
 	labels                   map[uintptr]string // button texts, fixed when the window is built
-	simRunning               bool
+	simMode                  int                // simSimulate, simStop, simUpdate or simUpdating
+	simText                  string             // the button text while updating
 	onCommand                func(id int)
 	mu                       sync.Mutex
 	last                     []string
@@ -184,7 +185,7 @@ func (w *statusWindow) create() {
 	wc.Size = uint32(unsafe.Sizeof(wc))
 	pRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc)))
 
-	const clientW, clientH = 800, 492
+	const clientW, clientH = 800, 498
 	style := uintptr(wsOverlapped | wsCaption | wsSysMenu | wsMinimizeBox | 0x02000000) // WS_CLIPCHILDREN: the window never paints over its controls
 	rect := [4]int32{0, 0, int32(px(clientW)), int32(px(clientH))}
 	pAdjustWindowRect.Call(uintptr(unsafe.Pointer(&rect)), style, 0, 0)
@@ -251,8 +252,8 @@ func (w *statusWindow) create() {
 		return h
 	}
 	// Owner-drawn (BS_OWNERDRAW) so it can be green for Simulate now and red for Stop.
-	w.sim = child("BUTTON", "Simulate now", wsTabStop|0xB, x, y, 150, 30, cmdCheck, bold)
-	x += 150 + 8
+	w.sim = child("BUTTON", "Simulate now", wsTabStop|0xB, x, y, 210, 34, cmdCheck, bold)
+	x += 210 + 8
 	w.boldFont = bold
 	button("Sync guild now", 124, cmdPause)
 	button("Settings folder", 118, cmdFolder)
@@ -325,17 +326,31 @@ func (w *statusWindow) Set(row int, text string) {
 	}
 }
 
+// What the main button is at the moment.
+const (
+	simSimulate = iota // green "Simulate now"
+	simStop            // red "Stop", while a run is in progress
+	simUpdate          // red "UPDATE NOW": a newer RaidIQ is published and nothing is simulated until it is installed
+	simUpdating        // grey, the update is being downloaded; text is the progress
+)
+
 // SetSimulate turns the main button into a green "Simulate now" or, while a run is in progress, a red "Stop".
 func (w *statusWindow) SetSimulate(running bool) {
+	if running {
+		w.SetButton(simStop, "")
+	} else {
+		w.SetButton(simSimulate, "")
+	}
+}
+
+// SetButton sets what the main button is; text is used while updating.
+func (w *statusWindow) SetButton(mode int, text string) {
 	w.mu.Lock()
-	changed := w.simRunning != running
-	w.simRunning = running
+	changed := w.simMode != mode || w.simText != text
+	w.simMode, w.simText = mode, text
 	w.mu.Unlock()
 	if changed {
-		label := "Simulate now"
-		if running {
-			label = "Stop"
-		}
+		label := [...]string{"Simulate now", "Stop", "UPDATE NOW", text}[mode]
 		pSetWindowText.Call(w.sim, uintptr(unsafe.Pointer(utf16(label))))
 		pInvalidateRect.Call(w.sim, 0, 1)
 	}
@@ -349,19 +364,30 @@ type drawItem struct {
 	ItemData                                      uintptr
 }
 
-// drawSimulate paints the Simulate now / Stop button: green or red, white bold text, darker while pressed.
+// drawSimulate paints the main button: green Simulate now, red Stop, red UPDATE NOW or grey progress; white bold text, darker while pressed.
 func (w *statusWindow) drawSimulate(d *drawItem) {
 	w.mu.Lock()
-	running := w.simRunning
+	mode, text := w.simMode, w.simText
 	w.mu.Unlock()
-	label, c := "▶  Simulate now", rgb(0, 122, 58)
-	if running {
+	pressed := d.ItemState&1 != 0 // ODS_SELECTED
+	var label string
+	var c uintptr
+	switch mode {
+	case simStop:
 		label, c = "■  Stop", rgb(188, 36, 36)
-	}
-	if d.ItemState&1 != 0 { // ODS_SELECTED
-		if running {
+		if pressed {
 			c = rgb(150, 25, 25)
-		} else {
+		}
+	case simUpdate:
+		label, c = "⬇  UPDATE NOW", rgb(214, 24, 24)
+		if pressed {
+			c = rgb(160, 14, 14)
+		}
+	case simUpdating:
+		label, c = text, rgb(96, 96, 104)
+	default:
+		label, c = "▶  Simulate now", rgb(0, 122, 58)
+		if pressed {
 			c = rgb(0, 105, 48)
 		}
 	}
@@ -382,6 +408,12 @@ func (w *statusWindow) Show() {
 }
 
 func (w *statusWindow) Hide() { pShowWindow.Call(w.hwnd, swHide) }
+
+// Visible says whether the window is on screen.
+func (w *statusWindow) Visible() bool {
+	v, _, _ := user32.NewProc("IsWindowVisible").Call(w.hwnd)
+	return v != 0
+}
 
 // SetProgress moves the bar; a negative value empties it.
 func (w *statusWindow) SetProgress(percent int) {

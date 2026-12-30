@@ -26,6 +26,9 @@ func TestNextStep(t *testing.T) {
 		{"addon missing", mod(func(i *stepInput) { i.AddonInstalled = false }), "action", "Install addon", false},
 		{"no game folder", mod(func(i *stepInput) { i.WowFound = false }), "problem", "game folder", false},
 		{"snapshot waiting", mod(func(i *stepInput) { i.Pending = true }), "action", "Simulate now", false},
+		{"update ready", mod(func(i *stepInput) { i.SelfUpdate, i.Pending = true, true }), "problem", "UPDATE NOW", false},
+		{"update ready while simulating", mod(func(i *stepInput) { i.SelfUpdate, i.Busy = true, true; i.ResultsAt = t0.Add(-time.Hour) }), "working", "keep playing", false},
+		{"updating", mod(func(i *stepInput) { i.SelfUpdate, i.Updating = true, true }), "working", "UPDATING", false},
 		{"paused", mod(func(i *stepInput) { i.Paused = true }), "action", "PAUSED", false},
 	} {
 		kind, text, reload := nextStep(c.in)

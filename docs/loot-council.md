@@ -85,3 +85,10 @@ Officers put the officer code in `officerCode` (the raider code can then be left
 
 An invite is the sheet's address and a code, packed into one line. Treat it like a password: anyone who has the
 invite, raider or officer, can read the guild's results. It is not encrypted, only encoded.
+
+## The Engines column
+
+Each raider's row says whether their results were made with the same simulation engines as the officer's own
+companion: `same as yours`, `differs` (orange) or `unknown`. The RaidIQ version is shown in the detail text but is not
+compared: what changes the figures is the engine code. Click a raider to see the full versions. A raider who shows
+`differs` should press UPDATE NOW in their companion and simulate again.

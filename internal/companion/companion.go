@@ -31,10 +31,11 @@ import (
 	"raidiq/internal/preset"
 	"raidiq/internal/recommend"
 	"raidiq/internal/snapshot"
+	"raidiq/internal/update"
 	"raidiq/presets"
 )
 
-const Version = "0.3.0"
+const Version = "0.4.0"
 
 type Config struct {
 	// WowDir is the game flavour folder, for example D:\Games\World of Warcraft\_forever_.
@@ -146,6 +147,10 @@ type Service struct {
 	guildLine string // for GuildStatus; guarded by mu
 	sims      *simCache
 	upd       updateState
+	// Updates is where newer builds of RaidIQ are published; nil turns the self-update off.
+	Updates *update.Source
+	// InstallDir is the folder of the running program, where a self-update puts the new files.
+	InstallDir string
 	// EngineSources is where the built-in engines are published, for the officers' update check.
 	EngineSources []EngineSource
 	dataMu        sync.Mutex // guards state, guild and the results file; never held across a network call
@@ -261,6 +266,16 @@ func (s *Service) writeResultsLocked() error {
 	}
 	doc := map[string]any{
 		"schema": 1, "generatedAt": time.Now().UTC().Format(time.RFC3339), "companionVersion": Version, "characters": chars,
+	}
+	// The engines built into this companion, so officers can compare every raider's results with their own build.
+	built := map[string]any{}
+	for id, rev := range map[string]string{"wowsims": wowsims.Version, "mythicsim": mythicsim.Rev} {
+		if rev != "" && rev != "dev" {
+			built[id] = rev
+		}
+	}
+	if len(built) > 0 {
+		doc["engineVersions"] = built
 	}
 	if g := s.guildTable(); g != nil {
 		doc["guild"] = g

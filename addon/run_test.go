@@ -180,7 +180,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 		"loot":     {"No guild results yet", "Join guild", "/reload", "RaidIQ never hands out loot."},
 		"export":   {"raidiq.character", "Ctrl+C", "> RaidIQ"},
 		"settings": {"[x] Show results in item tooltips", "[x] Show the minimap button", "Window scale: 100%", "Show at first: Upgrades only", "Reset window position"},
-		"about": {"RaidIQ addon 0.3.0", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
+		"about": {"RaidIQ addon 0.4.0", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
 			"Not simulated: 17", "Status sentence from the companion.", "THIRD_PARTY.md", "MIT"},
 		"help": {"How to use RaidIQ", "1. Start the RaidIQ companion", "Reading a result", "/raidiq sync"},
 	}
@@ -775,20 +775,27 @@ func TestTextSizeButtons(t *testing.T) {
 	c.check(c.eval(`tostring(RaidIQFrame:GetScale()) .. " " .. tostring(RaidIQDB.settings.windowScale)`), "1.05 1.05")
 }
 
-// Officers see which RaidIQ and engine versions each raider's results were made with.
+// Officers see whether each raider's results were made with the same engines as their own. The RaidIQ version
+// is shown but not compared: the engine code is what changes the figures.
 func TestLootCouncilShowsVersions(t *testing.T) {
-	c := start(t, guild, `RaidIQ_Results.companionVersion = "0.3.0"
+	c := start(t, guild, `RaidIQ_Results.companionVersion = "0.4.0"
+		RaidIQ_Results.engineVersions = { wowsims = "aaaa1111bbbb", mythicsim = "cccc2222dddd" }
 		for _, m in ipairs(RaidIQ_Results.guild.members) do
-			if m.name == "Waza" then m.engines = { { id = "wowsims", name = "WoWSims", version = "aaaa1111", companion = "0.3.0" } } end
-			if m.name == "Brakk" then m.engines = { { id = "wowsims", name = "WoWSims", version = "bbbb2222", companion = "0.1.0" } } end
+			if m.name == "Waza" then m.engines = { { id = "wowsims", name = "WoWSims", version = "aaaa1111bbbb", companion = "0.1.0" },
+				{ id = "mythicsim", name = "MythicSim", version = "forever-rust-prototype-0.1.0 source-ffff git-cccc2222dddd", companion = "0.1.0" } } end
+			if m.name == "Brakk" then m.engines = { { id = "wowsims", name = "WoWSims", version = "bbbb2222cccc", companion = "0.4.0" } } end
 		end`)
 	c.slash("loot")
 	c.click("Test Helm")
-	c.check(c.raider("Waza-Wuwu"), "| 0.3.0 |", "!differs")
-	c.check(c.raider("Brakk-Otherrealm"), "0.1.0 (differs)")
+	c.shows("Engines")
+	// Same engines, older RaidIQ: not flagged. Same RaidIQ, other engine: flagged.
+	c.check(c.raider("Waza-Wuwu"), "same as yours", "!differs")
+	c.check(c.raider("Brakk-Otherrealm"), "differs")
 	c.check(c.raider("Tovin-Wuwu"), "unknown")
 	c.click("Brakk-Otherrealm")
-	c.shows("Made with: RaidIQ 0.1.0, WoWSims bbbb2222", "DIFFERS from your versions (RaidIQ 0.3.0)")
+	c.shows("Made with: RaidIQ 0.4.0, WoWSims bbbb2222cccc", "DIFFERS from your engines (MythicSim cccc2222, WoWSims aaaa1111)")
+	c.click("Waza-Wuwu")
+	c.shows("Made with: MythicSim forever-rust-prototype-0.1.0 source-ffff git-cccc2222dddd, RaidIQ 0.1.0, WoWSims aaaa1111bbbb", "!DIFFERS")
 	c.layout("versions")
 }
 

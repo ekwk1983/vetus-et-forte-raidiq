@@ -7,6 +7,8 @@ type stepInput struct {
 	WowFound, AddonInstalled bool
 	Busy, Paused, Pending    bool
 	NewVersion               bool // the guild announced a newer RaidIQ than this one
+	SelfUpdate               bool // a newer RaidIQ is published and UPDATE NOW installs it
+	Updating                 bool // that update is being installed
 	GameRunning              bool
 	HasSnapshot, HasResults  bool
 	SnapshotAt, ResultsAt    time.Time // when the game last saved, and when results were last written
@@ -28,6 +30,10 @@ func nextStep(in stepInput) (kind, text string, reload bool) {
 		return "action", "ACTION: the addon is missing. Right-click the RaidIQ icon next to the clock, choose Install addon, restart the game.", false
 	case in.Paused:
 		return "action", "PAUSED: press Resume to continue simulating.", false
+	case in.Updating:
+		return "working", "UPDATING: downloading the new RaidIQ. It restarts by itself in a moment.", false
+	case in.SelfUpdate && !in.Busy:
+		return "problem", "UPDATE: a newer RaidIQ is ready. Press the red UPDATE NOW button. Simulating is off until then.", false
 	case in.Busy && fresh && in.GameRunning:
 		return "working", "WORKING: first results are ready. Type /reload in game to see them now; more are coming.", false
 	case in.Busy:

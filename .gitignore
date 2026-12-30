@@ -6,3 +6,4 @@
 .env
 /cmd/raidiq-setup/payload/*
 !/cmd/raidiq-setup/payload/placeholder.txt
+*.local.txt
