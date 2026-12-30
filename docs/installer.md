@@ -1,6 +1,6 @@
 # Installer
 
-`bin/RaidIQ-Setup.exe` (built by `scripts/build-installer.sh`) installs RaidIQ for the current Windows account. No
+`bin/RaidIQ-Setup-<version>.exe` (built by `scripts/build-installer.sh`) installs RaidIQ for the current Windows account. No
 administrator rights are needed.
 
 ![Setup window](images/setup-window.png)

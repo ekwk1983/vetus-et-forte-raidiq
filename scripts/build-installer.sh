@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds bin/RaidIQ-Setup.exe: the companion, the MythicSim engine and the
+# Builds bin/RaidIQ-Setup-<version>.exe: the companion, the MythicSim engine and the
 # licence notices, wrapped in the installer. Run from the repository root
 # after scripts/setup.sh has built the MythicSim engine.
 set -euo pipefail
@@ -46,5 +46,9 @@ if [ -f "$ENGINE" ]; then cp "$ENGINE" "$P/"; else echo "warning: no MythicSim e
   cat engines/mythicsim-engine/LICENSE
 } > "$P/THIRD-PARTY-NOTICES.txt"
 
-go build -trimpath -ldflags "-H windowsgui -s -w" -o bin/RaidIQ-Setup.exe ./cmd/raidiq-setup
-ls -la bin/RaidIQ-Setup.exe
+# The file is named after the version, so people can tell installers apart: bin/RaidIQ-Setup-0.4.0.exe
+VERSION=$(sed -n 's/^const Version = "\(.*\)"$/\1/p' internal/companion/companion.go)
+[ -n "$VERSION" ] || { echo "version not found in internal/companion/companion.go"; exit 1; }
+rm -f bin/RaidIQ-Setup.exe bin/RaidIQ-Setup-*.exe
+go build -trimpath -ldflags "-H windowsgui -s -w" -o "bin/RaidIQ-Setup-$VERSION.exe" ./cmd/raidiq-setup
+ls -la "bin/RaidIQ-Setup-$VERSION.exe"
