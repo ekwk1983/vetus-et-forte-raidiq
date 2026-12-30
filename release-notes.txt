@@ -1,6 +1,4 @@
-RaidIQ 0.4.0
-- The companion now updates itself. When a new version is out, the Simulate button turns into a red UPDATE NOW.
-- New Roster check page in the addon: tick guild ranks and see who has submitted, when, and on which versions.
-- Loot council: raiders are compared with you by engine version, not by RaidIQ version.
-- Both simulation engines are updated; everyone simulates again once.
-- After this update, fully restart the game (the addon has new files).
+RaidIQ 0.4.1
+- Roster check: members who submitted were shown as NO. Fixed: the roster's "Name Surname" is now matched with the uploaded results.
+- The engines did not change. Results are simulated again once, because the version is part of each result.
+- After this update, /reload in game.

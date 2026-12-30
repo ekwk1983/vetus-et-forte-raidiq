@@ -181,7 +181,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 		"roster":   {"> Roster check", "No guild roster yet", "press J"},
 		"export":   {"raidiq.character", "Ctrl+C", "> RaidIQ"},
 		"settings": {"[x] Show results in item tooltips", "[x] Show the minimap button", "Window scale: 100%", "Show at first: Upgrades only", "Reset window position"},
-		"about": {"RaidIQ addon 0.4.0", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
+		"about": {"RaidIQ addon 0.4.1", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
 			"Not simulated: 17", "Status sentence from the companion.", "THIRD_PARTY.md", "MIT"},
 		"help": {"How to use RaidIQ", "1. Start the RaidIQ companion", "Reading a result", "/raidiq sync"},
 	}
@@ -859,7 +859,7 @@ func TestRosterCheck(t *testing.T) {
 			{ name = "Mirelle-Wuwu", rankName = "Raider", rankIndex = 3, level = 60, class = "ROGUE" },
 			{ name = "Zed-Wuwu", rankName = "Raider", rankIndex = 3, level = 60, class = "PRIEST" },
 			{ name = "Abel", rankName = "Raider", rankIndex = 3, level = 60, class = "WARLOCK" },
-			{ name = "Tovin-Wuwu", rankName = "Alt", rankIndex = 5, level = 60, class = "MAGE" },
+			{ name = "Tovin Wuwu", rankName = "Alt", rankIndex = 5, level = 60, class = "MAGE" }, -- as this game writes it
 			5, "x", { rankName = "Raider" },
 		} } } }`)
 	c.slash("roster")

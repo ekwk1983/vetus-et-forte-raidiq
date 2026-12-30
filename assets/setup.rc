@@ -1,8 +1,8 @@
 1 ICON "raidiq.ico"
 1 24 "app.manifest"
 1 VERSIONINFO
-FILEVERSION 0,4,0,0
-PRODUCTVERSION 0,4,0,0
+FILEVERSION 0,4,1,0
+PRODUCTVERSION 0,4,1,0
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
@@ -10,8 +10,8 @@ BEGIN
     BEGIN
       VALUE "ProductName", "RaidIQ"
       VALUE "FileDescription", "RaidIQ Setup"
-      VALUE "FileVersion", "0.4.0"
-      VALUE "ProductVersion", "0.4.0"
+      VALUE "FileVersion", "0.4.1"
+      VALUE "ProductVersion", "0.4.1"
       VALUE "OriginalFilename", "RaidIQ-Setup.exe"
     END
   END
