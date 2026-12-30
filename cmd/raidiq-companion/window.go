@@ -66,6 +66,7 @@ const (
 	cmdHide
 	cmdQuit
 	cmdJoin
+	cmdNotes
 )
 
 type wndClassEx struct {
@@ -257,6 +258,7 @@ func (w *statusWindow) create() {
 	w.boldFont = bold
 	button("Sync guild now", 124, cmdPause)
 	button("Settings folder", 118, cmdFolder)
+	button("What's new", 100, cmdNotes)
 	button("Hide", 60, cmdHide)
 	button("Quit", 60, cmdQuit)
 	w.badge = newBadge(inst, func(v int) uintptr { return uintptr(float64(px(v))*1.15 + 0.5) }, w.badgePos) // 15% larger than the window's own scale
@@ -306,7 +308,7 @@ func (w *statusWindow) proc(hwnd uintptr, msg uint32, wparam, lparam uintptr) ui
 		}
 		return w.th.static(wparam, w.th.text)
 	case wmCommand:
-		if id := int(wparam & 0xffff); id >= cmdCheck && id <= cmdJoin && w.onCommand != nil {
+		if id := int(wparam & 0xffff); id >= cmdCheck && id <= cmdNotes && w.onCommand != nil {
 			go w.onCommand(id)
 			return 0
 		}

@@ -348,6 +348,8 @@ func main() {
 			_ = exec.Command("explorer", *data).Start()
 		case cmdJoin:
 			joinGuild(ctx, svc, win, filepath.Join(*data, "config.json"), win.InviteText(), syncKick)
+		case cmdNotes:
+			win.tell(notesText(svc), false)
 		case cmdHide:
 			win.Hide()
 		case cmdQuit:
@@ -571,4 +573,34 @@ func updateSource() *update.Source {
 		return nil
 	}
 	return &update.Source{Base: os.Getenv("RAIDIQ_UPDATE_URL"), PublicKey: key}
+}
+
+// notesText is what the What's new button shows: the newest published release's notes, cut to what a message box can hold.
+func notesText(svc *companion.Service) string {
+	version, text := svc.ReleaseNotes()
+	switch {
+	case version == "":
+		return "No release notes yet. RaidIQ looks for the newest release when it starts and every six hours."
+	case text == "":
+		return "RaidIQ " + version + " has no release notes."
+	}
+	head := "What's new in RaidIQ " + version
+	if version == companion.Version {
+		head += " (the version you have)"
+	} else if svc.UpdateReady() != "" {
+		head += " (you have " + companion.Version + "; press UPDATE NOW to get it)"
+	}
+	lines := strings.Split(text, "\n")
+	const most = 46
+	if len(lines) > most {
+		rest := len(lines) - most
+		lines = append(lines[:most], "", fmt.Sprintf("...and %d more lines. The full list is on the release page:", rest),
+			"https://github.com/"+update.Repo+"/releases/tag/v"+version)
+	}
+	for i, l := range lines {
+		if len(l) > 110 {
+			lines[i] = l[:107] + "..."
+		}
+	}
+	return head + "\n\n" + strings.Join(lines, "\n")
 }

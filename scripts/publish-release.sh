@@ -41,12 +41,36 @@ cp "$ENGINE" "$OUT/"
   echo "=== MythicSim Forever engine (github.com/sage3648/mythicsim-forever-engine), forever-engine.exe ==="
   cat engines/mythicsim-engine/LICENSE
 } > "$OUT/THIRD-PARTY-NOTICES.txt"
-go run ./tools/mkrelease -dir "$OUT" -version "$VERSION" -key update-key.local.txt -wowsims "$WS_REV" -mythicsim "$MS_REV"
+
+# What changed, for the companion's "What's new" and the release page: RaidIQ's own notes (release-notes.txt, if
+# there) and each engine's change list since the engines of the last published release. For the first release,
+# or to override, set RAIDIQ_PREV_WOWSIMS and RAIDIQ_PREV_MYTHICSIM.
+NOTES=out/release/notes-$VERSION.txt
+PREV=$(gh release download --pattern raidiq-update.json --output - 2>/dev/null || true)
+PREV_WS=${RAIDIQ_PREV_WOWSIMS:-$(printf '%s' "$PREV" | sed -n 's/.*"wowsims": *"\([0-9a-f]*\)".*/\1/p')}
+PREV_MS=${RAIDIQ_PREV_MYTHICSIM:-$(printf '%s' "$PREV" | sed -n 's/.*"mythicsim": *"\([0-9a-f]*\)".*/\1/p')}
+engine_notes() { # name, folder, previous revision, new revision
+  if [ -z "$3" ] || [ "$3" = "$4" ]; then echo "$1: no change ($4)"; return; fi
+  if ! git -C "$2" cat-file -e "$3^{commit}" 2>/dev/null; then echo "$1: now at $4 (the earlier revision $3 is not in this checkout)"; return; fi
+  echo "$1: $(git -C "$2" rev-list --count --no-merges "$3..HEAD") changes ($3 to $4)"
+  git -C "$2" log --no-merges --format='- %s' "$3..HEAD"
+}
+{
+  if [ -f release-notes.txt ]; then cat release-notes.txt; echo; fi
+  engine_notes "WoWSims" engines/wowsims-forever "$PREV_WS" "$WS_REV"
+  echo
+  engine_notes "MythicSim" engines/mythicsim-engine "$PREV_MS" "$MS_REV"
+} > "$NOTES"
+go run ./tools/mkrelease -dir "$OUT" -version "$VERSION" -key update-key.local.txt -wowsims "$WS_REV" -mythicsim "$MS_REV" -notes "$NOTES"
 
 if [ "${1:-}" = "--no-upload" ]; then
   echo "not uploaded: $OUT"
   exit 0
 fi
-gh release create "v$VERSION" "$OUT"/* --title "RaidIQ $VERSION" \
-  --notes "RaidIQ $VERSION. WoWSims $WS_REV, MythicSim $MS_REV. Installed companions update themselves from these files (UPDATE NOW). New members: get the installer from the guild."
+{
+  echo "Installed companions update themselves from these files (UPDATE NOW). New members: get the installer from the guild."
+  echo
+  cat "$NOTES"
+} > "$NOTES.md"
+gh release create "v$VERSION" "$OUT"/* --title "RaidIQ $VERSION" --notes-file "$NOTES.md"
 echo "published v$VERSION"

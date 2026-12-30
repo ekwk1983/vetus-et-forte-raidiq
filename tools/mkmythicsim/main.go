@@ -24,7 +24,7 @@ import (
 )
 
 // pinned is the revision the choices below were made at.
-const pinned = "6015392c959a"
+const pinned = "f4e200697e54"
 
 const starters = "validation/2026-10-04-builder-starters/"
 
