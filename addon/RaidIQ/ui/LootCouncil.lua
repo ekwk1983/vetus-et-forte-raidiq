@@ -290,6 +290,9 @@ local function VersionLine(member)
     return line
 end
 
+-- The Roster page reads the same guild results and compares versions the same way.
+UI.ReadGuild, UI.MemberVersions, UI.CompareEngines = ReadGuild, Versions, CompareEngines
+
 local function AgeCell(row)
     local age = UI.Age(row.member.computedAt)
     if not age then return "unknown" end

@@ -101,3 +101,18 @@ Each raider's row says whether their results were made with the same simulation 
 companion: `same as yours`, `differs` (orange) or `unknown`. The RaidIQ version is shown in the detail text but is not
 compared: what changes the figures is the engine code. Click a raider to see the full versions. A raider who shows
 `differs` should press UPDATE NOW in their companion and simulate again.
+
+## Roster check: who has not submitted
+
+The **Roster check** page (`/raidiq roster`) lists the guild's members by rank beside the results they uploaded.
+
+1. Tick the ranks that count, for example Raider, Trial and Officer. The choice is remembered.
+2. The line above the list says how many of them have submitted. Members who have not are listed first, in red.
+3. For each member who submitted it shows the spec, how old the results are (older than 7 days is marked OLD), the
+   RaidIQ version and whether their engines are the same as yours.
+4. **Show only who has not submitted** leaves just the names to chase.
+
+The roster is read from the game by the addon (names, ranks, classes and levels; notes are never read) and refreshes
+when the page is opened. It needs no Blizzard web API and no key. Members are matched by character name and realm, so
+someone who simulated on an alt shows under that alt. Healers and tanks are not simulated and show as not submitted.
+Nothing on this page is announced or sent.

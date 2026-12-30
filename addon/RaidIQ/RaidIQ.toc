@@ -30,6 +30,7 @@ ui/Settings.lua
 ui/About.lua
 ui/Help.lua
 ui/LootCouncil.lua
+ui/Roster.lua
 UI.lua
 Tooltip.lua
 Minimap.lua

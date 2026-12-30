@@ -11,6 +11,7 @@ local PAGES = {
     { key = "owned",    label = "Owned" },
     { key = "sets",     label = "Sets" },
     { key = "loot",     label = "Loot council" },
+    { key = "roster",   label = "Roster check" },
     { key = "export",   label = "Export" },
     { key = "settings", label = "Settings" },
     { key = "about",    label = "About" },

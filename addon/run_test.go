@@ -161,7 +161,7 @@ const synthetic = "testdata/Results.synthetic.lua"
 // Worn gear: an enchanted sword and a helm; the rest is empty.
 const wearing = `STUB.gear[16] = STUB.link(901, "Worn Sword", 1900); STUB.gear[1] = STUB.link(902, "Worn Helm")`
 
-var pages = []string{"overview", "upgrades", "bis", "owned", "sets", "loot", "export", "settings", "about", "help"}
+var pages = []string{"overview", "upgrades", "bis", "owned", "sets", "loot", "roster", "export", "settings", "about", "help"}
 
 func TestEveryPageWithSyntheticResults(t *testing.T) {
 	c := start(t, synthetic, wearing)
@@ -178,6 +178,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 		"sets": {"Test Armor: 6 pieces", "Would lose a bonus (1)", "Would gain a bonus (1)", "Would lose one bonus and gain another (1)",
 			"Other set change (1)", "Other Set 1 to 2, gains 2-piece", "-1.25%"},
 		"loot":     {"No guild results yet", "Join guild", "/reload", "RaidIQ never hands out loot."},
+		"roster":   {"> Roster check", "No guild roster yet", "press J"},
 		"export":   {"raidiq.character", "Ctrl+C", "> RaidIQ"},
 		"settings": {"[x] Show results in item tooltips", "[x] Show the minimap button", "Window scale: 100%", "Show at first: Upgrades only", "Reset window position"},
 		"about": {"RaidIQ addon 0.4.0", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
@@ -844,4 +845,61 @@ func TestPlaystylePicker(t *testing.T) {
 		end
 		return n .. " specs, " .. #NS.PETS.HUNTER .. " hunter pets, " .. #NS.PETS.WARLOCK .. " demons"
 	end)()`), "20 specs, 19 hunter pets, 4 demons")
+}
+
+// The roster the game showed, filtered by rank, beside who has uploaded results and with which versions.
+func TestRosterCheck(t *testing.T) {
+	c := start(t, guild, `RaidIQ_Results.engineVersions = { wowsims = "aaaa1111bbbb" }
+		for _, m in ipairs(RaidIQ_Results.guild.members) do
+			if m.name == "Waza" then m.engines = { { id = "wowsims", name = "WoWSims", version = "aaaa1111bbbb", companion = "0.4.0" } } end
+			if m.name == "Mirelle" then m.engines = { { id = "wowsims", name = "WoWSims", version = "bbbb2222cccc", companion = "0.3.0" } } end
+		end
+		RaidIQDB = { rosters = { ["Vetus-Wuwu"] = { guild = "Vetus", realm = "Wuwu", scannedAt = "2026-12-28T11:00:00Z", members = {
+			{ name = "Waza-Wuwu", rankName = "Officer", rankIndex = 1, level = 60, class = "PALADIN" },
+			{ name = "Mirelle-Wuwu", rankName = "Raider", rankIndex = 3, level = 60, class = "ROGUE" },
+			{ name = "Zed-Wuwu", rankName = "Raider", rankIndex = 3, level = 60, class = "PRIEST" },
+			{ name = "Abel", rankName = "Raider", rankIndex = 3, level = 60, class = "WARLOCK" },
+			{ name = "Tovin-Wuwu", rankName = "Alt", rankIndex = 5, level = 60, class = "MAGE" },
+			5, "x", { rankName = "Raider" },
+		} } } }`)
+	c.slash("roster")
+	c.shows("> Roster check", "Vetus", "5 members", "Ranks to check:", "[  ] Officer (1)", "[  ] Raider (3)", "[  ] Alt (1)",
+		"Tick one or more ranks above", "Healers and tanks are not simulated")
+	if got := c.rows(); got != "" {
+		t.Errorf("rows before any rank is ticked: %q", got)
+	}
+	c.layout("no rank ticked")
+
+	c.click("[  ] Raider (3)")
+	c.shows("[x] Raider (3)", "Submitted: 1 of 3", "2 not submitted")
+	// Not submitted first, then by name.
+	if got := c.rows(); got != "Abel, Zed, Mirelle" {
+		t.Errorf("rows are %q", got)
+	}
+	c.click("[  ] Officer (1)")
+	c.shows("Submitted: 2 of 4")
+	if got := c.rows(); got != "Abel, Zed, Waza, Mirelle" {
+		t.Errorf("rows are %q", got)
+	}
+	c.shows("NO", "same as yours", "differs: bbbb2222", "0.3.0", "Retribution", "Combat")
+	c.layout("two ranks ticked")
+
+	c.click("[  ] Show only who has not submitted")
+	if got := c.rows(); got != "Abel, Zed" {
+		t.Errorf("only missing: %q", got)
+	}
+	// The choice is kept for the next session.
+	c.check(c.eval(`tostring(RaidIQDB.settings.rosterRanks.Raider) .. tostring(RaidIQDB.settings.rosterRanks.Officer) .. tostring(RaidIQDB.settings.rosterOnlyMissing)`), "truetruetrue")
+	c.click("Untick all")
+	c.shows("Tick one or more ranks above")
+	c.click("Tick all")
+	c.shows("Submitted: 3 of 5")
+}
+
+// Without a roster the page says how to get one.
+func TestRosterCheckWithoutRoster(t *testing.T) {
+	c := start(t, guild, "")
+	c.slash("roster")
+	c.shows("No guild roster yet", "press J")
+	c.layout("no roster")
 }
