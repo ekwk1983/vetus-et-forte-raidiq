@@ -43,6 +43,7 @@ local function HelpText()
         "Owned: items in your bags or bank worth wearing now. Open your bank once so it is included.",
         "Sets: what each item would do to your set bonuses.",
         "Loot council: one item, with every raider's own result side by side. It only informs; officers decide.",
+        "Roster check: tick guild ranks and see who has uploaded results, how old they are and on which engines.",
         "Export: text for the RaidIQ, WoWSims and MythicSim websites, to copy by hand.")
     Section("Commands",
         "/raidiq opens or closes this window. /raidiq sync takes a snapshot.",
