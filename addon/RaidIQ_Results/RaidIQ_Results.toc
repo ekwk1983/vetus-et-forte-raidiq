@@ -2,6 +2,6 @@
 ## Title: RaidIQ Results
 ## Notes: Holds simulation results written by the RaidIQ companion. Data only; RaidIQ shows it.
 ## Author: RaidIQ
-## Version: 0.4.0
+## Version: 0.4.1
 
 Results.lua

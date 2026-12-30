@@ -19,13 +19,14 @@ local NO_ROSTER = UI.Color(UI.GOLD, "No guild roster yet")
 -- Data
 --------------------------------------------------------------------------------
 
----"Hwh-Isadreamfoil" and ("Hwh", "Isa Dreamfoil") give the same key.
+---One key for a character however it is written. This game shows a character as "Waza Wuwu" in the guild
+---roster, while results carry the name "Waza" and the realm "Wuwu"; elsewhere it is "Waza-Wuwu". All three
+---give "wazawuwu".
 local function Key(name, realm)
-    name, realm = ns.String(name), ns.String(realm)
+    name = ns.String(name)
     if not name then return nil end
-    local short, own = name:match("^([^-]+)-(.+)$")
-    if short then name, realm = short, own end
-    return name:lower() .. "-" .. ((realm or ""):lower():gsub("[^%w]", ""))
+    local key = (name .. (ns.String(realm) or "")):lower():gsub("[%s%p]", "")
+    return key ~= "" and key or nil
 end
 
 ---The roster of the guild this character is in, or else the one scanned last.
@@ -99,7 +100,8 @@ local function BuildRows(roster, ticked, onlyMissing)
         local rankName = ns.String(member.rankName) or "No rank"
         if ticked[rankName] then
             total = total + 1
-            local result = submissions[Key(member.name, roster.realm) or ""]
+            -- The roster's name usually is the whole character already; otherwise its realm completes it.
+            local result = submissions[Key(member.name) or ""] or submissions[Key(member.name, roster.realm) or ""]
             if result then submitted = submitted + 1 end
             if not (onlyMissing and result) then
                 local name = ns.String(member.name) or "Unknown"

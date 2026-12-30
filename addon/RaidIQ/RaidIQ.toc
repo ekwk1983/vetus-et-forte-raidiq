@@ -2,7 +2,7 @@
 ## Title: RaidIQ
 ## Notes: Exports your character for RaidIQ, WoWSims and MythicSim, and shows cached gear recommendations.
 ## Author: RaidIQ
-## Version: 0.4.0
+## Version: 0.4.1
 ## SavedVariables: RaidIQDB
 ## OptionalDeps: RaidIQ_Results
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
