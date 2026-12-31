@@ -1,7 +1,3 @@
-RaidIQ 0.4.2
-- Random-affix items now really simulate with their affix. 0.4.1 read the affix from the wrong part of the item link, so "Eternal Bindings of Shadow Wrath" still showed as plain "Eternal Bindings". This covers items in bags and bank, worn items, and items added with /raidiq add.
-- /raidiq remove now also takes an item off your results when it is there because it sits in your bags or bank (or drops in a raid). /raidiq add brings it back.
-- These notes now appear after an update. If the companion restarts into the tray, they show when you next open its window.
-- The companion looks for a new version two seconds after starting (not twenty), and every 15 minutes while it runs (not every 6 hours).
-- The engines did not change.
-- After updating: /reload in game, then press Simulate now.
+RaidIQ 0.4.3
+- The companion now looks for a new version every 15 minutes while it runs, not every 6 hours. It still looks 2 seconds after starting. When it finds one you get a notification and the red UPDATE NOW button.
+- Nothing else changed: the addon, the results and the engines are the same as 0.4.2, so nobody needs to simulate again.
