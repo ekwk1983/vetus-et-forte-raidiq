@@ -4,5 +4,5 @@ RaidIQ 0.4.1
 - A random-affix raid drop you do not own is still simulated bare, and now says so.
 - Roster check: members who had submitted were shown as NO. Fixed.
 - After an update the companion shows these notes once.
-- The engines did not change. Everyone simulates again once, because the version is part of each result.
+- The engines did not change. Everyone simulates once more after updating; it takes seconds, because earlier simulations are reused.
 - After updating, type /reload in game.
