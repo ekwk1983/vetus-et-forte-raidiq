@@ -17,6 +17,7 @@ import (
 	"runtime"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -35,7 +36,7 @@ import (
 	"raidiq/presets"
 )
 
-const Version = "0.4.0"
+const Version = "0.4.1"
 
 type Config struct {
 	// WowDir is the game flavour folder, for example D:\Games\World of Warcraft\_forever_.
@@ -158,8 +159,9 @@ type Service struct {
 	holdSims      bool       // Refresh is running: update markers, simulate nothing
 	snapHash      string     // the addon's hash of the snapshot being handled
 	pending       map[string]pendingSeen
-	pendingDirty  bool    // results changed since Pending last looked
-	watch         []int32 // items the player asked for, of the character being handled
+	pendingDirty  bool            // results changed since Pending last looked
+	watch         []int32         // items the player asked for, of the character being handled
+	watchSuffix   map[int32]int32 // the random affix of those items, where the player's link had one
 }
 
 func (s *Service) status(f string, a ...any) {
@@ -359,7 +361,7 @@ func (s *Service) handleFile(ctx context.Context, path string) (int, error) {
 		if js == "" {
 			continue
 		}
-		s.watch = watchIDs(luasv.Get(rec, "watch"))
+		s.watch, s.watchSuffix = watchIDs(luasv.Get(rec, "watch")), watchSuffixes(luasv.Get(rec, "watchSuffix"))
 		s.snapHash = luasv.Str(rec, "contentHash")
 		ran, err := s.handleCharacter(ctx, key, js, luasv.Str(rec, "gearHash"))
 		if ran {
@@ -388,6 +390,9 @@ func (s *Service) fingerprint(snap *snapshot.Snapshot) string {
 	}
 	parts := []string{Version, "setbreak1", fmt.Sprint(s.watch), prof.Loadout().Hash(), prof.Spec, prof.Talents.String + prefs, strings.Join(owned, ","),
 		s.ws.Version(), pre.ID, fmt.Sprint(pre.Seed, pre.Iterations, s.Cfg.MinIlvl, s.Cfg.CrossCheck), strings.Join(s.Cfg.Zones, ";")}
+	if k := s.suffixKey(snap); k != "" {
+		parts = append(parts, "affix:"+k) // left out when there is none, so earlier results stay valid
+	}
 	if s.crossCheck() {
 		parts = append(parts, s.ms.Version())
 	}
@@ -414,6 +419,38 @@ func ownedIDs(snap *snapshot.Snapshot) map[int32]bool {
 		}
 	}
 	return out
+}
+
+// suffixes is the random affix of each item the character holds or added by hand: item id -> affix id. Of two
+// copies with different affixes the first in the bags counts; an added item's own affix wins over both.
+func (s *Service) suffixes(snap *snapshot.Snapshot) map[int32]int32 {
+	out := map[int32]int32{}
+	if snap.Inventory != nil {
+		for _, list := range [][]snapshot.Item{snap.Inventory.Bags, snap.Inventory.Bank} {
+			for _, it := range list {
+				if it.SuffixID != 0 && out[it.ItemID] == 0 {
+					out[it.ItemID] = it.SuffixID
+				}
+			}
+		}
+	}
+	for id, suffix := range s.watchSuffix {
+		if suffix != 0 && slices.Contains(s.watch, id) {
+			out[id] = suffix
+		}
+	}
+	return out
+}
+
+// suffixKey is suffixes as text, for the fingerprint: a changed affix is a new simulation.
+func (s *Service) suffixKey(snap *snapshot.Snapshot) string {
+	m := s.suffixes(snap)
+	parts := make([]string, 0, len(m))
+	for id, suffix := range m {
+		parts = append(parts, fmt.Sprintf("%d:%d", id, suffix))
+	}
+	sort.Strings(parts)
+	return strings.Join(parts, ",")
 }
 
 func (s *Service) candidates(snap *snapshot.Snapshot) ([]int32, error) {
@@ -558,7 +595,7 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 	run := func(label string, engines []engine.Engine, cands []int32) (*recommend.Report, error) {
 		start := time.Now()
 		last := time.Time{}
-		rep, err := recommend.Run(ctx, recommend.Input{Snapshot: snap, Preset: s.presetFor(specKey), DB: s.db, Candidates: cands, Published: pub, Engines: engines,
+		rep, err := recommend.Run(ctx, recommend.Input{Snapshot: snap, Preset: s.presetFor(specKey), DB: s.db, Candidates: cands, Suffixes: s.suffixes(snap), Published: pub, Engines: engines,
 			Progress: func(done, total int, name string) {
 				s.throttle(ctx)
 				if time.Since(last) > time.Second {
@@ -912,6 +949,20 @@ func timeLeft(elapsed time.Duration, finished, total int) string {
 	default:
 		return fmt.Sprintf(", about %d minutes left", int(left.Minutes()+0.5))
 	}
+}
+
+// watchSuffixes reads the random affix the player's link had for an added item: item id -> affix id.
+func watchSuffixes(v any) map[int32]int32 {
+	t, _ := v.(luasv.Table)
+	out := map[int32]int32{}
+	for k, x := range t {
+		id, err := strconv.Atoi(k)
+		f, ok := x.(float64)
+		if err == nil && ok && id > 0 && id < 1e7 && f != 0 && f > -1e7 && f < 1e7 && len(out) < 200 {
+			out[int32(id)] = int32(f)
+		}
+	}
+	return out
 }
 
 // watchIDs reads the list of item ids the player added in the addon.

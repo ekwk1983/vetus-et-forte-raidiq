@@ -525,6 +525,19 @@ func main() {
 		go loop()
 		go guildLoop()
 		if *afterUpdate {
+			// Show once what changed, as soon as the release's notes are read. Only into a window the player
+			// has open: they pressed UPDATE NOW there. A hidden companion never opens anything by itself.
+			go func() {
+				for i := 0; i < 90; i++ {
+					if v, text := svc.ReleaseNotes(); v == companion.Version && text != "" {
+						if win.Visible() {
+							win.tell(notesText(svc), false)
+						}
+						return
+					}
+					time.Sleep(time.Second)
+				}
+			}()
 			switch {
 			case updatedAddon && companion.GameRunning():
 				svc.Status("Updated to RaidIQ " + companion.Version + ". Restart the game to load the new addon, then press Simulate now.")
