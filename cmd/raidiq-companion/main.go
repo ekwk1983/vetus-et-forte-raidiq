@@ -295,7 +295,9 @@ func main() {
 		svc.Status("RaidIQ " + version + " is in place. Restarting...")
 		args := []string{"-after-update"}
 		for _, a := range os.Args[1:] {
-			if a != "-after-update" && a != "--after-update" {
+			// -hidden is decided below from what the window is now: a companion that Windows started hidden
+			// and the player then opened must come back open, or the player sees neither it nor the notes.
+			if a != "-after-update" && a != "--after-update" && a != "-hidden" && a != "--hidden" {
 				args = append(args, a)
 			}
 		}
@@ -539,13 +541,23 @@ func main() {
 			go func() {
 				for i := 0; i < 90; i++ {
 					if v, text := svc.ReleaseNotes(); v == companion.Version && text != "" {
-						if win.Visible() {
-							win.tell(notesText(svc), false)
-						}
-						return
+						break
 					}
 					time.Sleep(time.Second)
 				}
+				if v, text := svc.ReleaseNotes(); v != companion.Version || text == "" {
+					return
+				}
+				// A hidden companion shows them when the player next opens its window.
+				for !win.Visible() {
+					select {
+					case <-ctx.Done():
+						return
+					case <-time.After(2 * time.Second):
+					}
+				}
+				log.Printf("update: showing the notes of RaidIQ %s", companion.Version)
+				win.tell(notesText(svc), false)
 			}()
 			switch {
 			case updatedAddon && companion.GameRunning():

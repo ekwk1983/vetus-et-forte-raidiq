@@ -47,7 +47,9 @@ func (s *Service) Pending() []string {
 					if err != nil {
 						continue // reported when a run is started
 					}
-					s.watch, s.watchSuffix = watchIDs(luasv.Get(rec, "watch")), watchSuffixes(luasv.Get(rec, "watchSuffix"))
+					s.resolveAffixes(snap)
+					s.watch, s.watchSuffix, s.watchLink = watchIDs(luasv.Get(rec, "watch")), watchSuffixes(luasv.Get(rec, "watchSuffix")), watchLinks(luasv.Get(rec, "watchLink"))
+					s.hidden = watchIDs(luasv.Get(rec, "hidden"))
 					fp := s.fingerprint(snap)
 					if cur := s.state[key]; cur != nil && cur.Fingerprint == fp && cur.Entry != nil && cur.Entry["status"] != "partial" {
 						continue
@@ -76,7 +78,15 @@ func (s *Service) watchKey() string {
 			parts[i] += ":" + strconv.Itoa(int(suffix))
 		}
 	}
-	return strings.Join(parts, ",")
+	key := strings.Join(parts, ",")
+	if len(s.hidden) > 0 { // as the addon writes it; absent when nothing is hidden, so earlier results still match
+		hidden := make([]string, len(s.hidden))
+		for i, id := range s.hidden {
+			hidden[i] = strconv.Itoa(int(id))
+		}
+		key += "|hide:" + strings.Join(hidden, ",")
+	}
+	return key
 }
 
 // Refresh reads the saved files that changed and brings the results file's

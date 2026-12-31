@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -242,6 +243,43 @@ func (s *Snapshot) ActiveProfile() *Profile {
 // Loadout is one full set of worn items, by slot name. It is a value: Replace
 // returns a changed copy and never edits the snapshot.
 type Loadout map[string]Item
+
+// AffixIDs lists the numbers of an item's link that may name its random affix ("of Shadow Wrath"), most likely
+// first. World of Warcraft: Forever writes the affix as a bonus id of the link
+// (item:10215::::::::60:1486::1:1:12720:1:28:7566, where 12720 is "of the Owl") and leaves the old suffix field
+// empty; older clients fill the suffix field. Which of them is an affix is for the game data to say.
+func (it Item) AffixIDs() []int32 {
+	var out []int32
+	add := func(v int64) {
+		if v != 0 && v > -1e7 && v < 1e7 {
+			out = append(out, int32(v))
+		}
+	}
+	add(int64(it.SuffixID))
+	s := it.ItemString
+	if i := strings.Index(s, "item:"); i >= 0 {
+		s = s[i+len("item:"):]
+		if j := strings.IndexAny(s, "|[ "); j >= 0 {
+			s = s[:j]
+		}
+		f := strings.Split(s, ":")
+		num := func(i int) int64 {
+			if i >= len(f) {
+				return 0
+			}
+			n, _ := strconv.ParseInt(f[i], 10, 64)
+			return n
+		}
+		add(num(6))                                         // the suffix field
+		for i, n := 0, int(num(12)); i < n && i < 16; i++ { // the bonus ids
+			add(num(13 + i))
+		}
+	}
+	for _, m := range it.Modifiers { // what the addon read after the link level: bonus ids, then modifier pairs
+		add(m)
+	}
+	return out
+}
 
 func (p *Profile) Loadout() Loadout {
 	l := Loadout{}

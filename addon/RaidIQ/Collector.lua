@@ -71,6 +71,11 @@ function ns.ParseItemLink(link)
         return last + 1
     end
     local nextIndex = ReadGroup(14, 1)
+    if nextIndex and #modifiers > 0 then
+        -- The bonus ids. On Forever a random affix ("of the Owl") is one of these; the suffix field stays empty.
+        item.bonusIds = {}
+        for i, value in ipairs(modifiers) do item.bonusIds[i] = value end
+    end
     if nextIndex then ReadGroup(nextIndex, 2) end
     if #modifiers > 0 then item.modifiers = modifiers end
 

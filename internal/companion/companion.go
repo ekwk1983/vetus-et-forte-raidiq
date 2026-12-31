@@ -36,7 +36,7 @@ import (
 	"raidiq/presets"
 )
 
-const Version = "0.4.1"
+const Version = "0.4.2"
 
 type Config struct {
 	// WowDir is the game flavour folder, for example D:\Games\World of Warcraft\_forever_.
@@ -159,9 +159,11 @@ type Service struct {
 	holdSims      bool       // Refresh is running: update markers, simulate nothing
 	snapHash      string     // the addon's hash of the snapshot being handled
 	pending       map[string]pendingSeen
-	pendingDirty  bool            // results changed since Pending last looked
-	watch         []int32         // items the player asked for, of the character being handled
-	watchSuffix   map[int32]int32 // the random affix of those items, where the player's link had one
+	pendingDirty  bool             // results changed since Pending last looked
+	watch         []int32          // items the player asked for, of the character being handled
+	watchSuffix   map[int32]int32  // the random affix of those items, where the player's link had one
+	watchLink     map[int32]string // the link each was added with, where the addon kept it
+	hidden        []int32          // items the player took off their results; never simulated unless added again
 }
 
 func (s *Service) status(f string, a ...any) {
@@ -361,7 +363,8 @@ func (s *Service) handleFile(ctx context.Context, path string) (int, error) {
 		if js == "" {
 			continue
 		}
-		s.watch, s.watchSuffix = watchIDs(luasv.Get(rec, "watch")), watchSuffixes(luasv.Get(rec, "watchSuffix"))
+		s.watch, s.watchSuffix, s.watchLink = watchIDs(luasv.Get(rec, "watch")), watchSuffixes(luasv.Get(rec, "watchSuffix")), watchLinks(luasv.Get(rec, "watchLink"))
+		s.hidden = watchIDs(luasv.Get(rec, "hidden"))
 		s.snapHash = luasv.Str(rec, "contentHash")
 		ran, err := s.handleCharacter(ctx, key, js, luasv.Str(rec, "gearHash"))
 		if ran {
@@ -390,6 +393,9 @@ func (s *Service) fingerprint(snap *snapshot.Snapshot) string {
 	}
 	parts := []string{Version, "setbreak1", fmt.Sprint(s.watch), prof.Loadout().Hash(), prof.Spec, prof.Talents.String + prefs, strings.Join(owned, ","),
 		s.ws.Version(), pre.ID, fmt.Sprint(pre.Seed, pre.Iterations, s.Cfg.MinIlvl, s.Cfg.CrossCheck), strings.Join(s.Cfg.Zones, ";")}
+	if len(s.hidden) > 0 {
+		parts = append(parts, "hide:"+fmt.Sprint(s.hidden))
+	}
 	if k := s.suffixKey(snap); k != "" {
 		parts = append(parts, "affix:"+k) // left out when there is none, so earlier results stay valid
 	}
@@ -428,18 +434,49 @@ func (s *Service) suffixes(snap *snapshot.Snapshot) map[int32]int32 {
 	if snap.Inventory != nil {
 		for _, list := range [][]snapshot.Item{snap.Inventory.Bags, snap.Inventory.Bank} {
 			for _, it := range list {
-				if it.SuffixID != 0 && out[it.ItemID] == 0 {
-					out[it.ItemID] = it.SuffixID
+				if out[it.ItemID] == 0 {
+					if sid := s.affixOf(it); sid != 0 {
+						out[it.ItemID] = sid
+					}
 				}
 			}
 		}
 	}
-	for id, suffix := range s.watchSuffix {
-		if suffix != 0 && slices.Contains(s.watch, id) {
-			out[id] = suffix
+	for _, id := range s.watch {
+		// The link the player added, when the addon kept it; else the number it read from that link.
+		if sid := s.affixOf(snapshot.Item{ItemID: id, SuffixID: s.watchSuffix[id], ItemString: s.watchLink[id]}); sid != 0 {
+			out[id] = sid
 		}
 	}
 	return out
+}
+
+// affixOf is the random affix an item's link names, as the game data knows it, or 0. The link holds several
+// numbers; the affix is the one the game data lists for that item.
+func (s *Service) affixOf(it snapshot.Item) int32 {
+	item := s.db.Item(it.ItemID)
+	if item == nil || len(item.RandomSuffixOptions) == 0 {
+		return 0
+	}
+	for _, id := range it.AffixIDs() {
+		if sid, _ := s.db.Suffix(item, id); sid != 0 {
+			return sid
+		}
+	}
+	return 0
+}
+
+// resolveAffixes gives every worn item its random affix in the form the engines take. The addon may have read
+// none from the link, or a number that is not the affix.
+func (s *Service) resolveAffixes(snap *snapshot.Snapshot) {
+	for i := range snap.Profiles {
+		for slot, it := range snap.Profiles[i].Equipment {
+			if sid := s.affixOf(it); sid != 0 && sid != it.SuffixID {
+				it.SuffixID = sid
+				snap.Profiles[i].Equipment[slot] = it
+			}
+		}
+	}
 }
 
 // suffixKey is suffixes as text, for the fingerprint: a changed affix is a new simulation.
@@ -490,6 +527,19 @@ func (s *Service) candidates(snap *snapshot.Snapshot) ([]int32, error) {
 	for _, id := range owned {
 		add(id)
 	}
+	// Items the player took off their list are left out, whether a raid drops them or the bags hold them.
+	if len(s.hidden) > 0 {
+		kept := ids[:0]
+		for _, id := range ids {
+			if !slices.Contains(s.hidden, id) {
+				kept = append(kept, id)
+			}
+		}
+		ids, seen = kept, map[int32]bool{}
+		for _, id := range ids {
+			seen[id] = true
+		}
+	}
 	// Items the player added by hand. An unknown one is passed on too, so the run reports why it was skipped.
 	for _, id := range s.watch {
 		add(id)
@@ -539,6 +589,7 @@ func (s *Service) handleCharacter(ctx context.Context, key, js, gearHash string)
 		s.setEntry(key, "", map[string]any{"status": "error", "statusText": "The snapshot could not be read: " + err.Error(), "computedAt": now(), "items": []any{}})
 		return false, s.writeResults()
 	}
+	s.resolveAffixes(snap)
 	who := snap.Character.Name + "-" + snap.Character.Realm
 	fp := s.fingerprint(snap)
 	if st := s.state[key]; st != nil && st.Fingerprint == fp && st.Entry != nil && st.Entry["status"] != "partial" {
@@ -960,6 +1011,20 @@ func watchSuffixes(v any) map[int32]int32 {
 		f, ok := x.(float64)
 		if err == nil && ok && id > 0 && id < 1e7 && f != 0 && f > -1e7 && f < 1e7 && len(out) < 200 {
 			out[int32(id)] = int32(f)
+		}
+	}
+	return out
+}
+
+// watchLinks reads the link each added item was added with: item id -> "item:14330::::::::60:1486::1:1:12761".
+func watchLinks(v any) map[int32]string {
+	t, _ := v.(luasv.Table)
+	out := map[int32]string{}
+	for k, x := range t {
+		id, err := strconv.Atoi(k)
+		link, ok := x.(string)
+		if err == nil && ok && id > 0 && id < 1e7 && len(link) < 400 && strings.HasPrefix(link, "item:") && len(out) < 200 {
+			out[int32(id)] = link
 		}
 	}
 	return out
