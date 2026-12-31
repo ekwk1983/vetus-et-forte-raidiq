@@ -207,6 +207,7 @@ func main() {
 	// The guild sheet is kept in step on its own, whether or not a simulation is running: uploads when there
 	// is something new, the officer download every ten minutes, and both at once on Sync guild now.
 	guildLoop := func() {
+		wait := 2 * time.Second // the first look for a new version comes right after the start
 		for {
 			force := false
 			select {
@@ -214,8 +215,9 @@ func main() {
 				return
 			case <-syncKick:
 				force = true
-			case <-time.After(20 * time.Second):
+			case <-time.After(wait):
 			}
+			wait = 20 * time.Second
 			svc.CheckUpdates(ctx, force)
 			svc.RefreshPublished(ctx)
 			err := svc.SyncGuild(ctx, force)
