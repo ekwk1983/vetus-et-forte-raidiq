@@ -182,7 +182,7 @@ A changed list changes the "published BiS candidate" mark at the next simulation
 
 ## Updating itself
 
-The companion looks for a newer published RaidIQ when it starts and every six hours: a signed list of files on the
+The companion looks for a newer published RaidIQ when it starts and every fifteen minutes: a signed list of files on the
 project's GitHub releases. Nothing about the user is sent.
 
 When a newer version is published:

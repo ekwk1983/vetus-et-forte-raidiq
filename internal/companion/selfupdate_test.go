@@ -97,3 +97,25 @@ func TestNoSelfUpdateToTheSameVersion(t *testing.T) {
 		t.Errorf("status: %q", text)
 	}
 }
+
+// A running companion finds a build published after it started within fifteen minutes, not six hours.
+func TestReleaseIsLookedForOften(t *testing.T) {
+	s := guildService(t, GuildConfig{})
+	s.Updates = releaseOf(t, Version, map[string]string{update.CompanionExe: "same"})
+	s.CheckUpdates(context.Background(), false)
+	if s.UpdateReady() != "" {
+		t.Fatal("the same version is offered")
+	}
+	s.Updates = releaseOf(t, "99.0.0", map[string]string{update.CompanionExe: "new"})
+	s.CheckUpdates(context.Background(), false)
+	if s.UpdateReady() != "" {
+		t.Fatal("looked again at once")
+	}
+	s.mu.Lock()
+	s.upd.releaseChecked = s.upd.releaseChecked.Add(-releaseEvery)
+	s.mu.Unlock()
+	s.CheckUpdates(context.Background(), false)
+	if s.UpdateReady() != "99.0.0" {
+		t.Fatal("a build published while running was not found after fifteen minutes")
+	}
+}

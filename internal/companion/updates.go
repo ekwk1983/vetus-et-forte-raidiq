@@ -19,7 +19,8 @@ type EngineSource struct {
 }
 
 type updateState struct {
-	checked time.Time
+	checked        time.Time
+	releaseChecked time.Time // the last look for a published build
 	latest  string   // newest RaidIQ version announced by the guild sheet
 	engines []string // one line per engine that has newer code
 	told    string   // the version a notification was shown for
@@ -31,6 +32,10 @@ type updateState struct {
 }
 
 const updateEvery = 6 * time.Hour
+
+// releaseEvery is how often a running companion looks for a newer published
+// build: one small signed file from the release page, so it can be often.
+const releaseEvery = 15 * time.Minute
 
 // githubSHA is replaced in tests.
 var githubSHA = func(ctx context.Context, repo, branch string) (string, error) {
@@ -58,7 +63,8 @@ func newer(a, b string) bool { return update.Newer(a, b) }
 // CheckUpdates looks for a newer published build of RaidIQ (see
 // internal/update), asks the guild sheet for the newest RaidIQ version and,
 // for officers, looks whether the two engine projects have code newer than
-// what is built in. At most once every six hours unless forced. Nothing
+// what is built in. The published build is looked for every fifteen minutes,
+// the rest at most once every six hours, unless forced. Nothing
 // about the user is sent: the sheet gets the guild code, GitHub nothing.
 func (s *Service) CheckUpdates(ctx context.Context, force bool) {
 	s.mu.Lock()
@@ -66,11 +72,17 @@ func (s *Service) CheckUpdates(ctx context.Context, force bool) {
 	if due {
 		s.upd.checked = time.Now()
 	}
+	release := due || time.Since(s.upd.releaseChecked) >= releaseEvery
+	if release {
+		s.upd.releaseChecked = time.Now()
+	}
 	s.mu.Unlock()
+	if release {
+		s.checkRelease(ctx)
+	}
 	if !due {
 		return
 	}
-	s.checkRelease(ctx)
 	g := s.guildCfg()
 	if g.URL == "" {
 		return
