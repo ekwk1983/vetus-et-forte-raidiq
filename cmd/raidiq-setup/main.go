@@ -31,7 +31,7 @@ import (
 )
 
 // Version is the product version shown in Windows' list of installed apps.
-const Version = "0.4.1"
+const Version = "0.4.2"
 
 const (
 	appName      = "RaidIQ"

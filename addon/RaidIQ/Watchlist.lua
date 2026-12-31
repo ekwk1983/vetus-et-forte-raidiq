@@ -21,9 +21,21 @@ function ns.WatchSuffixes()
 end
 
 ---The affix id in an item link, or nil. The same item drops with many affixes, and only the link says which.
+---@return number|nil suffix
+---@return string|nil itemString the "item:..." part of the link, for the companion to read the affix from
 local function SuffixId(text)
     local parsed = ns.ParseItemLink and ns.ParseItemLink(ns.String(text))
-    return parsed and parsed.suffixId or nil
+    if not parsed then return nil end
+    -- Forever names the affix as a bonus id and leaves the suffix field empty; older links fill the field.
+    local suffix = parsed.suffixId or (parsed.bonusIds and parsed.bonusIds[1]) or nil
+    return suffix, suffix and ns.String(parsed.itemString) or nil
+end
+
+---The link each added item was added with: [item id] = "item:...". Only kept for items with an affix.
+function ns.WatchLinks()
+    local record = ns.CharacterRecord()
+    if type(record.watchLink) ~= "table" then record.watchLink = {} end
+    return record.watchLink
 end
 
 ---An item id from a link, a number, or a name the client already knows.
@@ -39,8 +51,16 @@ end
 
 local function Label(id)
     local suffix = ns.WatchSuffixes()[id]
-    local name, link = ns.Try(GetItemInfo, suffix and ("item:%d:0:0:0:0:0:%d"):format(id, suffix) or id)
+    local name, link = ns.Try(GetItemInfo, ns.WatchLinks()[id] or (suffix and ("item:%d:0:0:0:0:0:%d"):format(id, suffix)) or id)
     return ns.String(link) or ns.String(name) or ("item " .. id)
+end
+
+---Items the player took off their results: the companion no longer simulates them, even while they are in
+---the bags or drop in a raid. /raidiq add brings one back.
+function ns.HiddenItems()
+    local record = ns.CharacterRecord()
+    if type(record.hidden) ~= "table" then record.hidden = {} end
+    return record.hidden
 end
 
 local function Find(list, id)
@@ -56,10 +76,14 @@ function ns.WatchAdd(text)
         return
     end
     local list = ns.Watchlist()
-    local suffix, suffixes = SuffixId(text), ns.WatchSuffixes()
+    local hidden = ns.HiddenItems()
+    local wasHidden = Find(hidden, id)
+    if wasHidden then table.remove(hidden, wasHidden) end
+    local suffix, itemString = SuffixId(text)
+    local suffixes, links = ns.WatchSuffixes(), ns.WatchLinks()
     if Find(list, id) and suffix and suffixes[id] ~= suffix then
         -- The same item with another affix: the new affix replaces the old one.
-        suffixes[id] = suffix
+        suffixes[id], links[id] = suffix, itemString
         ns.Print("Changed to " .. Label(id) .. ". Type /reload so the companion simulates it.")
     elseif Find(list, id) then
         ns.Print(Label(id) .. " is already on your list.")
@@ -67,7 +91,7 @@ function ns.WatchAdd(text)
         ns.Print("Your list is full (" .. MAX .. " items). Remove one first: /raidiq remove <item>")
     else
         list[#list + 1] = id
-        suffixes[id] = suffix
+        suffixes[id], links[id] = suffix, itemString
         ns.Print("Added " .. Label(id) .. ". Type /reload so the companion simulates it; its result appears on the Upgrades page.")
     end
 end
@@ -76,13 +100,28 @@ function ns.WatchRemove(text)
     local id = ItemId(text)
     local list = ns.Watchlist()
     local index = id and Find(list, id)
+    if not id then
+        ns.Print("That item was not recognised. Shift-click the item into the command, or use its number: /raidiq remove 12345")
+        return
+    end
     if not index then
-        ns.Print("That item is not on your list. /raidiq added shows the list.")
+        -- Not added by hand: it is in the results because it is in the bags or bank, or drops in a raid.
+        local hidden = ns.HiddenItems()
+        if Find(hidden, id) then
+            ns.Print(Label(id) .. " is already taken off your results.")
+        elseif #hidden >= MAX then
+            ns.Print("You have taken " .. MAX .. " items off your results; that is the most.")
+        else
+            hidden[#hidden + 1] = id
+            ns.Print("Took " .. Label(id) .. " off your results. It leaves after the next /reload and companion run. "
+                .. "/raidiq add brings it back.")
+        end
         return
     end
     local label = Label(id)
     table.remove(list, index)
     ns.WatchSuffixes()[id] = nil
+    ns.WatchLinks()[id] = nil
     ns.Print("Removed " .. label .. ". It leaves the results after the next /reload and companion run.")
 end
 

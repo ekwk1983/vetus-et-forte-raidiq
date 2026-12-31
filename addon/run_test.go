@@ -181,7 +181,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 		"roster":   {"> Roster check", "No guild roster yet", "press J"},
 		"export":   {"raidiq.character", "Ctrl+C", "> RaidIQ"},
 		"settings": {"[x] Show results in item tooltips", "[x] Show the minimap button", "Window scale: 100%", "Show at first: Upgrades only", "Reset window position"},
-		"about": {"RaidIQ addon 0.4.1", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
+		"about": {"RaidIQ addon 0.4.2", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
 			"Not simulated: 17", "Status sentence from the companion.", "THIRD_PARTY.md", "MIT"},
 		"help": {"How to use RaidIQ", "1. Start the RaidIQ companion", "Reading a result", "/raidiq sync"},
 	}
@@ -762,18 +762,34 @@ func TestAddedItems(t *testing.T) {
 	c.slash("remove 777")
 	said("Removed")
 	c.run(`local w = RaidIQDB.characters[UnitGUID("player")].watch; assert(#w == 1 and w[1] == 103)`)
+	// An item that was not added by hand is taken off the results instead; adding it brings it back.
 	c.slash("remove 5")
-	said("not on your list")
-	// A random-affix item: the link says which affix, and the list keeps it. Another affix replaces it.
+	said("off your results")
+	c.check(c.eval(`NS.WatchKey()`), "103|hide:5")
+	c.slash("remove 5")
+	said("already taken off")
+	c.slash("add 5")
+	c.check(c.eval(`NS.WatchKey() .. " " .. #RaidIQDB.characters[UnitGUID("player")].hidden`), "5,103 0")
+	c.slash("remove 5")
+	c.slash("remove nonsense words")
+	said("was not recognised")
+	// A random-affix item, with the link as this game writes it: the affix is a bonus id (12761), the suffix
+	// field is empty. The list keeps the affix and the link. Another affix replaces it.
 	c.run(`STUB.items[888] = "Test Bindings"`)
-	c.run(`SlashCmdList["RAIDIQ"]("add |cff1eff00|Hitem:888:0:0:0:0:0:12761:0:60|h[Test Bindings of Shadow Wrath]|h|r")`)
+	c.run(`SlashCmdList["RAIDIQ"]("add |cff1eff00|Hitem:888::::::::60:1486::1:1:12761:1:28:7566:::::|h[Test Bindings of Shadow Wrath]|h|r")`)
 	rec := `RaidIQDB.characters[UnitGUID("player")]`
-	c.check(c.eval(`tostring(`+rec+`.watchSuffix[888]) .. " " .. NS.WatchKey()`), "12761 103,888:12761")
-	c.run(`SlashCmdList["RAIDIQ"]("add |cff1eff00|Hitem:888:0:0:0:0:0:12718:0:60|h[Test Bindings of the Eagle]|h|r")`)
+	c.check(c.eval(`tostring(`+rec+`.watchSuffix[888]) .. " " .. NS.WatchKey() .. " " .. tostring(`+rec+`.watchLink[888])`),
+		"12761 103,888:12761 item:888::::::::60:1486::1:1:12761:1:28:7566:::::")
+	c.run(`SlashCmdList["RAIDIQ"]("add |cff1eff00|Hitem:888::::::::60:1486::1:1:12718:1:28:7566:::::|h[Test Bindings of the Eagle]|h|r")`)
 	said("Changed to")
 	c.check(c.eval(`tostring(`+rec+`.watchSuffix[888]) .. " " .. #`+rec+`.watch`), "12718 2")
+	// The older link form, with the suffix field filled, still works.
+	c.run(`STUB.items[889] = "Old Bindings"`)
+	c.run(`SlashCmdList["RAIDIQ"]("add |cff1eff00|Hitem:889:0:0:0:0:0:12761:0:60|h[Old Bindings of Shadow Wrath]|h|r")`)
+	c.check(c.eval(`tostring(`+rec+`.watchSuffix[889])`), "12761")
+	c.slash("remove 889")
 	c.slash("remove 888")
-	c.check(c.eval(`tostring(`+rec+`.watchSuffix[888]) .. " " .. NS.WatchKey()`), "nil 103")
+	c.check(c.eval(`tostring(`+rec+`.watchSuffix[888]) .. " " .. tostring(`+rec+`.watchLink[888]) .. " " .. NS.WatchKey()`), "nil nil 103")
 }
 
 // The A+ and A- buttons beside Close change the size of the whole window, text included.

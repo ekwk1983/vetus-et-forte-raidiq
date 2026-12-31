@@ -1,8 +1,7 @@
-RaidIQ 0.4.1
-- Random-affix items (such as Eternal Bindings of Shadow Wrath) in your bags or bank are now simulated with their real affix and shown with their full name. Before, they were simulated as the bare item.
-- /raidiq add with a shift-clicked link keeps the affix of that link. Adding the same item with another affix replaces it.
-- A random-affix raid drop you do not own is still simulated bare, and now says so.
-- Roster check: members who had submitted were shown as NO. Fixed.
-- After an update the companion shows these notes once.
-- The engines did not change. Everyone simulates once more after updating; it takes seconds, because earlier simulations are reused.
-- After updating, type /reload in game.
+RaidIQ 0.4.2
+- Random-affix items now really simulate with their affix. 0.4.1 read the affix from the wrong part of the item link, so "Eternal Bindings of Shadow Wrath" still showed as plain "Eternal Bindings". This covers items in bags and bank, worn items, and items added with /raidiq add.
+- /raidiq remove now also takes an item off your results when it is there because it sits in your bags or bank (or drops in a raid). /raidiq add brings it back.
+- These notes now appear after an update. If the companion restarts into the tray, they show when you next open its window.
+- The companion looks for a new version two seconds after starting, not twenty.
+- The engines did not change.
+- After updating: /reload in game, then press Simulate now.

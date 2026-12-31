@@ -101,7 +101,17 @@ function ns.WatchKey()
         local suffix = tonumber(suffixes[id])
         ids[index] = (suffix and suffix ~= 0) and (id .. ":" .. suffix) or tostring(id)
     end
-    return table.concat(ids, ",")
+    local key = table.concat(ids, ",")
+    -- Items taken off the results are part of what the results stand for.
+    local hidden = {}
+    for _, id in ipairs(ns.HiddenItems and ns.HiddenItems() or {}) do
+        if type(id) == "number" then hidden[#hidden + 1] = id end
+    end
+    if #hidden > 0 then
+        table.sort(hidden)
+        key = key .. "|hide:" .. table.concat(hidden, ",")
+    end
+    return key
 end
 
 ---Whether the stored snapshot is the one these results were simulated from.
