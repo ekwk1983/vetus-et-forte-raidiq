@@ -173,6 +173,9 @@ type Input struct {
 	Engines    []engine.Engine
 	DB         *gamedata.DB
 	Candidates []int32
+	// Suffixes is the random affix of candidates the player holds or named: item id -> affix id. A candidate
+	// that can have an affix and has none here is simulated bare, and says so.
+	Suffixes   map[int32]int32
 	Published  *Published
 	Thresholds Thresholds
 	Progress   func(done, total int, name string)
@@ -180,6 +183,7 @@ type Input struct {
 
 type candidate struct {
 	item    *proto.UIItem
+	name    string // with the affix, when it has one
 	slot    string
 	loadout snapshot.Loadout
 	note    string
@@ -373,6 +377,17 @@ func Run(ctx context.Context, in Input) (*Report, error) {
 			}
 			ni := snapshot.Item{ItemID: it.Id, Name: it.Name}
 			note := ""
+			if len(it.RandomSuffixOptions) > 0 {
+				if sid, sname := in.DB.Suffix(it, in.Suffixes[it.Id]); sid != 0 {
+					ni.SuffixID = sid
+					if sname != "" {
+						ni.Name = it.Name + " " + sname
+					}
+				} else {
+					note = "this item drops with a random affix; simulated without one, so its real value is higher"
+				}
+			}
+			affixNote := note
 			if had && old.EnchantID != 0 {
 				if in.DB.EnchantFits(old.EnchantID, it.Type) {
 					ni.EnchantID = old.EnchantID
@@ -380,8 +395,11 @@ func Run(ctx context.Context, in Input) (*Report, error) {
 				} else {
 					note = "the worn enchant does not fit this item; simulated without an enchant"
 				}
+				if affixNote != "" {
+					note = affixNote + "; " + note
+				}
 			}
-			cands = append(cands, candidate{item: it, slot: slot, loadout: base.Replace(slot, ni), note: note})
+			cands = append(cands, candidate{item: it, name: ni.Name, slot: slot, loadout: base.Replace(slot, ni), note: note})
 		}
 	}
 
@@ -390,12 +408,12 @@ func Run(ctx context.Context, in Input) (*Report, error) {
 	var order []int32
 	for i, c := range cands {
 		if in.Progress != nil {
-			in.Progress(i+1, len(cands), c.item.Name+" ("+c.slot+")")
+			in.Progress(i+1, len(cands), c.name+" ("+c.slot+")")
 		}
 		if err := ctx.Err(); err != nil {
 			return rep, err
 		}
-		r := Recommendation{ItemID: c.item.Id, Name: c.item.Name, Ilvl: in.DB.Ilvl(c.item), Slot: c.slot, EnchantNote: c.note}
+		r := Recommendation{ItemID: c.item.Id, Name: c.name, Ilvl: in.DB.Ilvl(c.item), Slot: c.slot, EnchantNote: c.note}
 		if old, ok := base[c.slot]; ok {
 			r.Replaces = &ItemRef{old.ItemID, in.DB.Name(old.ItemID)}
 		}

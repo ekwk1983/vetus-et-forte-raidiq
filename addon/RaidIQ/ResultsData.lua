@@ -95,6 +95,12 @@ function ns.WatchKey()
         if type(id) == "number" then ids[#ids + 1] = id end
     end
     table.sort(ids)
+    -- An added item with a random affix is "id:affix", as the companion writes it.
+    local suffixes = ns.WatchSuffixes and ns.WatchSuffixes() or {}
+    for index, id in ipairs(ids) do
+        local suffix = tonumber(suffixes[id])
+        ids[index] = (suffix and suffix ~= 0) and (id .. ":" .. suffix) or tostring(id)
+    end
     return table.concat(ids, ",")
 end
 

@@ -47,7 +47,7 @@ func (s *Service) Pending() []string {
 					if err != nil {
 						continue // reported when a run is started
 					}
-					s.watch = watchIDs(luasv.Get(rec, "watch"))
+					s.watch, s.watchSuffix = watchIDs(luasv.Get(rec, "watch")), watchSuffixes(luasv.Get(rec, "watchSuffix"))
 					fp := s.fingerprint(snap)
 					if cur := s.state[key]; cur != nil && cur.Fingerprint == fp && cur.Entry != nil && cur.Entry["status"] != "partial" {
 						continue
@@ -72,6 +72,9 @@ func (s *Service) watchKey() string {
 	parts := make([]string, len(s.watch))
 	for i, id := range s.watch {
 		parts[i] = strconv.Itoa(int(id))
+		if suffix := s.watchSuffix[id]; suffix != 0 {
+			parts[i] += ":" + strconv.Itoa(int(suffix))
+		}
 	}
 	return strings.Join(parts, ",")
 }

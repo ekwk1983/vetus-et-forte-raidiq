@@ -20,6 +20,7 @@ type DB struct {
 	byName   map[string][]*proto.UIItem
 	enchants map[int32][]*proto.UIEnchant
 	zones    map[int32]string
+	suffixes map[int32]string // random affix id -> its name, such as "of Shadow Wrath"
 	npcs     map[int32]string
 	setBonus map[int32][]int32 // set ID -> thresholds the engine implements
 }
@@ -45,6 +46,10 @@ func Load() *DB {
 		for _, e := range raw.Enchants {
 			d.enchants[e.EffectId] = append(d.enchants[e.EffectId], e)
 		}
+		d.suffixes = map[int32]string{}
+		for _, s := range raw.RandomSuffixes {
+			d.suffixes[s.Id] = s.Name
+		}
 		for _, z := range raw.Zones {
 			d.zones[z.Id] = z.Name
 		}
@@ -68,6 +73,22 @@ func Load() *DB {
 }
 
 func (d *DB) Item(id int32) *proto.UIItem { return d.items[id] }
+
+// Suffix checks a random affix against an item. It returns the affix's id as the game data knows it and its
+// name ("of Shadow Wrath"), or 0 when the item cannot have that affix. A game link may carry the id negated.
+func (d *DB) Suffix(it *proto.UIItem, id int32) (int32, string) {
+	for _, try := range []int32{id, -id} {
+		if try <= 0 {
+			continue
+		}
+		for _, opt := range it.RandomSuffixOptions {
+			if opt == try {
+				return try, d.suffixes[try]
+			}
+		}
+	}
+	return 0, ""
+}
 
 func (d *DB) ItemCount() int { return len(d.items) }
 
