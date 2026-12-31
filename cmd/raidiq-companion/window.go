@@ -115,6 +115,7 @@ type statusWindow struct {
 	onCommand                func(id int)
 	mu                       sync.Mutex
 	last                     []string
+	notes                    notesWindow
 }
 
 var rowNames = []string{"Now:", "Game folder:", "Addon:", "Game:", "Saved snapshot:", "Results:", "Engines:", "Guild:", "Version:"}
@@ -156,6 +157,9 @@ func newStatusWindow(onCommand func(id int), badgePos string) *statusWindow {
 				return
 			}
 			if ok, _, _ := pIsDialogMessage.Call(w.hwnd, uintptr(unsafe.Pointer(&m))); ok != 0 {
+				continue
+			}
+			if ok, _, _ := pIsDialogMessage.Call(w.notes.hwnd, uintptr(unsafe.Pointer(&m))); ok != 0 {
 				continue
 			}
 			pTranslateMessage.Call(uintptr(unsafe.Pointer(&m)))
@@ -264,6 +268,7 @@ func (w *statusWindow) create() {
 	button("Hide", 60, cmdHide)
 	button("Quit", 60, cmdQuit)
 	w.badge = newBadge(inst, func(v int) uintptr { return uintptr(float64(px(v))*1.15 + 0.5) }, w.badgePos) // 15% larger than the window's own scale
+	w.createNotes(inst, px, font)
 	// Shown without activating: starting the companion must never take the keyboard from a game.
 	pShowWindow.Call(w.hwnd, swShowNoActivate)
 	// A window shown without activation painted only some of its controls; ask for all of them now.

@@ -88,8 +88,11 @@ The log line "N simulations run, M reused" says what happened.
 
 `/raidiq add <item link or number>` in game puts any item on the character's list (`/raidiq remove`,
 `/raidiq added`). After `/reload` the companion simulates it with the rest; it shows on the Upgrades page classed
-"Added by you". An item the game data does not know, or the class cannot use, is reported with the reason and
-never given a figure.
+"Added by you". The Upgrades page does the same without commands: shift-click an item into the box, or enter its
+Wowhead address, number or name, and press "Add item". The optional second box takes the affix number (the number
+after `bonus=` in the Wowhead address) for an item given without its affix. The "Items you added" button beside it lists
+the added items, each with its latest result and a "Remove" button. An item the game data does not know, or the class
+cannot use, is reported with the reason and never given a figure.
 
 ## What to do now (the coloured banner)
 
@@ -209,6 +212,11 @@ Windows, so some antivirus programs may question a program that replaces itself.
    and signs `raidiq-update.json`, and uploads everything as release `v<version>` with the GitHub command line
    program. `--no-upload` stops before the upload and leaves the files in `out/release/<version>`.
 3. `scripts/build-installer.sh` builds the installer of the same version for new members.
+
+**Release notes.** `release-notes.txt` lists what each version changed, the new version first, each under a line
+`RaidIQ 1.2.3`. Add the new version's section at the top and keep the earlier ones. The publish script puts the
+engines' change lists under the new version. The companion's What's new window (the What's new button, and once
+after an update) offers every version in a drop-down list and shows the notes of the one picked.
 
 The release key is `update-key.local.txt` at the top of the repository (never committed). Keep a copy somewhere
 safe: without it no installed companion accepts another update, and everyone would need a new installer.

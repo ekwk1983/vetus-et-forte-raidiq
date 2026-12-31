@@ -55,11 +55,21 @@ engine_notes() { # name, folder, previous revision, new revision
   echo "$1: $(git -C "$2" rev-list --count --no-merges "$3..HEAD") changes ($3 to $4)"
   git -C "$2" log --no-merges --format='- %s' "$3..HEAD"
 }
+# release-notes.txt lists this version first and the earlier versions after it, each under a line
+# "RaidIQ 1.2.3": the companion's What's new window offers them in a list. The engines' changes belong to
+# this version, so they go between its section and the earlier ones.
 {
-  if [ -f release-notes.txt ]; then cat release-notes.txt; echo; fi
+  if [ -f release-notes.txt ]; then
+    tr -d '\r' < release-notes.txt | awk '/^RaidIQ [0-9]/ { n++ } n < 2 { print }'
+    echo
+  fi
   engine_notes "WoWSims" engines/wowsims-forever "$PREV_WS" "$WS_REV"
   echo
   engine_notes "MythicSim" engines/mythicsim-engine "$PREV_MS" "$MS_REV"
+  if [ -f release-notes.txt ]; then
+    echo
+    tr -d '\r' < release-notes.txt | awk '/^RaidIQ [0-9]/ { n++ } n >= 2 { print }'
+  fi
 } > "$NOTES"
 go run ./tools/mkrelease -dir "$OUT" -version "$VERSION" -key update-key.local.txt -wowsims "$WS_REV" -mythicsim "$MS_REV" -notes "$NOTES"
 

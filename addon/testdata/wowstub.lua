@@ -193,6 +193,7 @@ function EditBox:SetFocus()
         call(self, "OnEditFocusGained")
     end
 end
+function EditBox:HasFocus() return STUB.focus == self end
 function EditBox:ClearFocus() if STUB.focus == self then STUB.focus = nil end end
 function EditBox:HighlightText() self.__highlighted = self.__text end
 ignore(EditBox, "SetMultiLine SetAutoFocus SetMaxLetters SetFontObject SetTextInsets")
@@ -437,6 +438,21 @@ function STUB.button(text)
 end
 function STUB.click(text) STUB.button(text):Click() end
 
+-- The text of the pop-up line that shows the given text, and the button on that line.
+function STUB.line(text)
+    for _, f in ipairs(frames) do
+        if f.__kind == "FontString" and visible(f) and isPopup(f) and plain(f.__text):find(text, 1, true) then
+            local parts, button = {}, nil
+            for _, child in ipairs(f.__parent.__children) do
+                if child.__kind == "FontString" then parts[#parts + 1] = plain(child.__text) end
+                if child.__kind == "Button" then button = child end
+            end
+            if button then return table.concat(parts, " | "), button end
+        end
+    end
+    error("no line with a button shows " .. text)
+end
+
 -- Turn the mouse wheel over a visible text; the first parent that listens gets it.
 function STUB.wheel(text, delta)
     local f = STUB.button(text)
@@ -448,10 +464,24 @@ function STUB.hover(text)
     f.__scripts.OnEnter(f)
 end
 function STUB.type(hint, text)
+    local box = STUB.box(hint)
+    box:SetText(text)
+    return box
+end
+-- The box whose hint contains the word; the first box when none does.
+function STUB.box(hint)
+    local first
     for _, f in ipairs(frames) do
-        if f.__kind == "EditBox" and visible(f) and not f.__scroller then f:SetText(text) return end
+        if f.__kind == "EditBox" and visible(f) and not f.__scroller then
+            first = first or f
+            for _, child in ipairs(frames) do
+                if child.__parent == f and type(child.__text) == "string" and child.__text:lower():find(hint:lower(), 1, true) then
+                    return f
+                end
+            end
+        end
     end
-    error("no edit box")
+    return assert(first, "no edit box")
 end
 
 --------------------------------------------------------------------------------
@@ -502,13 +532,16 @@ function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 strsplit = function(sep, s) local out = {} for p in (s .. sep):gmatch("(.-)" .. sep) do out[#out + 1] = p end return unpack(out) end
 format, strlower, strupper, strsub, strfind, strmatch, gsub = string.format, string.lower, string.upper, string.sub, string.find, string.match, string.gsub
 tinsert, tremove, wipe = table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
--- Only items in STUB.items are cached: [itemId] = name.
+-- Only items in STUB.items are cached: [itemId] = name, or ["item:..."] = name for one link of an item.
 function STUB.link(id, name, enchant)
     return ("|cffa335ee|Hitem:%d:%s::::::::60:::::|h[%s]|h|r"):format(id, enchant or "", name)
 end
 C_Item = { GetItemInfo = function(item)
-    local id = tonumber(item) or tonumber(tostring(item):match("item:(%d+)"))
-    local name = STUB.items[id]
+    local id = tonumber(item) or tonumber(tostring(item):match("item:(%d+)") or "")
+    if not id then  -- a name: the client knows the items it has cached
+        for key, cached in pairs(STUB.items) do if cached == item and type(key) == "number" then id = key end end
+    end
+    local name = STUB.items[item] or STUB.items[id]
     if name then return name, STUB.link(id, name) end
 end }
 function IsInGuild() return false end
@@ -518,4 +551,14 @@ function GetLocale() return "enUS" end
 function ReloadUI() STUB.reloaded = true end
 function IsShiftKeyDown() return STUB.shift == true end
 function ChatEdit_GetActiveWindow() return STUB.chatOpen and {} or nil end
+-- Runs fn after the function, as the client does: hooksecurefunc([table,] name, fn).
+function hooksecurefunc(owner, name, fn)
+    if type(owner) == "string" then return hooksecurefunc(_G, owner, name) end
+    local old = assert(owner[name], "hooksecurefunc: no function " .. tostring(name))
+    owner[name] = function(...)
+        local result = old(...)
+        fn(...)
+        return result
+    end
+end
 function ChatEdit_InsertLink(link) STUB.inserted[#STUB.inserted + 1] = link return true end

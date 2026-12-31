@@ -360,7 +360,7 @@ func main() {
 		case cmdJoin:
 			joinGuild(ctx, svc, win, filepath.Join(*data, "config.json"), win.InviteText(), syncKick)
 		case cmdNotes:
-			win.tell(notesText(svc), false)
+			showNotes(win, svc, true)
 		case cmdHide:
 			win.Hide()
 		case cmdQuit:
@@ -557,7 +557,7 @@ func main() {
 					}
 				}
 				log.Printf("update: showing the notes of RaidIQ %s", companion.Version)
-				win.tell(notesText(svc), false)
+				showNotes(win, svc, false)
 			}()
 			switch {
 			case updatedAddon && companion.GameRunning():
@@ -609,32 +609,34 @@ func updateSource() *update.Source {
 	return &update.Source{Base: os.Getenv("RAIDIQ_UPDATE_URL"), PublicKey: key}
 }
 
-// notesText is what the What's new button shows: the newest published release's notes, cut to what a message box can hold.
-func notesText(svc *companion.Service) string {
-	version, text := svc.ReleaseNotes()
-	switch {
-	case version == "":
-		return "No release notes yet. RaidIQ looks for the newest release when it starts and every six hours."
-	case text == "":
-		return "RaidIQ " + version + " has no release notes."
+// showNotes opens the What's new window: one entry per version in the newest published release's notes.
+// activate is true when the user asked for it with the button.
+func showNotes(win *statusWindow, svc *companion.Service, activate bool) {
+	version, _ := svc.ReleaseNotes()
+	sections := svc.ReleaseNoteSections()
+	if len(sections) == 0 {
+		text := "No release notes yet. RaidIQ looks for the newest release when it starts and every fifteen minutes."
+		if version != "" {
+			text = "RaidIQ " + version + " has no release notes."
+		}
+		sections = []companion.NoteSection{{Version: companion.Version, Text: text}}
 	}
-	head := "What's new in RaidIQ " + version
-	if version == companion.Version {
-		head += " (the version you have)"
-	} else if svc.UpdateReady() != "" {
-		head += " (you have " + companion.Version + "; press UPDATE NOW to get it)"
-	}
-	lines := strings.Split(text, "\n")
-	const most = 46
-	if len(lines) > most {
-		rest := len(lines) - most
-		lines = append(lines[:most], "", fmt.Sprintf("...and %d more lines. The full list is on the release page:", rest),
-			"https://github.com/"+update.Repo+"/releases/tag/v"+version)
-	}
-	for i, l := range lines {
-		if len(l) > 110 {
-			lines[i] = l[:107] + "..."
+	labels := make([]string, len(sections))
+	for i, s := range sections {
+		labels[i] = "RaidIQ " + s.Version
+		switch {
+		case s.Version == companion.Version:
+			labels[i] += " (the version you have)"
+		case i == 0 && s.Version == version && svc.UpdateReady() != "":
+			labels[i] += " (new)"
 		}
 	}
-	return head + "\n\n" + strings.Join(lines, "\n")
+	info := "You have RaidIQ " + companion.Version + ". Pick a version to see what it changed."
+	if ready := svc.UpdateReady(); ready != "" {
+		info = "You have RaidIQ " + companion.Version + ". Press UPDATE NOW in the main window to get " + ready + "."
+	}
+	if version != "" {
+		sections[0].Text += "\n\nThe release page: https://github.com/" + update.Repo + "/releases/tag/v" + version
+	}
+	win.ShowNotes(sections, labels, info, activate)
 }
