@@ -5,6 +5,7 @@ local UI = ns.UI
 
 local BANNER_HEIGHT = 46
 local DETAIL_HEIGHT = 158
+local ADD_ROW_HEIGHT = 57  -- what the add controls and their explanation push the table down by: exactly three table rows
 local MAX_ENGINE_COLUMNS = 3  -- more would leave no room; the detail panel shows every engine
 
 UI.VERDICT_FILTERS = {
@@ -135,6 +136,168 @@ local function SortRows(rows, key, ascending)
 end
 
 --------------------------------------------------------------------------------
+-- Items the player added
+--------------------------------------------------------------------------------
+
+local ADDED_WIDTH, ADDED_ROWS, ADDED_ROW_HEIGHT = 720, 14, 24
+local ADDED_TOP, ADDED_BOTTOM = 34, 38  -- room for the title and for the Close button
+
+---The pop-up list of added items, each with its latest result and a Remove button. A click beside it closes it.
+local function CreateAddedPanel(body, y)
+    local catcher = CreateFrame("Button", nil, body)
+    catcher:SetAllPoints(UI.window)
+    catcher:SetFrameStrata("FULLSCREEN_DIALOG")
+    catcher:SetFrameLevel(10)
+    catcher:Hide()
+
+    local panel = UI.CreatePanel(body)
+    panel:Hide()
+    panel:SetFrameStrata("FULLSCREEN_DIALOG")
+    panel:SetFrameLevel(20)
+    panel:EnableMouse(true)
+    panel:SetPoint("TOPLEFT", (UI.PAGE_WIDTH - ADDED_WIDTH) / 2, -y)
+    panel:SetSize(ADDED_WIDTH, ADDED_TOP + ADDED_ROWS * ADDED_ROW_HEIGHT + ADDED_BOTTOM)
+    catcher:SetScript("OnClick", function() panel:Hide() end)
+    -- Also runs when the page or the window is hidden, so the list is closed when they come back.
+    panel:SetScript("OnHide", function()
+        panel:Hide()
+        catcher:Hide()
+    end)
+
+    local title = UI.CreateLine(panel, 300, 20, "normal")
+    title:SetPoint("TOPLEFT", 12, -8)
+    title:SetText(UI.Color(UI.GOLD, "Items you added"))
+    local empty = UI.CreateText(panel, ADDED_WIDTH - 40, "normal")
+    empty:SetPoint("TOPLEFT", 12, -ADDED_TOP - 6)
+    local note = UI.CreateLine(panel, ADDED_WIDTH - 120, 22)
+    note:SetPoint("BOTTOMLEFT", 12, 8)
+    note:SetText(UI.Color(UI.GREY, "An item you remove leaves the results after the next /reload and companion run."))
+    UI.CreateButton(panel, "Close", 80, function() panel:Hide() end, 22):SetPoint("BOTTOMRIGHT", -8, 8)
+
+    local lines, offset, rows = {}, 0, {}
+    local function Draw()
+        for i, row in ipairs(rows) do
+            local line = lines[offset + i]
+            row.line = line
+            row:SetShown(line ~= nil)
+            if line then
+                row.name:SetText(line.label)
+                row.state:SetText(line.state)
+            end
+        end
+    end
+    local width = ADDED_WIDTH - 32
+    for i = 1, ADDED_ROWS do
+        local row = CreateFrame("Frame", nil, panel)
+        row:SetSize(width, ADDED_ROW_HEIGHT)
+        row:SetPoint("TOPLEFT", 8, -ADDED_TOP - (i - 1) * ADDED_ROW_HEIGHT)
+        row.name = UI.CreateLine(row, 230, ADDED_ROW_HEIGHT)
+        row.name:SetPoint("LEFT", 4, 0)
+        row.state = UI.CreateLine(row, width - 320, ADDED_ROW_HEIGHT)
+        row.state:SetPoint("LEFT", 242, 0)
+        UI.CreateButton(row, "Remove", 68, function() ns.WatchRemove(tostring(row.line.id)) end, 20):SetPoint("RIGHT", -2, 0)
+        -- A long name or reason is cut off on the line; the tooltip has all of it.
+        row:EnableMouse(true)
+        row:SetScript("OnEnter", function()
+            GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+            GameTooltip:SetText(row.line.label)
+            GameTooltip:AddLine(row.line.state, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        rows[i] = row
+    end
+
+    local bar = UI.CreateScrollBar(panel, function(position)
+        offset = position
+        Draw()
+    end)
+    bar:SetPoint("TOPRIGHT", -6, -ADDED_TOP)
+    bar:SetPoint("BOTTOMRIGHT", -6, ADDED_BOTTOM)
+    panel:EnableMouseWheel(true)
+    panel:SetScript("OnMouseWheel", function(_, delta)
+        if bar:IsShown() then bar:SetValue(offset - delta * 3) end
+    end)
+
+    ---Read the list again and keep the scroll position.
+    function panel:Update()
+        lines = ns.WatchLines()
+        empty:SetText(#lines > 0 and "" or "You have added no items.\n\nTo add one, close this list and paste a Wowhead address, "
+            .. "an item number or a name into the box above the table. Then press Add item.")
+        bar:SetRange(math.max(0, #lines - ADDED_ROWS), offset)
+        Draw()
+    end
+
+    function panel:Open()
+        offset = 0
+        self:Update()
+        catcher:Show()
+        self:Show()
+    end
+    return panel
+end
+
+local ADD_HELP = 'Item: click the box, then shift-click an item. Or type the number after "item=" in its Wowhead address, or paste the whole address.\n'
+    .. 'Affix / bonus number (optional): for a random affix like "of Shadow Wrath". It is the number after "bonus=" in the Wowhead address.\n'
+    .. "Leave it empty for an item without an affix. Also leave it empty after a shift-click or a full address: those already carry the affix."
+
+---Put the link of a shift-clicked item into the box while the player is typing in it. The client itself only
+---puts links into chat boxes.
+local function TakeItemLinks(box)
+    local function OnLink(link)
+        link = ns.String(link)
+        if link and box:IsVisible() and box:HasFocus() then box:SetText(link) end
+    end
+    -- Newer clients moved the function into ChatFrameUtil; where both exist the second call changes nothing.
+    if type(ChatEdit_InsertLink) == "function" then hooksecurefunc("ChatEdit_InsertLink", OnLink) end
+    if type(ChatFrameUtil) == "table" and type(ChatFrameUtil.InsertLink) == "function" then
+        hooksecurefunc(ChatFrameUtil, "InsertLink", OnLink)
+    end
+end
+
+---The boxes to add an item, how to use them, and the button that opens the list of added items.
+---@return table added added:Update() reads the list again
+local function CreateAddRow(body, y)
+    local addBox, affixBox
+    local function Add()
+        local text = strtrim(addBox:GetText() or "")
+        if text == "" then return end
+        if not ns.WatchAdd(text, affixBox:GetText()) then return end  -- the text stays, to be corrected
+        for _, box in ipairs({ addBox, affixBox }) do
+            box:SetText("")
+            box:ClearFocus()
+        end
+    end
+    addBox = UI.CreateSearchBox(body, 336, "Add an item: paste a Wowhead address, number or name", function() end)
+    addBox:SetHeight(18)
+    addBox:SetMaxLetters(300)
+    addBox:SetPoint("TOPLEFT", 0, -y)
+    addBox:SetScript("OnEnterPressed", Add)
+    TakeItemLinks(addBox)
+    affixBox = UI.CreateSearchBox(body, 190, "Affix / bonus number (optional)", function() end)
+    affixBox:SetHeight(18)
+    affixBox:SetPoint("LEFT", addBox, "RIGHT", 6, 0)
+    affixBox:SetScript("OnEnterPressed", Add)
+    local addButton = UI.CreateButton(body, "Add item", 76, Add, 18)
+    addButton:SetPoint("LEFT", affixBox, "RIGHT", 6, 0)
+    local help = UI.CreateText(body, UI.PAGE_WIDTH)
+    help:SetPoint("TOPLEFT", 0, -y - 21)
+    help:SetHeight(37)
+    help:SetText(UI.Color(UI.GREY, ADD_HELP))
+
+    local panel = CreateAddedPanel(body, y + 21)
+    local listButton = UI.CreateButton(body, "", 150, function() panel:Open() end, 18)
+    listButton:SetPoint("LEFT", addButton, "RIGHT", 6, 0)
+
+    local added = {}
+    function added:Update()
+        listButton.label:SetText(("Items you added (%d)"):format(#ns.Watchlist()))
+        if panel:IsShown() then panel:Update() end
+    end
+    return added
+end
+
+--------------------------------------------------------------------------------
 -- Page
 --------------------------------------------------------------------------------
 
@@ -142,6 +305,7 @@ end
 ---  include function(item): which results belong on the page
 ---  verdict function(): the verdict filter to start with
 ---  zone, owned boolean: show these filters
+---  add boolean: show the boxes to add items and the button to list and remove the added ones
 ---  lastColumn "source" or "setChange"
 ---  group function(item): number of the group the item belongs to; groups: their headings
 ---  intro function(state, count, upgrades): text above the filters; introHeight: its height
@@ -229,15 +393,17 @@ function UI.CreateItemPage(page, options)
 
     -- Count line and table ---------------------------------------------------
 
+    local addHeight = options.add and ADD_ROW_HEIGHT or 0
     count = UI.CreateLine(body, UI.PAGE_WIDTH - 100, 18)
-    count:SetPoint("TOPLEFT", 0, -introHeight - 28)
+    count:SetPoint("TOPLEFT", 0, -introHeight - 28 - addHeight)
     local best = UI.CreateButton(body, "Best first", 80, function()
         sortKey, ascending, sortLabel = "mean", false, nil
         Apply(true)
     end, 18)
-    best:SetPoint("TOPRIGHT", 0, -introHeight - 28)
+    best:SetPoint("TOPRIGHT", 0, -introHeight - 28 - addHeight)
+    local added = options.add and CreateAddRow(body, introHeight + 26)
 
-    local top = introHeight + 49
+    local top = introHeight + 49 + addHeight
     local space = UI.PAGE_HEIGHT - BANNER_HEIGHT - top - DETAIL_HEIGHT - 6
     local rowCount = math.floor((space - UI.TableHeight(0)) / 19)
     local function ShowDetail(row)
@@ -436,10 +602,14 @@ function UI.CreateItemPage(page, options)
             end
             intro:SetText(options.intro(state, #rows, upgrades))
         end
+        if added then added:Update() end
         Apply(false)
     end
 
-    function page:DrawRows() grid:Draw() end
+    function page:DrawRows()
+        grid:Draw()
+        if added then added:Update() end
+    end
 
     function page:SetVerdictFilter(value)
         filters.verdict = UI.VerdictFilter(value)
@@ -458,6 +628,7 @@ UI.pages.upgrades = function(page)
         verdict = function() return ns.db.settings.upgradesFilter end,
         zone = true,
         owned = true,
+        add = true,
         lastColumn = "source",
         empty = "The results list no items. Nothing the companion looked at could be simulated for this character.",
     })

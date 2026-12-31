@@ -1,3 +1,12 @@
+RaidIQ 0.4.4
+- Upgrades page: a box to add any item to your simulations. Click the box and shift-click an item, or type the item's number from Wowhead, or paste its whole Wowhead address. Then press Add item.
+- A second, optional box takes the affix number of a random-affix item (the number after "bonus=" in its Wowhead address). Leave it empty for items without an affix.
+- New button "Items you added": lists every item you added with its latest result, and a Remove button on each.
+- /raidiq add now also accepts a pasted Wowhead address.
+- What's new in the companion is now a window with a list of versions: pick a version to read what it changed.
+- The engines did not change. Nobody needs to simulate again.
+- After updating: type /reload in game.
+
 RaidIQ 0.4.3
 - The companion now looks for a new version every 15 minutes while it runs, not every 6 hours. It still looks 2 seconds after starting. When it finds one you get a notification and the red UPDATE NOW button.
 - Nothing else changed: the addon, the results and the engines are the same as 0.4.2, so nobody needs to simulate again.
@@ -9,3 +18,56 @@ RaidIQ 0.4.2
 - The companion looks for a new version two seconds after starting, not twenty.
 - The engines did not change.
 - After updating from 0.4.1 or older: /reload in game, then press Simulate now.
+
+RaidIQ 0.4.1
+- Random-affix items (such as Eternal Bindings of Shadow Wrath) in your bags or bank are now simulated with their real affix and shown with their full name. Before, they were simulated as the bare item.
+- /raidiq add with a shift-clicked link keeps the affix of that link. Adding the same item with another affix replaces it.
+- A random-affix raid drop you do not own is still simulated bare, and now says so.
+- Roster check: members who had submitted were shown as NO. Fixed.
+- After an update the companion shows these notes once.
+- The engines did not change. Everyone simulates once more after updating; it takes seconds, because earlier simulations are reused.
+- After updating, type /reload in game.
+
+RaidIQ 0.4.0
+- The companion now updates itself. When a new version is out, the Simulate button turns into a red UPDATE NOW.
+- New Roster check page in the addon: tick guild ranks and see who has submitted, when, and on which versions.
+- Loot council: raiders are compared with you by engine version, not by RaidIQ version.
+- Both simulation engines are updated; everyone simulates again once.
+- After this update, fully restart the game (the addon has new files).
+- Re-issued 30 Dec: Roster check showed members who had submitted as NO. If you installed 0.4.0 before, run the installer again.
+
+WoWSims: 23 changes (f9b04ca8d953 to e1c20d155a2f)
+- [UI] Shadow resistance buffs stand beside the other resistances
+- [Buffs] Review fixes: two copies of the aura, the settings order, comments
+- [Docs] EV-0350 names its pull request
+- [Buffs] Shadow Resistance Aura stacks with Shadow Protection and Mark of the Wild
+- [Items] Review fixes: Libram evidence and test, spirit's aura, SIML names
+- [Warlock] Review: the 5pc's gear notice no longer says additive
+- [Docs] EV-0349 names its pull request
+- [Warlock] Demonheart Raiment's 5pc multiplies with Improved Life Tap
+- [Ret] Take one Umbrinoth item out of the P1 Realistic Unsealed Wrath set
+- [Ret] Give the P1 Realistic Unsealed Wrath set the P1 BiS trinkets
+- [Ret] Add P1 Realistic gear sets with the Justice Battlegear 5-piece
+- [Shaman] Autocast leaves Enamored Water Spirit and Mana Tide Totem standing
+- [Docs] EV-0347 names its pull request
+- [Items] Libram of Divinity, Burst of Knowledge and two shaman items
+- [Rogue] Death Mark's cap counts Elemental Sharpening Stone's crit
+- [Tests] Update results for Divine Favor's cooldown
+- [Core] Cooldowns start when the game starts them
+- [Core] The off hand follows a weapon swap away from or between two weapons
+- [Paladin] Lay on Hands' mana counts for the player who gets it
+- [Core] A heal the rotation aims at the enemy goes to its caster
+- [Rogue] Remove the fields of TBC's rogue sets
+- [Warrior] Damage a warrior deals to themselves gives no Enrage
+- [Shaman] Keep Water Shield and Healing Stream up in Restoration presets
+
+MythicSim: 9 changes (6015392c959a to f4e200697e54)
+- Apply creature bonuses on 54 more Forever items
+- Use measured rates for Scorpion Sting and Bow of Searing Arrows
+- Declare the cooldown on expire effect in the release manifest
+- Start flagged cooldowns when their buff ends, and no Enrage from own hits (Forever rules)
+- Model Brain Hacker damage and use Gravestone War Axe's measured rate
+- Keep stat sweep bonuses out of levelling sheet calibration
+- Double Barman Shanker Rend from behind and use its measured rate
+- Use measured Forever proc rates for eleven weapons
+- Use measured Forever proc rates for seven weapons

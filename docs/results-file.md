@@ -99,7 +99,7 @@ item's copy gives exactly the baseline figure).
 
 ## Items added by the player
 
-- `custom = true` on an item the player added with `/raidiq add`; its `classes` also holds "Added by you".
+- `custom = true` on an item the player added with `/raidiq add` or the box on the Upgrades page; its `classes` also holds "Added by you".
 - `customNotSimulated` (entry level, optional): a list of `{ itemId, name, reason }` for added items that were
   skipped, for example "not in the game data".
 

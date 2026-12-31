@@ -48,7 +48,7 @@ local function HelpText()
     Section("Commands",
         "/raidiq opens or closes this window. /raidiq sync takes a snapshot.",
         "/raidiq overview, upgrades, bis, owned, sets, loot, export, settings, about, help open a page.",
-        "/raidiq add <item link or number> adds any item to your simulations (shift-click an item to put its link in). "
+        "/raidiq add <item link or number> adds any item to your simulations (shift-click an item to put its link in, or paste its Wowhead address). The Upgrades page has a box for the same: click it and shift-click an item, or type the number or paste the address, then press Add item. The second box is optional: it takes the affix number, which is the number after bonus= in the Wowhead address of an item with a random affix. The button Items you added beside it lists the items you added, each with its result and a Remove button. "
             .. "/raidiq remove takes it off, and also takes off an item that is listed because it is in your bags. "
             .. "/raidiq added lists them with their results.")
     Section("If nothing happens",

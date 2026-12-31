@@ -169,7 +169,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 		"overview": {"Waza (Wuwu)", "Level 60 Paladin", "Worn Sword", "Crusader", "Enchant Weapon - Crusader", "Chance on hit: Holy Strength, +100 strength, for 15 s (1 per minute)", "Text size", "A+", "none", "empty", "Ranged", "FRESH",
 			"WoWSims: 1000.5 DPS \u00b1 0.25, 1234 iterations", "version ms-test-2", "Preset: Test preset",
 			"Test Armor: 6 pieces", "5. Results shown [done]", "Take snapshot", "Reload UI", "Bank: not read yet"},
-		"upgrades": {"Showing 3 of 49", "best average percent first", "Test Blade", "+4.00%", "71", "Main hand", "Confirmed upgrade",
+		"upgrades": {"Add item", "Affix / bonus number (optional)", "click the box, then shift-click an item", "Leave it empty for an item without an affix", "Items you added (0)", "Showing 3 of 49", "best average percent first", "Test Blade", "+4.00%", "71", "Main hand", "Confirmed upgrade",
 			"no figure", "Item alone", "Set cost", "Set bonus", "LOSES 6-piece", "+1.80%", "-0.80%", "Click an item", "Status sentence", "Computed 2026-12-28 10:59 UTC (1 hour ago)"},
 		"bis": {"Worn Helm", "Test Crown", "Personal BiS", "Set cost", "already deducted", "Get", "#1", "#1 is the biggest gain", "Keep what you wear", "Compared in Finger 2 only", "Nothing simulated for this slot",
 			"not a proven optimum", "WoWSims +6.75%", "MythicSim no figure", "Verbatim note about the best configuration.",
@@ -181,7 +181,7 @@ func TestEveryPageWithSyntheticResults(t *testing.T) {
 		"roster":   {"> Roster check", "No guild roster yet", "press J"},
 		"export":   {"raidiq.character", "Ctrl+C", "> RaidIQ"},
 		"settings": {"[x] Show results in item tooltips", "[x] Show the minimap button", "Window scale: 100%", "Show at first: Upgrades only", "Reset window position"},
-		"about": {"RaidIQ addon 0.4.3", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
+		"about": {"RaidIQ addon 0.4.4", "9.9.9-test", "version ws-test-1", "4321 iterations", "First limitation.", "Second limitation.",
 			"Not simulated: 17", "Status sentence from the companion.", "THIRD_PARTY.md", "MIT"},
 		"help": {"How to use RaidIQ", "1. Start the RaidIQ companion", "Reading a result", "/raidiq sync"},
 	}
@@ -790,6 +790,131 @@ func TestAddedItems(t *testing.T) {
 	c.slash("remove 889")
 	c.slash("remove 888")
 	c.check(c.eval(`tostring(`+rec+`.watchSuffix[888]) .. " " .. tostring(`+rec+`.watchLink[888]) .. " " .. NS.WatchKey()`), "nil nil 103")
+	// An item database's web address names the item and, as its bonus, the affix.
+	c.slash("add https://www.wowhead.com/forever/item=888/test-bindings?bonus=12761")
+	c.check(c.eval(`tostring(`+rec+`.watchSuffix[888]) .. " " .. NS.WatchKey() .. " " .. tostring(`+rec+`.watchLink[888])`),
+		"12761 103,888:12761 item:888::::::::60:::1:1:12761")
+	c.slash("remove 888")
+	c.slash("add https://www.wowhead.com/forever/item=889/old-bindings")
+	c.check(c.eval(`tostring(`+rec+`.watchSuffix[889]) .. " " .. NS.WatchKey()`), "nil 103,889")
+	c.slash("remove 889")
+	// The same from the box on the Upgrades page: paste, press Add item, and the box empties.
+	c.slash("upgrades")
+	c.run(`STUB.type("add an item", " https://www.wowhead.com/forever/item=888/test-bindings?bonus=12718 ")`)
+	c.click("Add item")
+	c.check(c.eval(`tostring(`+rec+`.watchSuffix[888]) .. " " .. NS.WatchKey() .. " [" .. STUB.box("add an item"):GetText() .. "]"`), "12718 103,888:12718 []")
+	c.run(`STUB.type("add an item", "")`)
+	c.click("Add item")
+	c.check(c.eval(`NS.WatchKey()`), "103,888:12718")
+
+	// The button beside the box counts the added items and opens the list, one line per item.
+	c.shows("Items you added (2)")
+	c.layout("add row")
+	c.run(`STUB.items["item:888::::::::60:::1:1:12718"] = "Test Bindings of the Eagle"`)
+	c.click("Items you added")
+	c.shows("Close")
+	c.check(c.eval(`(STUB.line("Test Bindings"))`), "[Test Bindings of the Eagle] | no result yet: /reload, then wait for the companion")
+	c.check(c.eval(`(STUB.line("Confirmed upgrade"))`), "item 103 | WoWSims ", "Confirmed upgrade")
+	// The client loads the other item's name while the list is open.
+	c.run(`STUB.items[103] = "Test Helm"; STUB.fire("GET_ITEM_INFO_RECEIVED", 103, true)`)
+	c.check(c.eval(`(STUB.line("Confirmed upgrade"))`), "[Test Helm] | ")
+	// Remove takes off the item on its own line, with its affix and link, and updates the list and the count.
+	c.run(`select(2, STUB.line("Test Bindings")):Click()`)
+	said("Removed |cffa335ee|Hitem:888")
+	c.check(c.eval(`tostring(`+rec+`.watchSuffix[888]) .. " " .. tostring(`+rec+`.watchLink[888]) .. " " .. NS.WatchKey() .. "."`), "nil nil 103.")
+	c.shows("Items you added (1)", "[Test Helm]", "!Test Bindings")
+	c.run(`select(2, STUB.line("[Test Helm]")):Click()`)
+	c.check(c.eval(`"[" .. NS.WatchKey() .. "] " .. #`+rec+`.watch`), "[] 0")
+	c.shows("Items you added (0)", "You have added no items.", "To add one, close this list")
+	c.click("Close")
+	c.shows("!You have added no items.", "Items you added (0)", "Close X")
+
+	// The chat command updates an open list too, and the reason an item has no figure is on its line.
+	c.run(`ENTRY.customNotSimulated = { { itemId = 889, name = "Old Bindings", reason = "not in the game data" } }`)
+	c.click("Items you added")
+	c.slash("add 889")
+	c.check(c.eval(`(STUB.line("Old Bindings"))`), "not simulated: not in the game data")
+	c.shows("Items you added (1)")
+
+	// A full list scrolls to its last item; removing that one keeps the end in view.
+	c.run(`for id = 1001, 1199 do NS.WatchAdd(tostring(id)) end`)
+	c.shows("Items you added (200)", "item 1001", "!item 1199")
+	c.run(`NS.WatchAdd("1200")`)
+	said("Your list is full (200 items)")
+	c.run(`for i = 1, 70 do STUB.wheel("Remove", -1) end`)
+	c.shows("item 1199", "item 1186", "!item 1185")
+	c.run(`select(2, STUB.line("item 1199")):Click()`)
+	c.shows("Items you added (199)", "item 1198", "item 1185", "!item 1199")
+	c.layout("list of added items")
+	// Its parts stay inside the panel, clear of each other.
+	c.run(`local _, button = STUB.line("item 1198")
+		local row = button.__parent
+		local px, py, pw, ph = STUB.rect(row.__parent)
+		local x, y, w, h = STUB.rect(row)
+		local wx, wy, ww, wh = STUB.rect(RaidIQFrame)
+		local sx, _, sw = STUB.rect(row.state)
+		local nx, _, nw = STUB.rect(row.name)
+		assert(x >= px and y >= py and x + w <= px + pw and y + h <= py + ph - 30, "row outside the panel")
+		assert(nx + nw <= sx and sx + sw <= (STUB.rect(button)), "parts of the line overlap")
+		assert(px >= wx and py + ph <= wy + wh, "panel outside the window")`)
+
+	c.click("Close")
+	c.run(`for id = 1001, 1198 do NS.WatchRemove(tostring(id)) end`)
+	c.shows("Items you added (1)") // 889
+
+	// The optional affix box. The entries are the item box, the affix box, and then the affix, link and both
+	// boxes after Add item.
+	for _, s := range []struct{ item, affix, want string }{
+		{"888", " 12761 ", "12761 item:888::::::::60:::1:1:12761 [] []"},
+		{"888", "", "nil nil [] []"},
+		{"https://www.wowhead.com/forever/item=888/test-bindings", "12718", "12718 item:888::::::::60:::1:1:12718 [] []"},
+		{"https://www.wowhead.com/forever/item=888/test-bindings?bonus=12761", "12718", "12761 item:888::::::::60:::1:1:12761 [] []"},
+	} {
+		c.run(`STUB.type("add an item", "` + s.item + `"); STUB.type("affix", "` + s.affix + `")`)
+		c.click("Add item")
+		c.check(c.eval(`NS.Watchlist()[2]`), "888")
+		c.check(c.eval(`tostring(`+rec+`.watchSuffix[888]) .. " " .. tostring(`+rec+`.watchLink[888])
+			.. " [" .. STUB.box("add an item"):GetText() .. "] [" .. STUB.box("affix"):GetText() .. "]"`), s.want)
+		c.slash("remove 888")
+	}
+	// By name, with Enter in the affix box.
+	c.run(`STUB.type("add an item", "no such name"); STUB.type("affix", "12761")
+		local box = STUB.box("affix"); box.__scripts.OnEnterPressed(box)`)
+	c.check(c.eval(`#NS.Watchlist() .. " [" .. STUB.box("add an item"):GetText() .. "]"`), "1 [no such name]")
+	c.run(`STUB.type("add an item", "Test Bindings")
+		local box = STUB.box("affix"); box.__scripts.OnEnterPressed(box)`)
+	c.check(c.eval(`NS.WatchKey()`), "888:12761,889")
+	c.slash("remove 888")
+	// An affix that is not a number adds nothing and keeps both texts.
+	for _, affix := range []string{"of the Eagle", "0", "-5"} {
+		c.run(`STUB.printed[#STUB.printed + 1] = "mark"; STUB.type("add an item", "888"); STUB.type("affix", "` + affix + `")`)
+		c.click("Add item")
+		c.check(c.eval(`STUB.printed[#STUB.printed]`), "the affix must be a number")
+		c.check(c.eval(`#NS.Watchlist() .. " " .. STUB.box("add an item"):GetText() .. " " .. STUB.box("affix"):GetText()`), "1 888 "+affix)
+	}
+	// A shift-clicked item lands in the box only while the player is typing in it.
+	c.run(`STUB.type("add an item", ""); STUB.type("affix", "")
+		LINK = "|cff1eff00|Hitem:888::::::::60:1486::1:1:12761:1:28:7566:::::|h[Test Bindings of Shadow Wrath]|h|r"
+		ChatEdit_InsertLink(LINK)`)
+	c.check(c.eval(`"[" .. STUB.box("add an item"):GetText() .. "]"`), "[]")
+	c.run(`STUB.box("add an item"):SetFocus(); ChatEdit_InsertLink(LINK)`)
+	c.shows("[Test Bindings of Shadow Wrath]")
+	c.layout("link in the box")
+	c.click("Add item")
+	c.check(c.eval(`NS.WatchKey()`), "888:12761,889")
+	c.slash("remove 888")
+	c.click("Items you added")
+
+	// Hiding the page or the window (Escape) closes the list.
+	c.slash("owned")
+	c.shows("!Items you added")
+	c.slash("upgrades")
+	c.shows("Items you added (1)", "!Old Bindings")
+	c.click("Items you added")
+	c.shows("Old Bindings")
+	c.run(`RaidIQFrame:Hide()`)
+	c.slash("")
+	c.shows("> Upgrades", "!Old Bindings")
 }
 
 // The A+ and A- buttons beside Close change the size of the whole window, text included.
